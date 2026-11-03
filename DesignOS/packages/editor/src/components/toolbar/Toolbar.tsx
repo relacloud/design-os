@@ -1,0 +1,200 @@
+import {
+  useEditorStore
+} from "../../store/editor-store";
+
+interface Props {
+  title?: string;
+}
+
+export function Toolbar({
+  title = "Design OS"
+}: Props) {
+
+  const viewport =
+    useEditorStore(
+      state =>
+        state.viewport
+    );
+
+  const setViewport =
+    useEditorStore(
+      state =>
+        state.setViewport
+    );
+
+  const toggleJsonDrawer =
+    useEditorStore(
+      state =>
+        state.toggleJsonDrawer
+    );
+
+  const undo =
+    useEditorStore(
+      state =>
+        state.undo
+    );
+
+  const redo =
+    useEditorStore(
+      state =>
+        state.redo
+    );
+
+  const canUndo =
+    useEditorStore(
+      state =>
+        state.canUndo
+    );
+
+  const canRedo =
+    useEditorStore(
+      state =>
+        state.canRedo
+    );
+
+  function getButtonStyle(
+    active = false
+  ): React.CSSProperties {
+
+    return {
+      padding:
+        "6px 12px",
+
+      border:
+        "1px solid #d1d5db",
+
+      borderRadius: 6,
+
+      cursor:
+        "pointer",
+
+      background:
+        active
+          ? "#2563eb"
+          : "#ffffff",
+
+      color:
+        active
+          ? "#ffffff"
+          : "#111827",
+
+      fontSize: 12
+    };
+  }
+
+  return (
+    <header
+      style={{
+        height: 56,
+
+        display: "flex",
+
+        alignItems:
+          "center",
+
+        padding:
+          "0 16px",
+
+        borderBottom:
+          "1px solid #e5e7eb",
+
+        background:
+          "#ffffff",
+
+        gap: 16
+      }}
+    >
+      <strong>
+        {title}
+      </strong>
+
+      <div
+        style={{
+          marginLeft:
+            "auto",
+
+          display: "flex",
+
+          gap: 8
+        }}
+      >
+        <button
+          style={getButtonStyle(
+            viewport ===
+              "desktop"
+          )}
+          onClick={() =>
+            setViewport(
+              "desktop"
+            )
+          }
+        >
+          Desktop
+        </button>
+
+        <button
+          style={getButtonStyle(
+            viewport ===
+              "tablet"
+          )}
+          onClick={() =>
+            setViewport(
+              "tablet"
+            )
+          }
+        >
+          Tablet
+        </button>
+
+        <button
+          style={getButtonStyle(
+            viewport ===
+              "mobile"
+          )}
+          onClick={() =>
+            setViewport(
+              "mobile"
+            )
+          }
+        >
+          Mobile
+        </button>
+
+        <div
+          style={{
+            width: 1,
+            background:
+              "#e5e7eb",
+            margin:
+              "0 8px"
+          }}
+        />
+
+        <button
+          onClick={undo}
+          disabled={!canUndo}
+        >
+          Undo
+        </button>
+
+        <button
+          onClick={redo}
+          disabled={!canRedo}
+        >
+          Redo
+        </button>
+
+        <button
+          style={
+            getButtonStyle()
+          }
+          onClick={
+            toggleJsonDrawer
+          }
+        >
+          JSON
+        </button>
+      </div>
+    </header>
+  );
+}
