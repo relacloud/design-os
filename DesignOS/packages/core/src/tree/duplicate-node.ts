@@ -1,6 +1,6 @@
 import {
   PageNode
-} from "../types";
+} from "../types/node";
 
 import {
   findNode

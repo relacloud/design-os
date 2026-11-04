@@ -310,7 +310,7 @@ export const useEditorStore =
 
             return {
               copiedNode:
-                cloneNode(node)
+                cloneNode(node.node)
             };
           }),
           
