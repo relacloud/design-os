@@ -93,6 +93,8 @@ designos/
 │
 │   ├── renderer-react/
 │
+│   ├── compiler-core/
+│
 │   ├── renderer-vue/
 │
 │   ├── compiler-react/
@@ -196,7 +198,21 @@ Vue runtime renderer.
 
 ## Compiler Packages
 
-Future packages that transform shared component definitions into framework-specific implementations.
+The initial compiler layer transforms shared component implementations into framework-specific output while keeping page JSON separate from component implementation IR.
+
+### `@designos/compiler-core`
+
+Provides the framework-neutral `ComponentIR`, diagnostics, target registry, plugin lifecycle, normalization, and compilation pipeline.
+
+### `@designos/compiler-react`
+
+Generates React/TSX components from the shared `ComponentIR`.
+
+### `@designos/compiler-vue`
+
+Generates Vue single-file components from the same `ComponentIR`.
+
+The compiler consumes component implementations. The editor and runtime continue to consume `PageDocument` JSON.
 
 ### Examples
 
@@ -365,6 +381,8 @@ export default function App() {
 - Shared component authoring
 - Cross-framework compilation
 - Build pipeline
+- ComponentIR and target registry foundation
+- React and Vue generator foundations
 
 ---
 
