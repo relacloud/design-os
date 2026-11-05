@@ -6,9 +6,7 @@ interface Props {
   field: SlotFieldDefinition;
 }
 
-export function SlotFieldRenderer({
-  field
-}: Props) {
+export function SlotFieldRenderer(_props: Props) {
 
   return (
     <div

@@ -3,10 +3,6 @@ import {
 } from "../types/node";
 
 import {
-  findNode
-} from "./find-node";
-
-import {
   cloneNode
 } from "./clone-node";
 
