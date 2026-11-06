@@ -99,7 +99,15 @@ designos/
 │
 │   ├── compiler-react/
 │
-│   └── compiler-vue/
+│   ├── compiler-vue/
+
+│   ├── compiler-angular/
+
+│   ├── compiler-web/
+
+│   ├── compiler-svelte/
+
+│   ├── compiler-solid/
 │
 ├── docs/
 │
@@ -211,6 +219,13 @@ Generates React/TSX components from the shared `ComponentIR`.
 ### `@designos/compiler-vue`
 
 Generates Vue single-file components from the same `ComponentIR`.
+
+### Additional targets
+
+- `@designos/compiler-angular` generates standalone Angular components.
+- `@designos/compiler-web` generates static HTML or custom-element JavaScript.
+- `@designos/compiler-svelte` generates Svelte components.
+- `@designos/compiler-solid` generates Solid TSX components.
 
 The compiler consumes component implementations. The editor and runtime continue to consume `PageDocument` JSON.
 

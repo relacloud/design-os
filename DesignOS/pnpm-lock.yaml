@@ -150,6 +150,22 @@ importers:
         specifier: ^8.3.6
         version: 8.3.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)
 
+  packages/compiler-angular:
+    dependencies:
+      '@designos/compiler-core':
+        specifier: workspace:*
+        version: link:../compiler-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.33.0)
+
   packages/compiler-core:
     dependencies:
       '@designos/core':
@@ -185,6 +201,38 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.33.0)
 
+  packages/compiler-solid:
+    dependencies:
+      '@designos/compiler-core':
+        specifier: workspace:*
+        version: link:../compiler-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.33.0)
+
+  packages/compiler-svelte:
+    dependencies:
+      '@designos/compiler-core':
+        specifier: workspace:*
+        version: link:../compiler-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.33.0)
+
   packages/compiler-vue:
     dependencies:
       '@designos/compiler-core':
@@ -193,6 +241,22 @@ importers:
       '@designos/core':
         specifier: workspace:*
         version: link:../core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.33.0)
+
+  packages/compiler-web:
+    dependencies:
+      '@designos/compiler-core':
+        specifier: workspace:*
+        version: link:../compiler-core
     devDependencies:
       tsup:
         specifier: ^8.5.0

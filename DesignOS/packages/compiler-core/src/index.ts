@@ -1,6 +1,6 @@
 import type { ComponentManifest, PageNode } from "@designos/core";
 
-export type CompilerTarget = "react" | "vue" | "angular" | "html";
+export type CompilerTarget = "react" | "vue" | "angular" | "html" | "svelte" | "solid";
 
 export interface IRImport {
   source: string;
