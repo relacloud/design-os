@@ -1,6 +1,6 @@
 import type { ComponentManifest, PageNode } from "@designos/core";
 
-export type CompilerTarget = "react" | "vue" | "angular" | "html" | "svelte" | "solid";
+export type CompilerTarget = "react" | "vue" | "angular" | "html" | "svelte" | "solid" | "alpine" | "builder" | "customElement" | "liquid" | "lit" | "marko" | "mitosis" | "preact" | "qwik" | "reactNative" | "rsc" | "stencil" | "swift" | "taro" | "template" | "webcomponent";
 
 export interface IRImport {
   source: string;
@@ -219,3 +219,6 @@ export function pageNodeToComponentIR(node: PageNode): ComponentIR {
     metadata: { sourceNodeId: node.id },
   };
 }
+
+export { componentIRToMitosis, createMitosisCompiler, createMitosisTarget, generateWithMitosis, mitosisTargets } from "./mitosis";
+export type { MitosisTarget } from "./mitosis";
