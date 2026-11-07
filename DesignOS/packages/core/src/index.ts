@@ -37,10 +37,10 @@ export * from "./tree/duplicate-node";
 export * from "./factories/create-page";
 export * from "./factories/create-node";
 export * from "./factories/build-default-props";
+export * from "./factories/create-field-default-value";
 export * from "./factories/create-node-from-manifest";
 
 export * from "./registry/resolve-component";
 
 export * from "./utils/create-id";
 export * from "./utils/group-fields";
-

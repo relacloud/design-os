@@ -77,6 +77,9 @@ export const FieldDefinitionSchema:
       item:
         FieldDefinitionSchema.optional(),
 
+      defaultItem:
+        z.unknown().optional(),
+
       min:
         z.number().optional(),
 
