@@ -1,267 +1,87 @@
-import {
-  useState
-} from "react";
+import { useRef, useState } from "react";
+import { migratePageDocument, validatePageAgainstRegistry } from "@designos/core";
+import type { ComponentRegistry } from "@designos/core";
+import { useEditorStore } from "../../store/editor-store";
 
-import {
-  PageDocument,
-  validatePage
-} from "@designos/core";
+interface Props { registry: ComponentRegistry }
 
-import {
-  useEditorStore
-} from "../../store/editor-store";
-
-export function JsonDrawer() {
-
-  const page =
-    useEditorStore(
-      state => state.page
-    );
-
-  const setPage =
-    useEditorStore(
-      state => state.setPage
-    );
-
-  const [editing, setEditing] =
-    useState(false);
-
-  const [value, setValue] =
-    useState("");
-
-  const [error, setError] =
-    useState<
-      string | null
-    >(null);
+export function JsonDrawer({ registry }: Props) {
+  const page = useEditorStore((state) => state.page);
+  const setPage = useEditorStore((state) => state.setPage);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   function startEditing() {
-
     setError(null);
-
-    setValue(
-      JSON.stringify(
-        page,
-        null,
-        2
-      )
-    );
-
+    setValue(JSON.stringify(page, null, 2));
     setEditing(true);
   }
 
-  function apply() {
-
+  function applyValue(source: string) {
     try {
-
-      const parsed =
-        JSON.parse(
-          value
-        ) as PageDocument;
-
-      const result =
-        validatePage(
-          parsed
-        );
-
-      if (
-        !result.valid
-      ) {
-
-        const message =
-          result.issues
-            .map(
-              issue =>
-                issue.path
-                  ? `${issue.path}: ${issue.message}`
-                  : issue.message
-            )
-            .join("\n");
-
-        setError(
-          message
-        );
-
-        return;
+      const parsed: unknown = JSON.parse(source);
+      const migrated = migratePageDocument(parsed, registry);
+      const issues = validatePageAgainstRegistry(migrated.root, registry);
+      if (issues.length) {
+        setError(issues.map((issue) => `${issue.path || "page"}: ${issue.message}`).join("\n"));
+        return false;
       }
-
-      setPage(
-        parsed
-      );
-
+      setPage(migrated);
       setError(null);
-
       setEditing(false);
-
-    } catch (
-      error
-    ) {
-
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Invalid JSON"
-      );
-
+      return true;
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Invalid page JSON");
+      return false;
     }
   }
 
-  function cancel() {
+  function downloadCurrentPage() {
+    const blob = new Blob([JSON.stringify(page, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${(page.meta.title || "designos-page").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "designos-page"}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
 
-    setEditing(false);
-
-    setError(null);
-
+  async function importFile(file?: File) {
+    if (!file) return;
+    try {
+      const source = await file.text();
+      setValue(source);
+      applyValue(source);
+    } catch (cause) {
+      setError(cause instanceof Error ? `Unable to read JSON file: ${cause.message}` : "Unable to read JSON file");
+    } finally {
+      if (inputRef.current) inputRef.current.value = "";
+    }
   }
 
   return (
-    <div
-      style={{
-        height: 300,
-
-        display: "flex",
-
-        flexDirection:
-          "column",
-
-        background:
-          "#ffffff",
-
-        borderTop:
-          "1px solid #e5e7eb"
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-
-          justifyContent:
-            "space-between",
-
-          alignItems:
-            "center",
-
-          padding: 12,
-
-          borderBottom:
-            "1px solid #e5e7eb"
-        }}
-      >
-        <strong>
-          Page JSON
-        </strong>
-
-        <div
-          style={{
-            display: "flex",
-
-            gap: 8
-          }}
-        >
+    <div style={{ height: 300, display: "flex", flexDirection: "column", background: "#ffffff", borderTop: "1px solid #e5e7eb" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderBottom: "1px solid #e5e7eb" }}>
+        <strong>Page JSON</strong>
+        <div style={{ display: "flex", gap: 8 }}>
+          <input ref={inputRef} type="file" accept="application/json,.json" aria-label="Import page JSON file" style={{ display: "none" }} onChange={(event) => void importFile(event.target.files?.[0])} />
+          <button type="button" onClick={() => inputRef.current?.click()}>Import JSON</button>
+          <button type="button" onClick={downloadCurrentPage}>Export JSON</button>
           {editing ? (
             <>
-              <button
-                onClick={
-                  apply
-                }
-              >
-                Apply
-              </button>
-
-              <button
-                onClick={
-                  cancel
-                }
-              >
-                Cancel
-              </button>
+              <button type="button" onClick={() => applyValue(value)}>Apply</button>
+              <button type="button" onClick={() => { setEditing(false); setError(null); }}>Cancel</button>
             </>
-          ) : (
-            <button
-              onClick={
-                startEditing
-              }
-            >
-              Edit
-            </button>
-          )}
+          ) : <button type="button" onClick={startEditing}>Edit</button>}
         </div>
       </div>
-
-      {error && (
-        <div
-          style={{
-            padding: 12,
-
-            background:
-              "#fee2e2",
-
-            color:
-              "#b91c1c",
-
-            borderBottom:
-              "1px solid #fecaca",
-
-            fontSize: 12,
-
-            whiteSpace:
-              "pre-wrap"
-          }}
-        >
-          {error}
-        </div>
-      )}
-
+      {error && <div role="alert" style={{ padding: 12, background: "#fee2e2", color: "#b91c1c", borderBottom: "1px solid #fecaca", fontSize: 12, whiteSpace: "pre-wrap", maxHeight: 80, overflow: "auto" }}>{error}</div>}
       {editing ? (
-        <textarea
-          value={value}
-          onChange={e =>
-            setValue(
-              e.target.value
-            )
-          }
-          spellCheck={
-            false
-          }
-          style={{
-            flex: 1,
-
-            border: "none",
-
-            outline:
-              "none",
-
-            resize:
-              "none",
-
-            padding: 12,
-
-            fontSize: 12,
-
-            fontFamily:
-              "monospace"
-          }}
-        />
+        <textarea aria-label="Page JSON editor" value={value} onChange={(event) => setValue(event.target.value)} spellCheck={false} style={{ flex: 1, border: "none", outline: "none", resize: "none", padding: 12, fontSize: 12, fontFamily: "monospace" }} />
       ) : (
-        <pre
-          style={{
-            flex: 1,
-
-            margin: 0,
-
-            padding: 12,
-
-            overflow:
-              "auto",
-
-            fontSize: 12
-          }}
-        >
-          {JSON.stringify(
-            page,
-            null,
-            2
-          )}
-        </pre>
+        <pre style={{ flex: 1, margin: 0, padding: 12, overflow: "auto", fontSize: 12 }}>{JSON.stringify(page, null, 2)}</pre>
       )}
     </div>
   );
