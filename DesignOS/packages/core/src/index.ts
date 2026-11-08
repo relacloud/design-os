@@ -8,6 +8,7 @@ export * from './types/registry';
 
 export * from './constants/versions';
 export * from "./migrations/migrate-legacy-children-to-slots";
+export * from "./migrations/migrate-page-document";
 
 export * from "./schemas/page.schema";
 export * from "./schemas/node.schema";

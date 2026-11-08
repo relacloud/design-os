@@ -52,7 +52,11 @@ export function LayerTreeNode({ node, registry, depth = 0, parentId, slotName, i
       {node.children.map((child, childIndex) => (
         <LayerTreeNode key={child.id} node={child} registry={registry} depth={depth + 1} parentId={node.id} index={childIndex} siblingCount={node.children.length} />
       ))}
-      {Object.entries(node.slots ?? {}).map(([name, children]) => {
+      {[...new Set([
+        ...(registry.get(node.type)?.slots ?? []).map((item) => item.name),
+        ...Object.keys(node.slots ?? {}),
+      ])].map((name) => {
+        const children = node.slots?.[name] ?? [];
         const descriptor = registry.get(node.type)?.slots?.find((item) => item.name === name);
         const label = descriptor?.label ?? name;
         return (

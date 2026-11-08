@@ -1,10 +1,9 @@
-import { PageDocument } from "../types/page";
 import { PageDocumentSchema } from "../schemas/page.schema";
 import { ValidationResult } from "./types";
 import { validateNode } from "./validate-node";
 
 export function validatePage(
-  page: PageDocument
+  page: unknown
 ): ValidationResult {
   const result =
     PageDocumentSchema.safeParse(page);
@@ -18,10 +17,14 @@ export function validatePage(
         message: error.message
       });
     }
+    return {
+      valid: false,
+      issues
+    };
   }
 
   issues.push(
-    ...validateNode(page.root)
+    ...validateNode(result.data.root)
   );
 
   return {
