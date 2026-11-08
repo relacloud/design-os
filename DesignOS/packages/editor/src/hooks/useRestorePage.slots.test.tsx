@@ -1,0 +1,78 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render, waitFor } from "@testing-library/react";
+import { ComponentRegistry } from "@designos/core";
+import type { PageDocument } from "@designos/core";
+import { useRestorePage } from "./useRestorePage";
+import { useEditorStore } from "../store/editor-store";
+import { savePage } from "../utils/storage";
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  useEditorStore.getState().reset();
+});
+
+function RestoreHarness({ registry }: { registry: ComponentRegistry }) {
+  useRestorePage(registry);
+  return null;
+}
+
+describe("useRestorePage slot migration", () => {
+  it("migrates an unambiguous legacy child into its declared slot on restore", async () => {
+    const registry = new ComponentRegistry();
+    registry.register({ type: "Page", displayName: "Page", fields: [], capabilities: { canHaveChildren: true } });
+    registry.register({ type: "Text", displayName: "Text", fields: [] });
+    registry.register({ type: "LegacyHost", displayName: "Legacy host", fields: [], slots: [{ name: "content", label: "Content" }] });
+
+    const page: PageDocument = {
+      version: "1.0.0",
+      meta: { title: "Saved legacy page" },
+      root: {
+        id: "root", type: "Page", props: {}, children: [
+          { id: "host", type: "LegacyHost", props: {}, children: [
+            { id: "text", type: "Text", props: { text: "Keep me" }, children: [] },
+          ] },
+        ],
+      },
+    };
+    savePage(page);
+
+    render(<RestoreHarness registry={registry} />);
+    await waitFor(() => expect(useEditorStore.getState().page.version).toBe("1.1.0"));
+    const host = useEditorStore.getState().page.root.children[0];
+    expect(host.children).toEqual([]);
+    expect(host.slots?.content?.[0]).toMatchObject({ id: "text", props: { text: "Keep me" } });
+  });
+
+  it("restores serialized 1.1 named regions without changing their identities or order", async () => {
+    const registry = new ComponentRegistry();
+    registry.register({ type: "Page", displayName: "Page", fields: [], capabilities: { canHaveChildren: true } });
+    registry.register({ type: "Text", displayName: "Text", fields: [] });
+    registry.register({
+      type: "MultiHost", displayName: "Multi host", fields: [],
+      slots: [{ name: "header", label: "Header" }, { name: "body", label: "Body" }, { name: "footer", label: "Footer" }],
+    });
+    const page: PageDocument = {
+      version: "1.1.0",
+      meta: { title: "Slot round trip" },
+      root: {
+        id: "root", type: "Page", props: {}, children: [{
+          id: "host", type: "MultiHost", props: {}, children: [],
+          slots: {
+            header: [{ id: "h2", type: "Text", props: { text: "second" }, children: [] }, { id: "h1", type: "Text", props: { text: "first" }, children: [] }],
+            body: [{ id: "body-1", type: "Text", props: { text: "body" }, children: [] }],
+            footer: [],
+          },
+        }],
+      },
+    };
+    savePage(page);
+
+    render(<RestoreHarness registry={registry} />);
+    await waitFor(() => expect(useEditorStore.getState().page.root.children[0]?.slots?.body?.[0].id).toBe("body-1"));
+    const host = useEditorStore.getState().page.root.children[0];
+    expect(host.slots?.header?.map((child) => child.id)).toEqual(["h2", "h1"]);
+    expect(host.slots?.footer).toEqual([]);
+  });
+});

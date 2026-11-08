@@ -7,6 +7,7 @@ export * from './types/node-meta';
 export * from './types/registry';
 
 export * from './constants/versions';
+export * from "./migrations/migrate-legacy-children-to-slots";
 
 export * from "./schemas/page.schema";
 export * from "./schemas/node.schema";

@@ -1,30 +1,23 @@
-import {
-  useEffect
-} from "react";
+import { useEffect } from "react";
+import { ComponentRegistry, migrateLegacyChildrenToSlots } from "@designos/core";
+import { useEditorStore } from "../store/editor-store";
+import { loadPage } from "../utils/storage";
 
-import {
-  useEditorStore
-} from "../store/editor-store";
+interface Props {
+  registry: ComponentRegistry;
+}
 
-import {
-  loadPage
-} from "../utils/storage";
-
-export function useRestorePage() {
-
-  const setPage =
-    useEditorStore(
-      state => state.setPage
-    );
+export function useRestorePage(registry: ComponentRegistry) {
+  const setPage = useEditorStore((state) => state.setPage);
 
   useEffect(() => {
-
-    const page =
-      loadPage();
-
-    if (page) {
+    const page = loadPage();
+    if (!page) return;
+    try {
+      setPage(page.version === "1.0.0" ? migrateLegacyChildrenToSlots(page, registry) : page);
+    } catch (error) {
+      console.error("Failed to migrate saved page; preserving its original content", error);
       setPage(page);
     }
-
-  }, [setPage]);
+  }, [registry, setPage]);
 }

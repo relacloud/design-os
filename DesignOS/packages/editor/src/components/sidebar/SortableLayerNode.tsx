@@ -1,139 +1,53 @@
-import {
-  CSS
-} from "@dnd-kit/utilities";
-
-import {
-  useSortable
-} from "@dnd-kit/sortable";
-
-import {
-  PageNode
-} from "@designos/core";
-
-import {
-  useEditorStore
-} from "../../store/editor-store";
+import { CSS } from "@dnd-kit/utilities";
+import { useSortable } from "@dnd-kit/sortable";
+import type { ComponentRegistry, PageNode } from "@designos/core";
+import { useEditorStore } from "../../store/editor-store";
+import { SlotDropTarget } from "../dnd/SlotDropTarget";
+import { LayerTreeNode } from "./LayerTreeNode";
 
 interface Props {
   node: PageNode;
+  registry: ComponentRegistry;
+  parentId: string;
+  index: number;
 }
 
-export function SortableLayerNode({
-  node
-}: Props) {
-
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition
-  } = useSortable({
-    id: node.id
+export function SortableLayerNode({ node, registry, parentId, index }: Props) {
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
+    id: node.id,
+    data: { kind: "node", nodeId: node.id, parentId, index },
   });
-
-  const selectedNodeId =
-    useEditorStore(
-      state =>
-        state.selectedNodeId
-    );
-
-  const selectNode =
-    useEditorStore(
-      state =>
-        state.selectNode
-    );
-
-  const duplicateNode =
-    useEditorStore(
-      state =>
-        state.duplicateNode
-    );
-
-  const removeNode =
-    useEditorStore(
-      state =>
-        state.removeNode
-    );
+  const selectedNodeId = useEditorStore((state) => state.selectedNodeId);
+  const selectNode = useEditorStore((state) => state.selectNode);
+  const duplicateNode = useEditorStore((state) => state.duplicateNode);
+  const removeNode = useEditorStore((state) => state.removeNode);
 
   return (
-    <div
-      ref={setNodeRef}
-      {...attributes}
-      {...listeners}
-      onClick={() =>
-        selectNode(
-          node.id
-        )
-      }
-      style={{
-        transform:
-          CSS.Transform.toString(
-            transform
-          ),
-
-        transition,
-
-        display: "flex",
-
-        alignItems:
-          "center",
-
-        gap: 8,
-
-        padding: 8,
-
-        marginBottom: 4,
-
-        borderRadius: 6,
-
-        cursor: "grab",
-
-        background:
-          selectedNodeId ===
-          node.id
-            ? "#eef2ff"
-            : "#ffffff",
-
-        border:
-          "1px solid #e5e7eb"
-      }}
-    >
+    <div>
       <div
-        style={{
-          flex: 1
-        }}
+        ref={setNodeRef}
+        onClick={() => selectNode(node.id)}
+        style={{ transform: CSS.Transform.toString(transform), transition, display: "flex", alignItems: "center", gap: 8, padding: 8, marginBottom: 4, borderRadius: 6, cursor: "grab", background: selectedNodeId === node.id ? "#eef2ff" : "#ffffff", border: "1px solid #e5e7eb" }}
       >
-        {node.type}
+        <button type="button" aria-label={`Drag ${node.type}`} {...attributes} {...listeners} onClick={(event) => event.stopPropagation()}>⋮⋮</button>
+        <div style={{ flex: 1 }}>{node.meta?.label ?? node.type}</div>
+        <button type="button" aria-label={`Duplicate ${node.type}`} onClick={(event) => { event.stopPropagation(); duplicateNode(node.id); }}>+</button>
+        <button type="button" aria-label={`Delete ${node.type}`} onClick={(event) => { event.stopPropagation(); removeNode(node.id); }}>×</button>
       </div>
-
-      <button
-        onClick={e => {
-
-          e.stopPropagation();
-
-          duplicateNode(
-            node.id
-          );
-
-        }}
-      >
-        +
-      </button>
-
-      <button
-        onClick={e => {
-
-          e.stopPropagation();
-
-          removeNode(
-            node.id
-          );
-
-        }}
-      >
-        ×
-      </button>
+      {node.children.map((child, childIndex) => (
+        <LayerTreeNode key={child.id} node={child} registry={registry} depth={1} parentId={node.id} index={childIndex} siblingCount={node.children.length} />
+      ))}
+      {Object.entries(node.slots ?? {}).map(([name, children]) => {
+        const label = registry.get(node.type)?.slots?.find((slot) => slot.name === name)?.label ?? name;
+        return (
+          <div key={name}>
+            <SlotDropTarget parentId={node.id} slotName={name} label={label} count={children.length} compact />
+            {children.map((child, childIndex) => (
+              <LayerTreeNode key={child.id} node={child} registry={registry} depth={1} parentId={node.id} slotName={name} index={childIndex} siblingCount={children.length} />
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }

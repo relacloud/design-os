@@ -52,7 +52,8 @@ export interface EditorState {
 
   addNode(
     parentId: string,
-    node: PageNode
+    node: PageNode,
+    slotName?: string
   ): void;
 
   removeNode(
@@ -69,7 +70,8 @@ export interface EditorState {
 
   moveNode(
     nodeId: string,
-    destinationId: string
+    destinationId: string,
+    slotName?: string
   ): void;
 
   duplicateNode(
@@ -79,7 +81,8 @@ export interface EditorState {
   reorderNode(
     parentId: string,
     sourceIndex: number,
-    targetIndex: number
+    targetIndex: number,
+    slotName?: string
   ): void;
 
   undo(): void;

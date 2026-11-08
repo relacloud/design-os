@@ -1,15 +1,9 @@
-import {
-  PageDocument
-} from "@designos/core";
-
-import {
-  ComponentMap
-} from "./component-map";
+import type { ComponentRegistry, PageDocument } from "@designos/core";
+import type { ComponentMap } from "./component-map";
 
 export interface RenderProps {
   data: PageDocument;
-
   components: ComponentMap;
-
+  registry?: ComponentRegistry;
   debug?: boolean;
 }
