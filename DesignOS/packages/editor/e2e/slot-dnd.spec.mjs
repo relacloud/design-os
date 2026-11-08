@@ -57,7 +57,28 @@ try {
   const renderedText = await page.getByTestId("slot-text").textContent();
   if (renderedText !== "New text") throw new Error(`Unexpected rendered slot child: ${renderedText}`);
   if (errors.length) throw new Error(`Browser errors:\n${errors.join("\n")}`);
-  console.log("PASS: Chromium pointer drag inserted a Text component into the empty Body slot and runtime canvas rendered it.");
+
+  const recoveryPage = await browser.newPage({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
+  await recoveryPage.addInitScript(() => {
+    localStorage.setItem("designos-page", JSON.stringify({
+      version: "9.0.0", meta: { title: "Future saved page" },
+      root: { id: "future-root", type: "Page", props: {}, children: [] },
+    }));
+  });
+  await recoveryPage.goto("http://127.0.0.1:4179/slot-dnd-test.html", { waitUntil: "networkidle" });
+  await recoveryPage.getByRole("alert").waitFor();
+  const [download] = await Promise.all([
+    recoveryPage.waitForEvent("download"),
+    recoveryPage.getByRole("button", { name: "Download saved data" }).click(),
+  ]);
+  if (download.suggestedFilename() !== "designos-saved-page-recovery.json") throw new Error("Recovery download filename mismatch.");
+  let confirmationSeen = false;
+  recoveryPage.on("dialog", async (dialog) => { confirmationSeen = true; await dialog.accept(); });
+  await recoveryPage.getByRole("button", { name: "Discard saved data and start fresh" }).click();
+  await recoveryPage.getByRole("alert").waitFor({ state: "detached" });
+  const remaining = await recoveryPage.evaluate(() => localStorage.getItem("designos-page"));
+  if (confirmationSeen !== true || remaining !== null) throw new Error("Recovery reset did not require confirmation and clear the saved source.");
+  console.log("PASS: Chromium verified real slot drop/render plus recovery download and explicitly confirmed fresh-start reset.");
 } finally {
   await browser?.close();
   try { process.kill(-server.pid, "SIGTERM"); } catch {}

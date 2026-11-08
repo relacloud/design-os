@@ -15,9 +15,9 @@ afterEach(() => {
 });
 
 function RestoreHarness({ registry }: { registry: ComponentRegistry }) {
-  const status = useRestorePage(registry);
-  useAutosave(status === "ready");
-  return <output data-testid="restore-status">{status}</output>;
+  const restore = useRestorePage(registry);
+  useAutosave(restore.status === "ready", registry);
+  return <output data-testid="restore-status">{restore.status}</output>;
 }
 
 describe("useRestorePage slot migration", () => {
@@ -38,7 +38,7 @@ describe("useRestorePage slot migration", () => {
         ],
       },
     };
-    savePage(page);
+    localStorage.setItem("designos-page", JSON.stringify(page));
 
     render(<RestoreHarness registry={registry} />);
     await waitFor(() => expect(useEditorStore.getState().page.version).toBe("1.1.0"));

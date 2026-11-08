@@ -20,4 +20,31 @@ describe("page storage recovery", () => {
     expect(localStorage.getItem("designos-page")).toBe(raw);
     error.mockRestore();
   });
+
+  it("refuses to persist historical or future versions until migration succeeds", () => {
+    const current = JSON.stringify({ version: "1.1.0", meta: { title: "Current" }, root: { id: "root", type: "Page", props: {}, children: [] } });
+    localStorage.setItem("designos-page", current);
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(savePage({ version: "9.0.0", meta: { title: "Future" }, root: { id: "root", type: "Page", props: {}, children: [] } })).toBe(false);
+    expect(localStorage.getItem("designos-page")).toBe(current);
+    error.mockRestore();
+  });
+
+  it("reports quota/write failures and leaves the previous document untouched", () => {
+    const current = JSON.stringify({ version: "1.1.0", meta: { title: "Existing" }, root: { id: "root", type: "Page", props: {}, children: [] } });
+    localStorage.setItem("designos-page", current);
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("quota exceeded", "QuotaExceededError"); });
+    const next = { version: "1.1.0", meta: { title: "Replacement" }, root: { id: "root", type: "Page", props: {}, children: [] } };
+    expect(savePage(next)).toBe(false);
+    expect(localStorage.getItem("designos-page")).toBe(current);
+    write.mockRestore();
+    error.mockRestore();
+  });
+
+  it("surfaces storage-read denial without deleting stored data", () => {
+    const read = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new DOMException("denied", "SecurityError"); });
+    expect(() => loadPage()).toThrow(/Unable to read saved page storage/);
+    read.mockRestore();
+  });
 });

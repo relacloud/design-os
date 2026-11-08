@@ -1,12 +1,17 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ComponentRegistry, migratePageDocument, validatePageAgainstRegistry } from "@designos/core";
 import { useEditorStore } from "../store/editor-store";
-import { loadPage, savePage } from "../utils/storage";
+import { clearPage, loadPage, savePage } from "../utils/storage";
 
 export type RestoreStatus = "loading" | "ready" | "blocked";
+export interface RestoreController {
+  status: RestoreStatus;
+  startFreshAfterDiscardingSavedData: () => void;
+}
 
-export function useRestorePage(registry: ComponentRegistry): RestoreStatus {
+export function useRestorePage(registry: ComponentRegistry): RestoreController {
   const setPage = useEditorStore((state) => state.setPage);
+  const reset = useEditorStore((state) => state.reset);
   const [status, setStatus] = useState<RestoreStatus>("loading");
 
   useEffect(() => {
@@ -33,5 +38,11 @@ export function useRestorePage(registry: ComponentRegistry): RestoreStatus {
     }
   }, [registry, setPage]);
 
-  return status;
+  const startFreshAfterDiscardingSavedData = useCallback(() => {
+    clearPage();
+    reset();
+    setStatus("ready");
+  }, [reset]);
+
+  return { status, startFreshAfterDiscardingSavedData };
 }

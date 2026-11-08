@@ -1,9 +1,13 @@
-import { validatePage, validatePageAgainstRegistry } from "@designos/core";
+import { PAGE_SCHEMA_VERSION, validatePage, validatePageAgainstRegistry } from "@designos/core";
 import type { ComponentRegistry, PageDocument } from "@designos/core";
 
 const STORAGE_KEY = "designos-page";
 
 export function savePage(page: PageDocument, registry?: ComponentRegistry): boolean {
+  if (page.version !== PAGE_SCHEMA_VERSION) {
+    console.error(`Refusing to save page schema ${page.version}; expected current schema ${PAGE_SCHEMA_VERSION}`);
+    return false;
+  }
   const validation = validatePage(page);
   const registryIssues = registry ? validatePageAgainstRegistry(page.root, registry) : [];
   if (!validation.valid || registryIssues.length) {

@@ -45,7 +45,8 @@ function canHaveGenericChildren(root: PageNode, registry: ComponentRegistry, par
 
 export function Editor({ registry, components }: Props) {
   useKeyboardShortcuts();
-  const restoreStatus = useRestorePage(registry);
+  const restore = useRestorePage(registry);
+  const restoreStatus = restore.status;
   useAutosave(restoreStatus === "ready", registry);
 
   const page = useEditorStore((state) => state.page);
@@ -132,6 +133,11 @@ export function Editor({ registry, components }: Props) {
         <div role="alert" style={{ padding: "10px 16px", background: "#fff7ed", color: "#7c2d12", borderBottom: "1px solid #fdba74" }}>
           Saved page could not be safely restored. The original data is preserved and autosave is disabled.
           <button type="button" onClick={downloadSavedPage} style={{ marginLeft: 12 }}>Download saved data</button>
+          <button type="button" onClick={() => {
+            if (window.confirm("Discard the preserved saved page and start with a blank page? This cannot be undone.")) {
+              restore.startFreshAfterDiscardingSavedData();
+            }
+          }} style={{ marginLeft: 8 }}>Discard saved data and start fresh</button>
         </div>
       )}
       <EditorDndProvider onDragEnd={handleDragEnd}>
@@ -146,7 +152,7 @@ export function Editor({ registry, components }: Props) {
           canvas={(
             <MainPanel>
               <Canvas page={page} registry={registry} components={components} />
-              {jsonDrawerOpen && <JsonDrawer />}
+              {jsonDrawerOpen && <JsonDrawer registry={registry} />}
             </MainPanel>
           )}
           inspector={(
