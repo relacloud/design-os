@@ -4,6 +4,7 @@ import { cleanup, render, waitFor } from "@testing-library/react";
 import { ComponentRegistry } from "@designos/core";
 import type { PageDocument } from "@designos/core";
 import { useRestorePage } from "./useRestorePage";
+import { useAutosave } from "./useAutosave";
 import { useEditorStore } from "../store/editor-store";
 import { savePage } from "../utils/storage";
 
@@ -14,15 +15,16 @@ afterEach(() => {
 });
 
 function RestoreHarness({ registry }: { registry: ComponentRegistry }) {
-  useRestorePage(registry);
-  return null;
+  const status = useRestorePage(registry);
+  useAutosave(status === "ready");
+  return <output data-testid="restore-status">{status}</output>;
 }
 
 describe("useRestorePage slot migration", () => {
   it("migrates an unambiguous legacy child into its declared slot on restore", async () => {
     const registry = new ComponentRegistry();
     registry.register({ type: "Page", displayName: "Page", fields: [], capabilities: { canHaveChildren: true } });
-    registry.register({ type: "Text", displayName: "Text", fields: [] });
+    registry.register({ type: "Text", displayName: "Text", fields: [{ name: "text", label: "Text", type: "text" }] });
     registry.register({ type: "LegacyHost", displayName: "Legacy host", fields: [], slots: [{ name: "content", label: "Content" }] });
 
     const page: PageDocument = {
@@ -48,7 +50,7 @@ describe("useRestorePage slot migration", () => {
   it("restores serialized 1.1 named regions without changing their identities or order", async () => {
     const registry = new ComponentRegistry();
     registry.register({ type: "Page", displayName: "Page", fields: [], capabilities: { canHaveChildren: true } });
-    registry.register({ type: "Text", displayName: "Text", fields: [] });
+    registry.register({ type: "Text", displayName: "Text", fields: [{ name: "text", label: "Text", type: "text" }] });
     registry.register({
       type: "MultiHost", displayName: "Multi host", fields: [],
       slots: [{ name: "header", label: "Header" }, { name: "body", label: "Body" }, { name: "footer", label: "Footer" }],
@@ -75,4 +77,24 @@ describe("useRestorePage slot migration", () => {
     expect(host.slots?.header?.map((child) => child.id)).toEqual(["h2", "h1"]);
     expect(host.slots?.footer).toEqual([]);
   });
+
+  it("preserves unsupported future-version data and blocks autosave", async () => {
+    const registry = new ComponentRegistry();
+    registry.register({ type: "Page", displayName: "Page", fields: [], capabilities: { canHaveChildren: true } });
+    const future: PageDocument = {
+      version: "9.0.0", meta: { title: "Do not overwrite me" },
+      root: { id: "future-root", type: "Page", props: {}, children: [] },
+    };
+    const raw = JSON.stringify(future);
+    localStorage.setItem("designos-page", raw);
+
+    render(<RestoreHarness registry={registry} />);
+    await waitFor(() => expect(screenStatus()).toBe("blocked"));
+    expect(useEditorStore.getState().page.root.id).not.toBe("future-root");
+    expect(localStorage.getItem("designos-page")).toBe(raw);
+  });
 });
+
+function screenStatus() {
+  return document.querySelector('[data-testid="restore-status"]')?.textContent;
+}

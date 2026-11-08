@@ -18,6 +18,7 @@ import { LayersPanel } from "./sidebar/LayersPanel";
 import { Canvas } from "./canvas/Canvas";
 import { JsonDrawer } from "./json/JsonDrawer";
 import { PropertyPanel } from "./inspector/PropertyPanel";
+import { downloadSavedPage } from "../utils/storage";
 
 interface Props {
   registry: ComponentRegistry;
@@ -44,8 +45,8 @@ function canHaveGenericChildren(root: PageNode, registry: ComponentRegistry, par
 
 export function Editor({ registry, components }: Props) {
   useKeyboardShortcuts();
-  useRestorePage(registry);
-  useAutosave();
+  const restoreStatus = useRestorePage(registry);
+  useAutosave(restoreStatus === "ready", registry);
 
   const page = useEditorStore((state) => state.page);
   const addNode = useEditorStore((state) => state.addNode);
@@ -127,6 +128,12 @@ export function Editor({ registry, components }: Props) {
   return (
     <>
       <Toolbar />
+      {restoreStatus === "blocked" && (
+        <div role="alert" style={{ padding: "10px 16px", background: "#fff7ed", color: "#7c2d12", borderBottom: "1px solid #fdba74" }}>
+          Saved page could not be safely restored. The original data is preserved and autosave is disabled.
+          <button type="button" onClick={downloadSavedPage} style={{ marginLeft: 12 }}>Download saved data</button>
+        </div>
+      )}
       <EditorDndProvider onDragEnd={handleDragEnd}>
         {dragMessage && <div role="status" aria-live="polite" style={{ position: "fixed", top: 64, left: "50%", transform: "translateX(-50%)", zIndex: 1000, padding: "8px 12px", borderRadius: 6, background: "#7f1d1d", color: "white" }}>{dragMessage}</div>}
         <EditorLayout
