@@ -1,183 +1,154 @@
-import {
-  ComponentRegistry,
-  createNodeFromManifest
-} from "@designos/core";
-
-import {
-  useEditorStore
-} from "../store/editor-store";
-
-import {
-  Toolbar
-} from "./toolbar/Toolbar";
-
-import {
-  Sidebar
-} from "./layout/Sidebar";
-
-import {
-  MainPanel
-} from "./layout/MainPanel";
-
-import {
-  InspectorPanel
-} from "./layout/InspectorPanel";
-
-import {
-  EditorLayout
-} from "./layout/EditorLayout";
-
-import {
-  ComponentLibrary
-} from "./sidebar/ComponentLibrary";
-
-import {
-  LayersPanel
-} from "./sidebar/LayersPanel";
-
-import {
-  Canvas
-} from "./canvas/Canvas";
-
-import {
-  JsonDrawer
-} from "./json/JsonDrawer";
-
-import {
-  PropertyPanel
-} from "./inspector/PropertyPanel";
-
-import {
-  useKeyboardShortcuts
-} from "../hooks/useKeyboardShortcuts";
-
-import {
-  useAutosave
-} from "../hooks/useAutosave";
-
-import {
-  useRestorePage
-} from "../hooks/useRestorePage";
+import { useState } from "react";
+import type { DragEndEvent } from "@dnd-kit/core";
+import { ComponentRegistry, createNodeFromManifest, findNode } from "@designos/core";
+import type { PageNode } from "@designos/core";
+import { useEditorStore } from "../store/editor-store";
+import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts";
+import { useAutosave } from "../hooks/useAutosave";
+import { useRestorePage } from "../hooks/useRestorePage";
+import { EditorDndProvider } from "./dnd/DndProvider";
+import { getSlotDropError, getSourceSlotRemovalError } from "./dnd/validate-slot-drop";
+import { Toolbar } from "./toolbar/Toolbar";
+import { Sidebar } from "./layout/Sidebar";
+import { MainPanel } from "./layout/MainPanel";
+import { InspectorPanel } from "./layout/InspectorPanel";
+import { EditorLayout } from "./layout/EditorLayout";
+import { ComponentLibrary } from "./sidebar/ComponentLibrary";
+import { LayersPanel } from "./sidebar/LayersPanel";
+import { Canvas } from "./canvas/Canvas";
+import { JsonDrawer } from "./json/JsonDrawer";
+import { PropertyPanel } from "./inspector/PropertyPanel";
 
 interface Props {
-
-  registry:
-    ComponentRegistry;
-
-  components:
-    Record<
-      string,
-      React.ComponentType<any>
-    >;
+  registry: ComponentRegistry;
+  components: Record<string, React.ComponentType<any>>;
 }
 
-export function Editor({
-  registry,
-  components
-}: Props) {
-  
-  useKeyboardShortcuts();
+interface NodeDragData {
+  kind: "node";
+  nodeId: string;
+  parentId: string;
+  slotName?: string;
+  index: number;
+}
+interface ComponentDragData { kind: "component"; componentType: string }
+interface ChildrenDropData { kind: "children"; parentId: string }
+interface SlotDropData { kind: "slot"; parentId: string; slotName: string }
+type DragData = NodeDragData | ComponentDragData | ChildrenDropData | SlotDropData;
 
+function canHaveGenericChildren(root: PageNode, registry: ComponentRegistry, parentId: string): boolean {
+  if (parentId === root.id) return true;
+  const parent = findNode(root, parentId)?.node;
+  return Boolean(parent && registry.get(parent.type)?.capabilities?.canHaveChildren);
+}
+
+export function Editor({ registry, components }: Props) {
+  useKeyboardShortcuts();
+  useRestorePage(registry);
   useAutosave();
 
-  useRestorePage();
+  const page = useEditorStore((state) => state.page);
+  const addNode = useEditorStore((state) => state.addNode);
+  const moveNode = useEditorStore((state) => state.moveNode);
+  const reorderNode = useEditorStore((state) => state.reorderNode);
+  const jsonDrawerOpen = useEditorStore((state) => state.jsonDrawerOpen);
+  const [dragMessage, setDragMessage] = useState("");
 
-  const page =
-    useEditorStore(
-      state => state.page
-    );
+  const handleAdd = (componentType: string) => {
+    const node = createNodeFromManifest(registry.getOrThrow(componentType));
+    addNode(page.root.id, node);
+  };
 
-  const addNode =
-    useEditorStore(
-      state =>
-        state.addNode
-    );
+  const handleDragEnd = (event: DragEndEvent) => {
+    if (!event.over) return;
+    const source = event.active.data.current as DragData | undefined;
+    const target = event.over.data.current as DragData | undefined;
+    if (!source || !target) return;
+    const root = useEditorStore.getState().page.root;
+    const state = useEditorStore.getState();
 
-  const jsonDrawerOpen =
-    useEditorStore(
-      state =>
-        state.jsonDrawerOpen
-    );
-
-  const handleAdd =
-    (
-      componentType:
-        string
-    ) => {
-
-      const manifest =
-        registry.getOrThrow(
-          componentType
-        );
-
-      const node =
-        createNodeFromManifest(
-          manifest
-        );
-
-      addNode(
-        "root",
-        node
-      );
+    const addToTarget = (node: PageNode, parentId: string, slotName?: string) => {
+      if (slotName) {
+        const error = getSlotDropError(root, registry, parentId, slotName, node.type);
+        if (error) setDragMessage(error);
+        else state.addNode(parentId, node, slotName);
+      } else if (canHaveGenericChildren(root, registry, parentId)) {
+        state.addNode(parentId, node);
+      } else {
+        setDragMessage("This component does not accept generic children.");
+      }
     };
+
+    if (source.kind === "component") {
+      const node = createNodeFromManifest(registry.getOrThrow(source.componentType));
+      if (target.kind === "children") addToTarget(node, target.parentId);
+      else if (target.kind === "slot") addToTarget(node, target.parentId, target.slotName);
+      else if (target.kind === "node") addToTarget(node, target.parentId, target.slotName);
+      return;
+    }
+
+    if (source.kind !== "node") return;
+    if (target.kind === "node" && source.nodeId === target.nodeId) return;
+    if (target.kind === "children") {
+      const sourceError = getSourceSlotRemovalError(root, registry, source);
+      if (sourceError) setDragMessage(sourceError);
+      else if (!canHaveGenericChildren(root, registry, target.parentId)) setDragMessage("This component does not accept generic children.");
+      else state.moveNode(source.nodeId, target.parentId);
+      return;
+    }
+    if (target.kind === "slot") {
+      const moving = findNode(root, source.nodeId)?.node;
+      if (!moving) return;
+      const error = getSlotDropError(root, registry, target.parentId, target.slotName, moving.type, source);
+      if (error) setDragMessage(error);
+      else state.moveNode(source.nodeId, target.parentId, target.slotName);
+      return;
+    }
+    if (target.kind === "node") {
+      if (source.parentId === target.parentId && source.slotName === target.slotName) {
+        state.reorderNode(target.parentId, source.index, target.index, target.slotName);
+        return;
+      }
+      const moving = findNode(root, source.nodeId)?.node;
+      if (!moving) return;
+      if (target.slotName) {
+        const error = getSlotDropError(root, registry, target.parentId, target.slotName, moving.type, source);
+        if (error) setDragMessage(error);
+        else state.moveNode(source.nodeId, target.parentId, target.slotName);
+      } else {
+        const sourceError = getSourceSlotRemovalError(root, registry, source);
+        if (sourceError) setDragMessage(sourceError);
+        else if (!canHaveGenericChildren(root, registry, target.parentId)) setDragMessage("This component does not accept generic children.");
+        else state.moveNode(source.nodeId, target.parentId);
+      }
+    }
+  };
 
   return (
     <>
       <Toolbar />
-
-      <EditorLayout
-
-        sidebar={
-          <Sidebar
-
-            components={
-              <ComponentLibrary
-                registry={
-                  registry
-                }
-                onAdd={
-                  handleAdd
-                }
-              />
-            }
-
-            layers={
-              <LayersPanel />
-            }
-
-          />
-        }
-
-        canvas={
-          <MainPanel>
-
-            <Canvas
-              page={page}
-              components={
-                components
-              }
+      <EditorDndProvider onDragEnd={handleDragEnd}>
+        {dragMessage && <div role="status" aria-live="polite" style={{ position: "fixed", top: 64, left: "50%", transform: "translateX(-50%)", zIndex: 1000, padding: "8px 12px", borderRadius: 6, background: "#7f1d1d", color: "white" }}>{dragMessage}</div>}
+        <EditorLayout
+          sidebar={(
+            <Sidebar
+              components={<ComponentLibrary registry={registry} onAdd={handleAdd} />}
+              layers={<LayersPanel registry={registry} />}
             />
-
-            {jsonDrawerOpen && (
-              <JsonDrawer />
-            )}
-
-          </MainPanel>
-        }
-
-        inspector={
-          <InspectorPanel>
-
-            <PropertyPanel
-              registry={
-                registry
-              }
-            />
-
-          </InspectorPanel>
-        }
-
-      />
+          )}
+          canvas={(
+            <MainPanel>
+              <Canvas page={page} registry={registry} components={components} />
+              {jsonDrawerOpen && <JsonDrawer />}
+            </MainPanel>
+          )}
+          inspector={(
+            <InspectorPanel>
+              <PropertyPanel registry={registry} />
+            </InspectorPanel>
+          )}
+        />
+      </EditorDndProvider>
     </>
   );
 }

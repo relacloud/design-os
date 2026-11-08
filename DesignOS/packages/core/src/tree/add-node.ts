@@ -1,31 +1,24 @@
-import { PageNode } from "../types/node";
+import type { PageNode } from "../types/node";
 
-export function addNode(
-  root: PageNode,
-  parentId: string,
-  nodeToAdd: PageNode
-): PageNode {
+export function addNode(root: PageNode, parentId: string, nodeToAdd: PageNode, slotName?: string): PageNode {
   if (root.id === parentId) {
-    return {
-      ...root,
-
-      children: [
-        ...root.children,
-        nodeToAdd
-      ]
-    };
+    if (slotName) {
+      return {
+        ...root,
+        slots: {
+          ...root.slots,
+          [slotName]: [...(root.slots?.[slotName] ?? []), nodeToAdd],
+        },
+      };
+    }
+    return { ...root, children: [...root.children, nodeToAdd] };
   }
 
   return {
     ...root,
-
-    children: root.children.map(
-      child =>
-        addNode(
-          child,
-          parentId,
-          nodeToAdd
-        )
-    )
+    children: root.children.map((child) => addNode(child, parentId, nodeToAdd, slotName)),
+    ...(root.slots
+      ? { slots: Object.fromEntries(Object.entries(root.slots).map(([name, children]) => [name, children.map((child) => addNode(child, parentId, nodeToAdd, slotName))])) }
+      : {}),
   };
 }

@@ -1,23 +1,6 @@
-import { PageNode } from "../types/node";
+import type { PageNode } from "../types/node";
+import { extractNode } from "./extract-node";
 
-export function removeNode(
-  root: PageNode,
-  nodeId: string
-): PageNode {
-
-  return {
-    ...root,
-
-    children: root.children
-      .filter(
-        child => child.id !== nodeId
-      )
-      .map(
-        child =>
-          removeNode(
-            child,
-            nodeId
-          )
-      )
-  };
+export function removeNode(root: PageNode, nodeId: string): PageNode {
+  return extractNode(root, nodeId).root;
 }

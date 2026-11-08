@@ -104,7 +104,8 @@ export const useEditorStore =
       addNode:
         (
           parentId,
-          node
+          node,
+          slotName
         ) =>
           set(state => ({
             page: {
@@ -113,7 +114,8 @@ export const useEditorStore =
               root: addNode(
                 state.page.root,
                 parentId,
-                node
+                node,
+                slotName
               )
             },
 
@@ -203,7 +205,8 @@ export const useEditorStore =
       moveNode:
         (
           nodeId,
-          destinationId
+          destinationId,
+          slotName
         ) =>
           set(state => ({
             page: {
@@ -212,7 +215,8 @@ export const useEditorStore =
               root: moveNode(
                 state.page.root,
                 nodeId,
-                destinationId
+                destinationId,
+                slotName
               )
             },
 
@@ -234,7 +238,8 @@ export const useEditorStore =
           (
             parentId,
             sourceIndex,
-            targetIndex
+            targetIndex,
+            slotName
           ) =>
             set(state => ({
               page: {
@@ -244,7 +249,8 @@ export const useEditorStore =
                   state.page.root,
                   parentId,
                   sourceIndex,
-                  targetIndex
+                  targetIndex,
+                  slotName
                 )
               },
 

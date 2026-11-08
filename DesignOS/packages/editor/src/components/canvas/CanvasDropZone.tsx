@@ -1,41 +1,23 @@
-import {
-  useDroppable
-} from "@dnd-kit/core";
+import { useDroppable } from "@dnd-kit/core";
 
 interface Props {
-  children:
-    React.ReactNode;
+  parentId: string;
+  children: React.ReactNode;
 }
 
-export function CanvasDropZone({
-  children
-}: Props) {
-
-  const {
-    setNodeRef,
-    isOver
-  } = useDroppable({
-    id: "canvas-root"
+export function CanvasDropZone({ parentId, children }: Props) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: `children:${encodeURIComponent(parentId)}`,
+    data: { kind: "children", parentId },
   });
 
   return (
-
     <div
-
       ref={setNodeRef}
-
-      style={{
-        minHeight: 500,
-
-        background:
-          isOver
-            ? "#f3f6ff"
-            : "#fff"
-      }}
-
+      aria-label="Drop into page"
+      style={{ minHeight: 500, background: isOver ? "#eef2ff" : "#fff", transition: "background 120ms ease" }}
     >
       {children}
     </div>
-
   );
 }
