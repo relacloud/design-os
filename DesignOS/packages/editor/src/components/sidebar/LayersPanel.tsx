@@ -12,7 +12,7 @@ export function LayersPanel({ registry }: Props) {
   const nodes = page.root.children;
 
   return (
-    <div className="dos-layers-panel" style={{ padding: 12 }}>
+    <div style={{ padding: 12 }}>
       <h3>Layers</h3>
       <SortableContext items={nodes.map((node) => node.id)} strategy={verticalListSortingStrategy}>
         {nodes.map((node, index) => (

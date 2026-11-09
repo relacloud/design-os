@@ -17,7 +17,7 @@ registry.register({
 registry.register({ type: "Text", displayName: "Text", fields: [{ name: "text", label: "Text", type: "text", defaultValue: "New text" }] });
 
 function Host({ slots }: { slots?: Record<string, React.ReactNode> }) {
-  return <section data-testid="host"><h2>Fixture host</h2>{slots?.header}{slots?.body}{slots?.footer}<div data-testid="scroll-spacer" style={{ height: 1800 }} /></section>;
+  return <section data-testid="host"><h2>Fixture host</h2>{slots?.header}{slots?.body}{slots?.footer}</section>;
 }
 function Text({ text }: { text?: string }) {
   return <p data-testid="slot-text">{text ?? "New text"}</p>;
@@ -30,7 +30,7 @@ page.root.children = [host];
 function Fixture() {
   const setPage = useEditorStore((state) => state.setPage);
   useEffect(() => { setPage(page); }, [setPage]);
-  return <Editor registry={registry} components={components} preview={{ stylesheets: ["/preview-global.css"] }} />;
+  return <Editor registry={registry} components={components} />;
 }
 
 ReactDOM.createRoot(document.getElementById("root")!).render(<Fixture />);

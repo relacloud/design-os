@@ -9,14 +9,14 @@ export interface RestoreController {
   startFreshAfterDiscardingSavedData: () => void;
 }
 
-export function useRestorePage(registry: ComponentRegistry, storageKey?: string): RestoreController {
+export function useRestorePage(registry: ComponentRegistry): RestoreController {
   const setPage = useEditorStore((state) => state.setPage);
   const reset = useEditorStore((state) => state.reset);
   const [status, setStatus] = useState<RestoreStatus>("loading");
 
   useEffect(() => {
     try {
-      const stored = loadPage(storageKey);
+      const stored = loadPage();
       if (!stored) {
         setStatus("ready");
         return;
@@ -27,22 +27,22 @@ export function useRestorePage(registry: ComponentRegistry, storageKey?: string)
         const details = registryIssues.map((issue) => `${issue.path || "page"}: ${issue.message}`).join("; ");
         throw new Error(`Saved page is incompatible with the active component registry: ${details}`);
       }
-      if (migrated.version !== stored.version && !savePage(migrated, registry, storageKey)) {
+      if (migrated.version !== stored.version && !savePage(migrated, registry)) {
         throw new Error("Migrated page passed validation but could not be persisted; autosave remains disabled to preserve the original document");
       }
-      setPage(migrated, { recordHistory: false });
+      setPage(migrated);
       setStatus("ready");
     } catch (error) {
       console.error("Failed to restore saved page; preserving the original stored data and disabling autosave", error);
       setStatus("blocked");
     }
-  }, [registry, setPage, storageKey]);
+  }, [registry, setPage]);
 
   const startFreshAfterDiscardingSavedData = useCallback(() => {
-    clearPage(storageKey);
+    clearPage();
     reset();
     setStatus("ready");
-  }, [reset, storageKey]);
+  }, [reset]);
 
   return { status, startFreshAfterDiscardingSavedData };
 }

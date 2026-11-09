@@ -1,7 +1,0 @@
-.counter {
-  display: grid;
-  gap: 0.75rem;
-  padding: 1rem;
-  border: 1px solid currentColor;
-  border-radius: 0.5rem;
-}

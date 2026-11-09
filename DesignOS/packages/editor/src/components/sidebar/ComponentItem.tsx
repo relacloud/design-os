@@ -15,7 +15,6 @@ export function ComponentItem({ manifest, onAdd }: Props) {
   return (
     <button
       ref={setNodeRef}
-      className="dos-component-item"
       {...attributes}
       {...listeners}
       onClick={onAdd}

@@ -8,10 +8,9 @@ interface Props {
   components: Record<string, React.ComponentType<any>>;
   selectedNodeId?: string;
   onSelect(nodeId: string): void;
-  preview?: boolean;
 }
 
-export function CanvasNode({ node, registry, components, selectedNodeId, onSelect, preview = false }: Props) {
+export function CanvasNode({ node, registry, components, selectedNodeId, onSelect }: Props) {
   const Component = components[node.type];
   if (!Component) {
     return <div style={{ padding: 12, border: "1px solid red", color: "red" }}>Missing Component: {node.type}</div>;
@@ -27,7 +26,6 @@ export function CanvasNode({ node, registry, components, selectedNodeId, onSelec
       components={components}
       selectedNodeId={selectedNodeId}
       onSelect={onSelect}
-      preview={preview}
     />
   ));
   const children = renderChildren(node.children);
@@ -36,9 +34,9 @@ export function CanvasNode({ node, registry, components, selectedNodeId, onSelec
     : undefined;
 
   return (
-    <SelectableNode selected={selectedNodeId === node.id} label={node.type} onSelect={() => onSelect(node.id)} preview={preview}>
+    <SelectableNode selected={selectedNodeId === node.id} label={node.type} onSelect={() => onSelect(node.id)}>
       <Component {...node.props} {...(slots ? { slots } : {})}>{children}</Component>
-      {!preview && declaredSlots.map((slot) => (
+      {declaredSlots.map((slot) => (
         <SlotDropTarget
           key={slot.name}
           parentId={node.id}
