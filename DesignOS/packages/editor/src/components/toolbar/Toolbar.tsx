@@ -1,199 +1,93 @@
-import {
-  useEditorStore
-} from "../../store/editor-store";
+import { useEditorStore } from "../../store/editor-store";
+import { EditorIcon } from "../EditorIcon";
+import { PublishButton } from "./PublishButton";
+import type { PagePublisher } from "../../types/page-publisher";
+import type { PageAgent } from "../../types/page-agent";
 
 interface Props {
   title?: string;
+  publisher?: PagePublisher;
+  pageId?: string;
+  expectedRevision?: string;
+  agent?: PageAgent;
+  hasDesign?: boolean;
 }
 
-export function Toolbar({
-  title = "Design OS"
-}: Props) {
+export function Toolbar({ title = "DesignOS", publisher, pageId, expectedRevision, agent, hasDesign = false }: Props) {
+  const viewport = useEditorStore((state) => state.viewport);
+  const setViewport = useEditorStore((state) => state.setViewport);
+  const toggleJsonDrawer = useEditorStore((state) => state.toggleJsonDrawer);
+  const jsonDrawerOpen = useEditorStore((state) => state.jsonDrawerOpen);
+  const toggleHistory = useEditorStore((state) => state.toggleHistory);
+  const historyOpen = useEditorStore((state) => state.historyOpen);
+  const toggleAssistant = useEditorStore((state) => state.toggleAssistant);
+  const assistantOpen = useEditorStore((state) => state.assistantOpen);
+  const previewMode = useEditorStore((state) => state.previewMode);
+  const togglePreview = useEditorStore((state) => state.togglePreview);
+  const designOpen = useEditorStore((state) => state.designOpen);
+  const toggleDesign = useEditorStore((state) => state.toggleDesign);
+  const undo = useEditorStore((state) => state.undo);
+  const redo = useEditorStore((state) => state.redo);
+  const canUndo = useEditorStore((state) => state.canUndo);
+  const canRedo = useEditorStore((state) => state.canRedo);
 
-  const viewport =
-    useEditorStore(
-      state =>
-        state.viewport
-    );
-
-  const setViewport =
-    useEditorStore(
-      state =>
-        state.setViewport
-    );
-
-  const toggleJsonDrawer =
-    useEditorStore(
-      state =>
-        state.toggleJsonDrawer
-    );
-
-  const undo =
-    useEditorStore(
-      state =>
-        state.undo
-    );
-
-  const redo =
-    useEditorStore(
-      state =>
-        state.redo
-    );
-
-  const canUndo =
-    useEditorStore(
-      state =>
-        state.canUndo
-    );
-
-  const canRedo =
-    useEditorStore(
-      state =>
-        state.canRedo
-    );
-
-  function getButtonStyle(
-    active = false
-  ): React.CSSProperties {
-
-    return {
-      padding:
-        "6px 12px",
-
-      border:
-        "1px solid #d1d5db",
-
-      borderRadius: 6,
-
-      cursor:
-        "pointer",
-
-      background:
-        active
-          ? "#2563eb"
-          : "#ffffff",
-
-      color:
-        active
-          ? "#ffffff"
-          : "#111827",
-
-      fontSize: 12
-    };
-  }
+  const buttonClass = (active = false) => `dos-toolbar-button${active ? " is-active" : ""}`;
 
   return (
-    <header
-      style={{
-        height: 56,
+    <header className="dos-toolbar">
+      <div className="dos-toolbar-brand">
+        <span className="dos-brand-mark"><EditorIcon name="design" size={17} /></span>
+        <strong>{title}</strong>
+      </div>
 
-        display: "flex",
-
-        alignItems:
-          "center",
-
-        padding:
-          "0 16px",
-
-        borderBottom:
-          "1px solid #e5e7eb",
-
-        background:
-          "#ffffff",
-
-        gap: 16
-      }}
-    >
-      <strong>
-        {title}
-      </strong>
-
-      <div
-        style={{
-          marginLeft:
-            "auto",
-
-          display: "flex",
-
-          gap: 8
-        }}
-      >
-        <button
-          style={getButtonStyle(
-            viewport ===
-              "desktop"
+      <div className="dos-toolbar-actions" aria-label="Editor actions">
+        <div className="dos-toolbar-group">
+          <button type="button" className={buttonClass(previewMode)} aria-pressed={previewMode} aria-label={previewMode ? "Exit preview" : "Preview page"} title={previewMode ? "Exit preview" : "Preview page"} onClick={togglePreview}>
+            <EditorIcon name={previewMode ? "exitPreview" : "preview"} /><span className="dos-toolbar-label">{previewMode ? "Exit preview" : "Preview"}</span>
+          </button>
+          {!previewMode && hasDesign && (
+            <button type="button" className={buttonClass(designOpen)} aria-label="Design" aria-pressed={designOpen} title="Site design" onClick={toggleDesign}>
+              <EditorIcon name="design" /><span className="dos-toolbar-label">Design</span>
+            </button>
           )}
-          onClick={() =>
-            setViewport(
-              "desktop"
-            )
-          }
-        >
-          Desktop
-        </button>
+        </div>
 
-        <button
-          style={getButtonStyle(
-            viewport ===
-              "tablet"
-          )}
-          onClick={() =>
-            setViewport(
-              "tablet"
-            )
-          }
-        >
-          Tablet
-        </button>
+        {!previewMode && <>
+          <div className="dos-toolbar-group dos-viewport-group" role="group" aria-label="Preview viewport">
+            <button type="button" className={buttonClass(viewport === "desktop")} aria-pressed={viewport === "desktop"} aria-label="Desktop viewport" title="Desktop viewport" onClick={() => setViewport("desktop")}>
+              <EditorIcon name="desktop" /><span className="dos-toolbar-label">Desktop</span>
+            </button>
+            <button type="button" className={buttonClass(viewport === "tablet")} aria-pressed={viewport === "tablet"} aria-label="Tablet viewport" title="Tablet viewport" onClick={() => setViewport("tablet")}>
+              <EditorIcon name="tablet" /><span className="dos-toolbar-label">Tablet</span>
+            </button>
+            <button type="button" className={buttonClass(viewport === "mobile")} aria-pressed={viewport === "mobile"} aria-label="Mobile viewport" title="Mobile viewport" onClick={() => setViewport("mobile")}>
+              <EditorIcon name="mobile" /><span className="dos-toolbar-label">Mobile</span>
+            </button>
+          </div>
 
-        <button
-          style={getButtonStyle(
-            viewport ===
-              "mobile"
-          )}
-          onClick={() =>
-            setViewport(
-              "mobile"
-            )
-          }
-        >
-          Mobile
-        </button>
+          <div className="dos-toolbar-group">
+            <button type="button" className={buttonClass()} aria-label="Undo" title="Undo" onClick={undo} disabled={!canUndo}>
+              <EditorIcon name="undo" /><span className="dos-toolbar-label">Undo</span>
+            </button>
+            <button type="button" className={buttonClass()} aria-label="Redo" title="Redo" onClick={redo} disabled={!canRedo}>
+              <EditorIcon name="redo" /><span className="dos-toolbar-label">Redo</span>
+            </button>
+          </div>
 
-        <div
-          style={{
-            width: 1,
-            background:
-              "#e5e7eb",
-            margin:
-              "0 8px"
-          }}
-        />
+          <div className="dos-toolbar-group">
+            <button type="button" className={buttonClass(jsonDrawerOpen)} aria-label="Page JSON" aria-pressed={jsonDrawerOpen} title="Page JSON" onClick={toggleJsonDrawer}>
+              <EditorIcon name="json" /><span className="dos-toolbar-label">JSON</span>
+            </button>
+            {agent && <button type="button" className={buttonClass(assistantOpen)} aria-label="Assistant" aria-pressed={assistantOpen} title="Assistant" onClick={toggleAssistant}>
+              <EditorIcon name="assistant" /><span className="dos-toolbar-label">Assistant</span>
+            </button>}
+            <button type="button" className={buttonClass(historyOpen)} aria-label="Version history" aria-pressed={historyOpen} title="Version history" onClick={toggleHistory}>
+              <EditorIcon name="history" /><span className="dos-toolbar-label">History</span>
+            </button>
+          </div>
 
-        <button
-          onClick={undo}
-          disabled={!canUndo}
-        >
-          Undo
-        </button>
-
-        <button
-          onClick={redo}
-          disabled={!canRedo}
-        >
-          Redo
-        </button>
-
-        <button
-          style={
-            getButtonStyle()
-          }
-          onClick={
-            toggleJsonDrawer
-          }
-        >
-          JSON
-        </button>
+          {publisher && pageId && <PublishButton publisher={publisher} pageId={pageId} expectedRevision={expectedRevision} />}
+        </>}
       </div>
     </header>
   );

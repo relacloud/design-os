@@ -1,0 +1,26 @@
+{
+  "name": "vue-example-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm run compile:designos && vite --host 0.0.0.0",
+    "build": "pnpm run compile:designos && vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
+    "typecheck": "pnpm run compile:designos && vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "compile:designos": "node ../../packages/compiler-cli/dist/cli.js compile --target vue --project-root ../shared-designos --config designos.project.json",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@designos/core": "workspace:*",
+    "@designos/renderer-vue": "workspace:*",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@designos/compiler-cli": "workspace:*",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@types/node": "^24.19.2",
+    "typescript": "^5.9.2",
+    "vite": "^8.3.6",
+    "vue-tsc": "^3.0.0"
+  }
+}

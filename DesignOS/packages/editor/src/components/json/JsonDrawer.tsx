@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { migratePageDocument, validatePageAgainstRegistry } from "@designos/core";
 import type { ComponentRegistry } from "@designos/core";
 import { useEditorStore } from "../../store/editor-store";
@@ -8,15 +8,52 @@ interface Props { registry: ComponentRegistry }
 export function JsonDrawer({ registry }: Props) {
   const page = useEditorStore((state) => state.page);
   const setPage = useEditorStore((state) => state.setPage);
+  const toggleJsonDrawer = useEditorStore((state) => state.toggleJsonDrawer);
   const inputRef = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied">("idle");
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        toggleJsonDrawer();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [toggleJsonDrawer]);
 
   function startEditing() {
     setError(null);
+    setCopyStatus("idle");
     setValue(JSON.stringify(page, null, 2));
     setEditing(true);
+  }
+
+  async function copyJson() {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(page, null, 2));
+      setCopyStatus("copied");
+      setError(null);
+      window.setTimeout(() => setCopyStatus("idle"), 1800);
+    } catch (cause) {
+      setCopyStatus("idle");
+      setError(cause instanceof Error ? `Unable to copy page JSON: ${cause.message}` : "Unable to copy page JSON");
+    }
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(page, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    const baseName = page.meta.title?.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "designos-page";
+    anchor.href = url;
+    anchor.download = `${baseName}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
   }
 
   function applyValue(source: string) {
@@ -38,16 +75,6 @@ export function JsonDrawer({ registry }: Props) {
     }
   }
 
-  function downloadCurrentPage() {
-    const blob = new Blob([JSON.stringify(page, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `${(page.meta.title || "designos-page").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "designos-page"}.json`;
-    anchor.click();
-    URL.revokeObjectURL(url);
-  }
-
   async function importFile(file?: File) {
     if (!file) return;
     try {
@@ -62,27 +89,37 @@ export function JsonDrawer({ registry }: Props) {
   }
 
   return (
-    <div style={{ height: 300, display: "flex", flexDirection: "column", background: "#ffffff", borderTop: "1px solid #e5e7eb" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderBottom: "1px solid #e5e7eb" }}>
-        <strong>Page JSON</strong>
-        <div style={{ display: "flex", gap: 8 }}>
-          <input ref={inputRef} type="file" accept="application/json,.json" aria-label="Import page JSON file" style={{ display: "none" }} onChange={(event) => void importFile(event.target.files?.[0])} />
-          <button type="button" onClick={() => inputRef.current?.click()}>Import JSON</button>
-          <button type="button" onClick={downloadCurrentPage}>Export JSON</button>
-          {editing ? (
-            <>
-              <button type="button" onClick={() => applyValue(value)}>Apply</button>
-              <button type="button" onClick={() => { setEditing(false); setError(null); }}>Cancel</button>
-            </>
-          ) : <button type="button" onClick={startEditing}>Edit</button>}
+    <div
+      className="dos-json-overlay"
+      style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "flex-end", justifyContent: "center", background: "rgba(0, 0, 0, 0.44)" }}
+      onMouseDown={(event) => { if (event.target === event.currentTarget) toggleJsonDrawer(); }}
+    >
+      <section className="dos-json-drawer" style={{ width: "100%", height: "min(56vh, 540px)", minHeight: 240, display: "flex", flexDirection: "column", overflow: "hidden", color: "#fafafa", background: "#0f0f12", border: "1px solid #2a2a2f", borderBottom: 0, borderRadius: "14px 14px 0 0", boxShadow: "0 -16px 50px rgba(0, 0, 0, 0.42)" }} role="dialog" aria-modal="true" aria-label="Page JSON">
+        <div className="dos-json-header">
+          <div className="dos-json-title"><strong>Page JSON</strong><span>{editing ? "Edit the current page data" : "Inspect, import, or export page data"}</span></div>
+          <div className="dos-json-actions">
+            <input ref={inputRef} type="file" accept="application/json,.json" aria-label="Import page JSON file" style={{ display: "none" }} onChange={(event) => void importFile(event.target.files?.[0])} />
+            <button type="button" onClick={() => inputRef.current?.click()}>Import JSON</button>
+            <button type="button" onClick={exportJson}>Export JSON</button>
+            {!editing && <button type="button" onClick={() => void copyJson()}>{copyStatus === "copied" ? "Copied" : "Copy JSON"}</button>}
+            {editing ? (
+              <>
+                <button type="button" className="dos-primary-button" onClick={() => applyValue(value)}>Apply</button>
+                <button type="button" onClick={() => { setEditing(false); setError(null); }}>Cancel</button>
+              </>
+            ) : <button type="button" onClick={startEditing}>Edit</button>}
+            <button type="button" className="dos-json-close" aria-label="Close Page JSON" onClick={toggleJsonDrawer}>×</button>
+          </div>
         </div>
-      </div>
-      {error && <div role="alert" style={{ padding: 12, background: "#fee2e2", color: "#b91c1c", borderBottom: "1px solid #fecaca", fontSize: 12, whiteSpace: "pre-wrap", maxHeight: 80, overflow: "auto" }}>{error}</div>}
-      {editing ? (
-        <textarea aria-label="Page JSON editor" value={value} onChange={(event) => setValue(event.target.value)} spellCheck={false} style={{ flex: 1, border: "none", outline: "none", resize: "none", padding: 12, fontSize: 12, fontFamily: "monospace" }} />
-      ) : (
-        <pre style={{ flex: 1, margin: 0, padding: 12, overflow: "auto", fontSize: 12 }}>{JSON.stringify(page, null, 2)}</pre>
-      )}
+        {error && <div role="alert" className="dos-json-error">{error}</div>}
+        <div className="dos-json-body">
+          {editing ? (
+            <textarea aria-label="Page JSON editor" value={value} onChange={(event) => setValue(event.target.value)} spellCheck={false} />
+          ) : (
+            <pre>{JSON.stringify(page, null, 2)}</pre>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

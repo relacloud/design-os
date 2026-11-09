@@ -1,120 +1,29 @@
 import { useState } from "react";
+import { EditorIcon } from "../EditorIcon";
 
 interface Props {
   components: React.ReactNode;
-
   layers: React.ReactNode;
 }
 
-type Tab =
-  | "layers"
-  | "components";
+type Tab = "layers" | "components";
 
-export function Sidebar({
-  components,
-  layers
-}: Props) {
-
-  const [tab, setTab] =
-    useState<Tab>(
-      "layers"
-    );
+export function Sidebar({ components, layers }: Props) {
+  const [tab, setTab] = useState<Tab>("layers");
 
   return (
-    <aside
-      style={{
-        width: 280,
-
-        height: "100%",
-
-        display: "flex",
-
-        flexDirection:
-          "column",
-
-        borderRight:
-          "1px solid #e5e7eb",
-
-        background:
-          "#ffffff"
-      }}
-    >
-
-      <div
-        style={{
-          display: "flex",
-
-          borderBottom:
-            "1px solid #e5e7eb"
-        }}
-      >
-        <button
-          style={{
-            flex: 1,
-
-            padding: 12,
-
-            border: "none",
-
-            cursor:
-              "pointer",
-
-            background:
-              tab ===
-              "layers"
-                ? "#f3f4f6"
-                : "transparent"
-          }}
-          onClick={() =>
-            setTab(
-              "layers"
-            )
-          }
-        >
-          Layers
+    <aside className="dos-sidebar" aria-label="Structure panel">
+      <div className="dos-sidebar-tabs" role="tablist" aria-label="Structure tools">
+        <button type="button" role="tab" aria-selected={tab === "layers"} aria-pressed={tab === "layers"} onClick={() => setTab("layers")}>
+          <EditorIcon name="layers" /><span>Layers</span>
         </button>
-
-        <button
-          style={{
-            flex: 1,
-
-            padding: 12,
-
-            border: "none",
-
-            cursor:
-              "pointer",
-
-            background:
-              tab ===
-              "components"
-                ? "#f3f4f6"
-                : "transparent"
-          }}
-          onClick={() =>
-            setTab(
-              "components"
-            )
-          }
-        >
-          Components
+        <button type="button" role="tab" aria-selected={tab === "components"} aria-pressed={tab === "components"} onClick={() => setTab("components")}>
+          <EditorIcon name="blocks" /><span>Components</span>
         </button>
       </div>
-
-      <div
-        style={{
-          flex: 1,
-
-          overflow:
-            "auto"
-        }}
-      >
-        {tab ===
-        "layers"
-          ? layers
-          : components}
+      <div className="dos-sidebar-content">
+        {tab === "layers" ? layers : components}
       </div>
-
     </aside>
   );
 }

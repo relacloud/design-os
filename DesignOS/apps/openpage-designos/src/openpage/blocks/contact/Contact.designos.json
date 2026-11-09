@@ -1,0 +1,37 @@
+{
+  "type": "contact",
+  "displayName": "Contact",
+  "category": "Forms",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "form",
+      "options": [
+        {
+          "label": "form",
+          "value": "form"
+        }
+      ]
+    },
+    {
+      "name": "title",
+      "label": "title",
+      "type": "text",
+      "defaultValue": "Get in Touch"
+    },
+    {
+      "name": "subtitle",
+      "label": "subtitle",
+      "type": "textarea",
+      "defaultValue": "We'd love to hear from you."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "2",
+  "components": [
+    {
+      "source": "src/components/Page.lite.tsx",
+      "exportName": "Page",
+      "manifest": "manifests/Page.designos.json"
+    },
+    {
+      "source": "src/components/Navbar.lite.tsx",
+      "exportName": "Navbar",
+      "manifest": "manifests/Navbar.designos.json"
+    },
+    {
+      "source": "src/components/Hero.lite.tsx",
+      "exportName": "Hero",
+      "manifest": "manifests/Hero.designos.json"
+    },
+    {
+      "source": "src/components/Features.lite.tsx",
+      "exportName": "Features",
+      "manifest": "manifests/Features.designos.json"
+    },
+    {
+      "source": "src/components/CallToAction.lite.tsx",
+      "exportName": "CallToAction",
+      "manifest": "manifests/CallToAction.designos.json"
+    },
+    {
+      "source": "src/components/Footer.lite.tsx",
+      "exportName": "Footer",
+      "manifest": "manifests/Footer.designos.json"
+    }
+  ]
+}

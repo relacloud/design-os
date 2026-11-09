@@ -3,7 +3,7 @@ import { useEditorStore } from "../store/editor-store";
 import type { ComponentRegistry } from "@designos/core";
 import { savePage } from "../utils/storage";
 
-export function useAutosave(enabled = true, registry?: ComponentRegistry) {
+export function useAutosave(enabled = true, registry?: ComponentRegistry, storageKey?: string) {
   const page = useEditorStore((state) => state.page);
   const skipInitialWrite = useRef(true);
 
@@ -13,6 +13,6 @@ export function useAutosave(enabled = true, registry?: ComponentRegistry) {
       skipInitialWrite.current = false;
       return;
     }
-    savePage(page, registry);
-  }, [enabled, page, registry]);
+    savePage(page, registry, storageKey);
+  }, [enabled, page, registry, storageKey]);
 }
