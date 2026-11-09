@@ -47,14 +47,4 @@ describe("page storage recovery", () => {
     expect(() => loadPage()).toThrow(/Unable to read saved page storage/);
     read.mockRestore();
   });
-
-  it("isolates drafts by a host-provided key", () => {
-    const draftKey = "openpage:draft:project-a:page-home";
-    const page = { version: "1.1.0", meta: { title: "Project A" }, root: { id: "root", type: "Page", props: {}, children: [] } };
-    expect(savePage(page)).toBe(true);
-    expect(savePage({ ...page, meta: { title: "Project B" } }, undefined, "openpage:draft:project-b:page-home")).toBe(true);
-    expect(loadPage(draftKey)).toBeNull();
-    expect(loadPage("openpage:draft:project-b:page-home")?.meta.title).toBe("Project B");
-    expect(loadPage()?.meta.title).toBe("Project A");
-  });
 });

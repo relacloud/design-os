@@ -26,7 +26,6 @@ export function SortableLayerNode({ node, registry, parentId, index }: Props) {
     <div>
       <div
         ref={setNodeRef}
-        className={`dos-layer-row${selectedNodeId === node.id ? " is-selected" : ""}`}
         onClick={() => selectNode(node.id)}
         style={{ transform: CSS.Transform.toString(transform), transition, display: "flex", alignItems: "center", gap: 8, padding: 8, marginBottom: 4, borderRadius: 6, cursor: "grab", background: selectedNodeId === node.id ? "#eef2ff" : "#ffffff", border: "1px solid #e5e7eb" }}
       >

@@ -3,7 +3,7 @@ import type { ComponentRegistry, PageDocument } from "@designos/core";
 
 const STORAGE_KEY = "designos-page";
 
-export function savePage(page: PageDocument, registry?: ComponentRegistry, storageKey = STORAGE_KEY): boolean {
+export function savePage(page: PageDocument, registry?: ComponentRegistry): boolean {
   if (page.version !== PAGE_SCHEMA_VERSION) {
     console.error(`Refusing to save page schema ${page.version}; expected current schema ${PAGE_SCHEMA_VERSION}`);
     return false;
@@ -15,7 +15,7 @@ export function savePage(page: PageDocument, registry?: ComponentRegistry, stora
     return false;
   }
   try {
-    localStorage.setItem(storageKey, JSON.stringify(page));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(page));
     return true;
   } catch (error) {
     console.error("Failed to save page", error);
@@ -23,10 +23,10 @@ export function savePage(page: PageDocument, registry?: ComponentRegistry, stora
   }
 }
 
-export function loadPage(storageKey = STORAGE_KEY): PageDocument | null {
+export function loadPage(): PageDocument | null {
   let raw: string | null;
   try {
-    raw = localStorage.getItem(storageKey);
+    raw = localStorage.getItem(STORAGE_KEY);
   } catch (error) {
     throw new Error("Unable to read saved page storage", { cause: error });
   }
@@ -46,8 +46,8 @@ export function loadPage(storageKey = STORAGE_KEY): PageDocument | null {
   return value as PageDocument;
 }
 
-export function downloadSavedPage(storageKey = STORAGE_KEY): boolean {
-  const raw = localStorage.getItem(storageKey);
+export function downloadSavedPage(): boolean {
+  const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return false;
   const blob = new Blob([raw], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -60,9 +60,9 @@ export function downloadSavedPage(storageKey = STORAGE_KEY): boolean {
 }
 
 /** Explicit destructive reset; never called as an automatic validation recovery. */
-export function clearPage(storageKey = STORAGE_KEY): void {
+export function clearPage(): void {
   try {
-    localStorage.removeItem(storageKey);
+    localStorage.removeItem(STORAGE_KEY);
   } catch (error) {
     console.error("Failed to clear page", error);
   }

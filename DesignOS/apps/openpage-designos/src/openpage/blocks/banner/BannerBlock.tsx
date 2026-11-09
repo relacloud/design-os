@@ -3,9 +3,9 @@ import type { BlockConfig } from '../types'
 
 export function BannerBlock({ block }: { block: BlockConfig }) {
   const { variant, props } = block
-  const text = (props.text as string | undefined) ?? 'Announcement'
+  const text = (props.text as string) || 'Announcement'
   const linkText = props.linkText as string | undefined
-  const linkUrl = (props.linkUrl as string | undefined) ?? '#'
+  const linkUrl = (props.linkUrl as string) || '#'
 
   if (variant === 'bar') {
     return (

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+
 import {
   PageDocument,
   createPage,
@@ -9,179 +10,469 @@ import {
   reorderNode,
   duplicateNode,
   findNode,
-  cloneNode,
+  cloneNode
 } from "@designos/core";
-import type { PageHistoryEntry } from "../types/page-history";
-import type { EditorState } from "../types/editor-state";
 
-const createEmptyPage = (): PageDocument => createPage("Untitled Page");
-const clonePage = (page: PageDocument): PageDocument => structuredClone(page);
+import {
+  EditorState
+} from "../types/editor-state";
 
-function createHistoryEntry(page: PageDocument, label: string, source: PageHistoryEntry["source"] = "manual"): PageHistoryEntry {
-  const random = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  return { id: `history-${random}`, page: clonePage(page), label, source, timestamp: Date.now() };
+
+
+const createEmptyPage =
+(): PageDocument =>
+  createPage(
+    "Untitled Page"
+  );
+
+function clonePage(
+  page: PageDocument
+): PageDocument {
+
+  return structuredClone(
+    page
+  );
 }
 
-function previousState(state: EditorState, label: string, source: PageHistoryEntry["source"] = "manual"): Pick<EditorState, "past" | "future" | "canUndo" | "canRedo"> {
-  return {
-    past: [...state.past, createHistoryEntry(state.page, label, source)],
-    future: [],
-    canUndo: true,
-    canRedo: false,
-  };
-}
+export const useEditorStore =
+  create<EditorState>(
+    (set) => ({
 
-export const useEditorStore = create<EditorState>((set) => ({
-  page: createEmptyPage(),
-  selectedNodeId: undefined,
-  viewport: "desktop",
-  jsonDrawerOpen: false,
-  historyOpen: false,
-  assistantOpen: false,
-  designOpen: false,
-  previewMode: false,
-  past: [],
-  future: [],
-  canUndo: false,
-  canRedo: false,
-  copiedNode: null,
+      page:
+        createEmptyPage(),
 
-  setPage: (page, options = {}) => set((state) => options.recordHistory === false
-    ? { page }
-    : { page, ...previousState(state, options.label ?? "Set page") }),
+      selectedNodeId:
+        undefined,
 
-  applyPageState: (page, options = {}): import("../types/page-agent").ApplyPageStateResult => {
-    const label = options.label ?? "Agent: Updated page";
-    const random = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    const versionId = `history-${random}`;
-    set((state) => ({
-      page: clonePage(page),
-      past: [...state.past, { id: versionId, page: clonePage(state.page), label, source: options.source ?? "agent", timestamp: Date.now() }],
+      viewport:
+        "desktop",
+
+      jsonDrawerOpen:
+        false,
+
+      past: [],
+
       future: [],
-      canUndo: true,
-      canRedo: false,
-    }));
-    return {
-      status: "applied",
-      versionId,
-      summary: label,
-      changes: options.changes ?? [],
-      diagnostics: [],
-    };
-  },
 
-  setViewport: (viewport) => set({ viewport }),
-  toggleJsonDrawer: () => set((state) => ({ jsonDrawerOpen: !state.jsonDrawerOpen, historyOpen: false, assistantOpen: false, designOpen: false })),
-  toggleHistory: () => set((state) => ({ historyOpen: !state.historyOpen, jsonDrawerOpen: false, assistantOpen: false, designOpen: false })),
-  toggleAssistant: () => set((state) => ({ assistantOpen: !state.assistantOpen, jsonDrawerOpen: false, historyOpen: false, designOpen: false })),
-  toggleDesign: () => set((state) => ({ designOpen: !state.designOpen, jsonDrawerOpen: false, historyOpen: false, assistantOpen: false })),
-  togglePreview: () => set((state) => ({ previewMode: !state.previewMode, selectedNodeId: undefined, jsonDrawerOpen: false, historyOpen: false, assistantOpen: false, designOpen: false })),
-  replaceHistory: (entries) => set({ past: entries, future: [], canUndo: entries.length > 0, canRedo: false }),
+      canUndo:
+        false,
 
-  jumpToHistory: (entryId) => set((state) => {
-    const index = state.past.findIndex((entry) => entry.id === entryId);
-    if (index < 0) return state;
-    const selected = state.past[index];
-    return {
-      page: clonePage(selected.page),
-      past: state.past.slice(0, index),
-      future: [createHistoryEntry(state.page, "Restored current state", "restore"), ...state.future],
-      canUndo: index > 0,
-      canRedo: true,
-    };
-  }),
+      canRedo:
+        false,
 
-  selectNode: (nodeId) => set({ selectedNodeId: nodeId }),
+      copiedNode: null,
 
-  addNode: (parentId, node, slotName) => set((state) => ({
-    page: { ...state.page, root: addNode(state.page.root, parentId, node, slotName) },
-    ...previousState(state, "Added component"),
-  })),
+      setPage:
+        page =>
+          set(state => ({
+            page,
 
-  removeNode: (nodeId) => set((state) => ({
-    page: { ...state.page, root: removeNode(state.page.root, nodeId) },
-    selectedNodeId: state.selectedNodeId === nodeId ? undefined : state.selectedNodeId,
-    ...previousState(state, "Removed component"),
-  })),
+            past: [
+              ...state.past,
+              clonePage(
+                state.page
+              )
+            ],
 
-  updateNodeProps: (nodeId, props) => set((state) => ({
-    page: {
-      ...state.page,
-      root: updateNode(state.page.root, nodeId, (node) => ({ ...node, props: { ...node.props, ...props } })),
-    },
-    ...previousState(state, "Updated properties"),
-  })),
+            future: [],
 
-  moveNode: (nodeId, destinationId, slotName) => set((state) => ({
-    page: { ...state.page, root: moveNode(state.page.root, nodeId, destinationId, slotName) },
-    ...previousState(state, "Moved component"),
-  })),
+            canUndo: true,
 
-  reorderNode: (parentId, sourceIndex, targetIndex, slotName) => set((state) => ({
-    page: { ...state.page, root: reorderNode(state.page.root, parentId, sourceIndex, targetIndex, slotName) },
-    ...previousState(state, "Reordered component"),
-  })),
+            canRedo: false
+          })),
 
-  duplicateNode: (nodeId) => set((state) => ({
-    page: { ...state.page, root: duplicateNode(state.page.root, nodeId) },
-    ...previousState(state, "Duplicated component"),
-  })),
+      setViewport:
+        viewport =>
+          set({
+            viewport
+          }),
 
-  copySelectedNode: () => set((state) => {
-    if (!state.selectedNodeId) return state;
-    const found = findNode(state.page.root, state.selectedNodeId);
-    return found ? { copiedNode: cloneNode(found.node) } : state;
-  }),
+      toggleJsonDrawer:
+        () =>
+          set(state => ({
+            jsonDrawerOpen:
+              !state.jsonDrawerOpen
+          })),
 
-  pasteNode: () => set((state) => {
-    if (!state.copiedNode) return state;
-    const pasted = cloneNode(state.copiedNode);
-    return {
-      page: { ...state.page, root: addNode(state.page.root, "root", pasted) },
-      ...previousState(state, "Pasted component"),
-    };
-  }),
+      selectNode:
+        nodeId =>
+          set({
+            selectedNodeId:
+              nodeId
+          }),
 
-  undo: () => set((state) => {
-    if (state.past.length === 0) return state;
-    const previous = state.past[state.past.length - 1];
-    return {
-      page: clonePage(previous.page),
-      past: state.past.slice(0, -1),
-      future: [createHistoryEntry(state.page, previous.label, "restore"), ...state.future],
-      canUndo: state.past.length > 1,
-      canRedo: true,
-    };
-  }),
+      addNode:
+        (
+          parentId,
+          node,
+          slotName
+        ) =>
+          set(state => ({
+            page: {
+              ...state.page,
 
-  redo: () => set((state) => {
-    if (state.future.length === 0) return state;
-    const next = state.future[0];
-    return {
-      page: clonePage(next.page),
-      future: state.future.slice(1),
-      past: [...state.past, createHistoryEntry(state.page, next.label, "restore")],
-      canUndo: true,
-      canRedo: state.future.length > 1,
-    };
-  }),
+              root: addNode(
+                state.page.root,
+                parentId,
+                node,
+                slotName
+              )
+            },
 
-  reset: () => set({
-    page: createEmptyPage(),
-    selectedNodeId: undefined,
-    viewport: "desktop",
-    jsonDrawerOpen: false,
-    historyOpen: false,
-    assistantOpen: false,
-    designOpen: false,
-    previewMode: false,
-    past: [],
-    future: [],
-    canUndo: false,
-    canRedo: false,
-  }),
-}));
+            past: [
+              ...state.past,
+              clonePage(
+                state.page
+              )
+            ],
+
+            future: [],
+
+            canUndo: true,
+
+            canRedo: false
+          })),
+
+      removeNode:
+        nodeId =>
+          set(state => ({
+            page: {
+              ...state.page,
+
+              root: removeNode(
+                state.page.root,
+                nodeId
+              )
+            },
+
+            selectedNodeId:
+              state.selectedNodeId ===
+              nodeId
+                ? undefined
+                : state.selectedNodeId,
+
+            past: [
+              ...state.past,
+              clonePage(
+                state.page
+              )
+            ],
+
+            future: [],
+
+            canUndo: true,
+
+            canRedo: false
+          })),
+
+      updateNodeProps:
+        (
+          nodeId,
+          props
+        ) =>
+          set(state => ({
+            page: {
+              ...state.page,
+
+              root: updateNode(
+                state.page.root,
+                nodeId,
+                node => ({
+                  ...node,
+
+                  props: {
+                    ...node.props,
+                    ...props
+                  }
+                })
+              )
+            },
+
+            past: [
+              ...state.past,
+              clonePage(
+                state.page
+              )
+            ],
+
+            future: [],
+
+            canUndo: true,
+
+            canRedo: false
+          })),
+
+      moveNode:
+        (
+          nodeId,
+          destinationId,
+          slotName
+        ) =>
+          set(state => ({
+            page: {
+              ...state.page,
+
+              root: moveNode(
+                state.page.root,
+                nodeId,
+                destinationId,
+                slotName
+              )
+            },
+
+            past: [
+              ...state.past,
+              clonePage(
+                state.page
+              )
+            ],
+
+            future: [],
+
+            canUndo: true,
+
+            canRedo: false
+          })),
+
+      reorderNode:
+          (
+            parentId,
+            sourceIndex,
+            targetIndex,
+            slotName
+          ) =>
+            set(state => ({
+              page: {
+                ...state.page,
+
+                root: reorderNode(
+                  state.page.root,
+                  parentId,
+                  sourceIndex,
+                  targetIndex,
+                  slotName
+                )
+              },
+
+              past: [
+                ...state.past,
+                clonePage(
+                  state.page
+                )
+              ],
+
+              future: [],
+
+              canUndo: true,
+
+              canRedo: false
+            })),
+
+      duplicateNode:
+        nodeId =>
+          set(state => ({
+            page: {
+              ...state.page,
+
+              root: duplicateNode(
+                state.page.root,
+                nodeId
+              )
+            },
+
+            past: [
+              ...state.past,
+              clonePage(
+                state.page
+              )
+            ],
+
+            future: [],
+
+            canUndo: true,
+
+            canRedo: false
+          })),
+
+      copySelectedNode:
+        () =>
+          set(state => {
+
+            if (
+              !state.selectedNodeId
+            ) {
+              return state;
+            }
+
+            const node =
+              findNode(
+                state.page.root,
+                state.selectedNodeId
+              );
+
+            if (!node) {
+              return state;
+            }
+
+            return {
+              copiedNode:
+                cloneNode(node.node)
+            };
+          }),
+          
+      pasteNode:
+        () =>
+          set(state => {
+
+            if (
+              !state.copiedNode
+            ) {
+              return state;
+            }
+
+            const pasted =
+              cloneNode(
+                state.copiedNode
+              );
+
+            return {
+
+              page: {
+                ...state.page,
+
+                root: addNode(
+                  state.page.root,
+                  "root",
+                  pasted
+                )
+              },
+
+              past: [
+                ...state.past,
+                clonePage(
+                  state.page
+                )
+              ],
+
+              future: [],
+
+              canUndo: true,
+
+              canRedo: false
+            };
+
+          }),
+
+      undo:
+        () =>
+          set(state => {
+
+            if (
+              state.past.length === 0
+            ) {
+              return state;
+            }
+
+            const previous =
+              state.past[
+                state.past.length - 1
+              ];
+
+            return {
+
+              page:
+                clonePage(
+                  previous
+                ),
+
+              past:
+                state.past.slice(
+                  0,
+                  -1
+                ),
+
+              future: [
+                clonePage(
+                  state.page
+                ),
+                ...state.future
+              ],
+
+              canUndo:
+                state.past.length >
+                1,
+
+              canRedo: true
+            };
+
+          }),
+
+      redo:
+        () =>
+          set(state => {
+
+            if (
+              state.future.length === 0
+            ) {
+              return state;
+            }
+
+            const next =
+              state.future[0];
+
+            return {
+
+              page:
+                clonePage(
+                  next
+                ),
+
+              future:
+                state.future.slice(
+                  1
+                ),
+
+              past: [
+                ...state.past,
+                clonePage(
+                  state.page
+                )
+              ],
+
+              canUndo: true,
+
+              canRedo:
+                state.future.length >
+                1
+            };
+
+          }),
+
+      reset:
+        () =>
+          set({
+            page:
+              createEmptyPage(),
+
+            selectedNodeId:
+              undefined,
+
+            viewport:
+              "desktop",
+
+            jsonDrawerOpen:
+              false,
+
+            past: [],
+
+            future: [],
+
+            canUndo:
+              false,
+
+            canRedo:
+              false
+          })
+
+    })
+  );

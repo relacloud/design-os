@@ -14,7 +14,7 @@ export function CanvasRoot({
         minHeight: "100%",
 
         background:
-          "transparent"
+          "#f8fafc"
       }}
     >
       {children}

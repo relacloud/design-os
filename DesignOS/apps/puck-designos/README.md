@@ -15,10 +15,9 @@ pnpm --filter puck-designos dev
 
 ## Maintain
 
-- Keep the starter page in `src/page.json` as a framework-neutral `PageDocument` fixture.
-- Add or change component behavior in `src/components/*.lite.tsx` and its editor schema in the paired `*.designos.json` manifest.
-- Update `designos.project.json` when adding or removing a source/manifest pair; `src/registry.ts` and `src/puck/components.tsx` consume the generated manifests and React components.
-- Change shared styling in `src/index.css`.
+- Edit the starter page in `src/page.ts`.
+- Add or change editable fields in `src/registry.ts`.
+- Change rendered output or styling in `src/puck/components.tsx` and `src/index.css`.
 - DesignOS owns the page tree, JSON, undo/redo, selection, and persistence behavior.
 
 The original Puck runtime and Next.js routes are not required by this app; the reusable design system is expressed as native DesignOS components instead.

@@ -93,7 +93,6 @@ export function ComponentLibrary({
 
   return (
     <div
-      className="dos-component-library"
       style={{
         display: "flex",
 
@@ -105,7 +104,6 @@ export function ComponentLibrary({
     >
 
       <div
-        className="dos-component-header"
         style={{
           padding: 16,
 
@@ -124,7 +122,6 @@ export function ComponentLibrary({
         </h3>
 
         <input
-          className="dos-component-search"
           type="text"
           placeholder="Search components..."
           value={search}
@@ -174,7 +171,6 @@ export function ComponentLibrary({
             >
 
               <div
-                className="dos-component-category"
                 style={{
                   fontSize: 12,
 
