@@ -1,235 +1,95 @@
 import { useEffect } from "react";
+import { useEditorStore } from "../store/editor-store";
+import { subscribeToPreviewFrameDocuments } from "../utils/preview-frame-registry";
 
-import {
-  useEditorStore
-} from "../store/editor-store";
-
-export function useKeyboardShortcuts() {
-
-  const undo =
-    useEditorStore(
-      state =>
-        state.undo
-    );
-
-  const redo =
-    useEditorStore(
-      state =>
-        state.redo
-    );
-
-  const selectedNodeId =
-    useEditorStore(
-      state =>
-        state.selectedNodeId
-    );
-
-  const removeNode =
-    useEditorStore(
-      state =>
-        state.removeNode
-    );
-
-  const selectNode =
-    useEditorStore(
-      state =>
-        state.selectNode
-    );
-
-  const toggleJsonDrawer =
-    useEditorStore(
-      state =>
-        state.toggleJsonDrawer
-    );
-
-  const copySelectedNode =
-    useEditorStore(
-      state =>
-        state.copySelectedNode
-    );
-
-  const pasteNode =
-    useEditorStore(
-      state =>
-        state.pasteNode
-    );
+export function useKeyboardShortcuts(enabled = true) {
+  const undo = useEditorStore((state) => state.undo);
+  const redo = useEditorStore((state) => state.redo);
+  const selectedNodeId = useEditorStore((state) => state.selectedNodeId);
+  const removeNode = useEditorStore((state) => state.removeNode);
+  const selectNode = useEditorStore((state) => state.selectNode);
+  const toggleJsonDrawer = useEditorStore((state) => state.toggleJsonDrawer);
+  const copySelectedNode = useEditorStore((state) => state.copySelectedNode);
+  const pasteNode = useEditorStore((state) => state.pasteNode);
 
   useEffect(() => {
+    if (!enabled) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const tagName = target?.tagName?.toLowerCase();
+      const editingText = tagName === "input" || tagName === "textarea" || Boolean(target?.isContentEditable);
+      if (editingText) return;
 
-    function handleKeyDown(
-      event: KeyboardEvent
-    ) {
-
-      const target =
-        event.target as HTMLElement;
-
-      const editingText =
-        target instanceof
-          HTMLInputElement ||
-        target instanceof
-          HTMLTextAreaElement ||
-        target.isContentEditable;
-
-      if (
-        editingText
-      ) {
-        return;
-      }
-
-      const mod =
-        event.ctrlKey ||
-        event.metaKey;
-
-      const isUndo =
-        mod &&
-        event.key.toLowerCase() ===
-          "z" &&
-        !event.shiftKey;
-
-      const isRedo =
-        (
-          mod &&
-          event.key.toLowerCase() ===
-            "z" &&
-          event.shiftKey
-        ) ||
-        (
-          event.ctrlKey &&
-          event.key.toLowerCase() ===
-            "y"
-        );
-
-      /*
-       * Undo
-       */
+      const mod = event.ctrlKey || event.metaKey;
+      const key = event.key.toLowerCase();
+      const isUndo = mod && key === "z" && !event.shiftKey;
+      const isRedo = (mod && key === "z" && event.shiftKey) || (event.ctrlKey && key === "y");
 
       if (isUndo) {
-
         event.preventDefault();
-
         undo();
-
         return;
       }
-
-      /*
-       * Redo
-       */
-
       if (isRedo) {
-
         event.preventDefault();
-
         redo();
-
         return;
       }
-
-      /*
-       * Copy
-       */
-
-      if (
-        mod &&
-        event.key.toLowerCase() ===
-          "c"
-      ) {
-
+      if (mod && key === "c") {
         event.preventDefault();
-
         copySelectedNode();
-
         return;
       }
-
-      /*
-       * Paste
-       */
-
-      if (
-        mod &&
-        event.key.toLowerCase() ===
-          "v"
-      ) {
-
+      if (mod && key === "v") {
         event.preventDefault();
-
         pasteNode();
-
         return;
       }
-
-      /*
-       * Delete Selected Node
-       */
-
-      if (
-        event.key ===
-          "Delete" &&
-        selectedNodeId
-      ) {
-
+      if (event.key === "Delete" && selectedNodeId) {
         event.preventDefault();
-
-        removeNode(
-          selectedNodeId
-        );
-
+        removeNode(selectedNodeId);
         return;
       }
-
-      /*
-       * Escape
-       */
-
-      if (
-        event.key ===
-        "Escape"
-      ) {
-
-        selectNode(
-          undefined
-        );
-
+      if (event.key === "Escape") {
+        selectNode(undefined);
         return;
       }
-
-      /*
-       * JSON Drawer
-       */
-
-      if (
-        mod &&
-        event.key.toLowerCase() ===
-          "j"
-      ) {
-
+      if (mod && key === "j") {
         event.preventDefault();
-
         toggleJsonDrawer();
-
       }
-    }
+    };
 
-    window.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
+    const attachedWindows = new Set<Window>();
+    const attach = (targetWindow: Window, active: boolean) => {
+      if (active && !attachedWindows.has(targetWindow)) {
+        targetWindow.addEventListener("keydown", handleKeyDown);
+        attachedWindows.add(targetWindow);
+      } else if (!active && attachedWindows.delete(targetWindow)) {
+        targetWindow.removeEventListener("keydown", handleKeyDown);
+      }
+    };
 
-    return () =>
-      window.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+    attach(window, true);
+    const unsubscribe = subscribeToPreviewFrameDocuments((previewDocument, active) => {
+      const previewWindow = previewDocument.defaultView;
+      if (previewWindow) attach(previewWindow, active);
+    });
 
+    return () => {
+      unsubscribe();
+      attachedWindows.forEach((targetWindow) => targetWindow.removeEventListener("keydown", handleKeyDown));
+      attachedWindows.clear();
+    };
   }, [
-      undo,
-      redo,
-      removeNode,
-      selectedNodeId,
-      selectNode,
-      toggleJsonDrawer,
-      copySelectedNode,
-      pasteNode
+    enabled,
+    undo,
+    redo,
+    removeNode,
+    selectedNodeId,
+    selectNode,
+    toggleJsonDrawer,
+    copySelectedNode,
+    pasteNode,
   ]);
 }

@@ -34,6 +34,7 @@ export function LayerTreeNode({ node, registry, depth = 0, parentId, slotName, i
     <div>
       <div
         ref={setNodeRef}
+        className={`dos-layer-row${selected ? " is-selected" : ""}`}
         onClick={() => selectNode(node.id)}
         style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 8px", paddingLeft: 12 + depth * 18, marginBottom: 2, borderRadius: 6, cursor: "grab", background: selected ? "#eef2ff" : "transparent" }}
       >

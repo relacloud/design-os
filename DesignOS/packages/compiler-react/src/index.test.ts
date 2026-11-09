@@ -8,7 +8,8 @@ describe("compiler-react", () => {
       component: { version: "0.1", name: "Hero", imports: [], props: [{ name: "title", type: "string" }], state: [], root: { kind: "element", tag: "section", children: [{ kind: "expression", binding: { kind: "expression", code: "props.title" } }] } },
       options: {},
     });
-    expect(result.files[0]?.contents).toContain("export default function Hero");
+    expect(result.files[0]?.contents).toContain("function Hero");
+    expect(result.files[0]?.contents).toContain("export default Hero");
     expect(result.files[0]?.contents).toContain("props.title");
   });
 });

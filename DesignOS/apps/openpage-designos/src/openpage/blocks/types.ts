@@ -18,6 +18,7 @@ export type BlockType =
   | 'image'
   | 'video'
   | 'gallery'
+  | 'container'
 
 export type BlockVariant = string
 

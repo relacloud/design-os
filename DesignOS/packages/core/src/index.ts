@@ -5,6 +5,7 @@ export * from './types/field';
 export * from './types/metadata'; 
 export * from './types/node-meta'; 
 export * from './types/registry';
+export * from './types/runtime';
 
 export * from './constants/versions';
 export * from "./migrations/migrate-legacy-children-to-slots";
@@ -43,6 +44,8 @@ export * from "./factories/create-field-default-value";
 export * from "./factories/create-node-from-manifest";
 
 export * from "./registry/resolve-component";
+export * from "./runtime/create-runtime-data-cache";
+export * from "./runtime/create-runtime-data-cache-key";
 
 export * from "./utils/create-id";
 export * from "./utils/group-fields";

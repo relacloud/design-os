@@ -1,0 +1,9 @@
+{
+  "type": "Grid",
+  "displayName": "Grid",
+  "category": "Layout",
+  "capabilities": {
+    "canHaveChildren": true
+  },
+  "fields": []
+}
