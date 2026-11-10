@@ -1,5 +1,5 @@
 # @designos/renderer-webcomponent
 
-Companion renderer adapter package for the Mitosis compiler target `webcomponent` (`runtime` target). It shares canonical `PageDocument` traversal and named-slot handling through `@designos/renderer-core`.
+Web Components renderer for DesignOS `PageDocument`. `renderWebComponentPage` returns a `DocumentFragment`; `mountWebComponentPage` replaces a container's content and returns cleanup. The component map resolves authored types to custom-element tags.
 
-Use `createRenderer(adapter, options)` to supply the host-owned target runtime or artifact adapter. This package does not bundle a framework runtime or the compiler. For artifact targets, the adapter serializes the render-node view into the target format; for runtime targets, it maps the view to target-native components.
+Named page regions are projected using the native `slot` attribute. Define/register custom elements before mounting. DOM traversal is shared through `@designos/renderer-dom` and uses the framework-neutral core model.

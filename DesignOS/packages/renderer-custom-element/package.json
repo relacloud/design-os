@@ -12,7 +12,8 @@
     "test": "vitest"
   },
   "dependencies": {
-    "@designos/renderer-core": "workspace:*"
+    "@designos/core": "workspace:*",
+    "@designos/renderer-dom": "workspace:*"
   },
   "devDependencies": {
     "tsup": "^8.5.0",

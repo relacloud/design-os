@@ -1,15 +1,8 @@
-import { createRenderer as createSharedRenderer } from "@designos/renderer-core";
-import type { RendererAdapter, RendererOptions } from "@designos/renderer-core";
+import type { PageDocument } from "@designos/core";
+import { mountDomPage, renderDomPage } from "@designos/renderer-dom";
+import type { DomRenderOptions } from "@designos/renderer-dom";
 
-/** Compiler target paired with this renderer adapter package. */
 export const rendererTarget = { id: "webcomponent", kind: "runtime" } as const;
-export type { RendererAdapter, RendererOptions, RenderNodeView, NodeComposition } from "@designos/renderer-core";
-export { renderPageDocument, resolveNodeComposition } from "@designos/renderer-core";
-
-/**
- * Create a PageDocument renderer using a host-owned webcomponent runtime or artifact adapter.
- * No framework or compiler dependency is loaded by this package.
- */
-export function createRenderer<T>(adapter: RendererAdapter<T>, options: RendererOptions = {}) {
-  return createSharedRenderer(adapter, options);
-}
+export type { DomComponentDefinition, DomComponentMap, DomRenderOptions } from "@designos/renderer-dom";
+export const renderWebComponentPage = (data: PageDocument, options: DomRenderOptions) => renderDomPage(data, options);
+export const mountWebComponentPage = (container: Element, data: PageDocument, options: DomRenderOptions) => mountDomPage(container, data, options);

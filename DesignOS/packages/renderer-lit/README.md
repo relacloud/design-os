@@ -1,5 +1,5 @@
 # @designos/renderer-lit
 
-Companion renderer adapter package for the Mitosis compiler target `lit` (`runtime` target). It shares canonical `PageDocument` traversal and named-slot handling through `@designos/renderer-core`.
+DOM runtime renderer for DesignOS pages whose Lit components are registered as custom elements. `renderLitPage` creates a fragment and `mountLitPage` mounts it; provide a map from authored component names to custom-element tags.
 
-Use `createRenderer(adapter, options)` to supply the host-owned target runtime or artifact adapter. This package does not bundle a framework runtime or the compiler. For artifact targets, the adapter serializes the render-node view into the target format; for runtime targets, it maps the view to target-native components.
+Named slots use the browser's native `slot` attribute. The host must define Lit elements before mounting; this package does not duplicate Lit's template compiler or component lifecycle.

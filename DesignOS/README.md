@@ -340,6 +340,17 @@ export default function App() {
 }
 ```
 
+### React and Vue render examples
+
+The workspace includes two Vite apps that render the same OpenPage starter `PageDocument` using separate framework-specific component maps:
+
+```bash
+pnpm --filter react-example-app dev
+pnpm --filter vue-example-app dev
+```
+
+Each app is independently buildable with `pnpm --filter <app-name> build`.
+
 ---
 
 # Design Principles

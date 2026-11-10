@@ -1,5 +1,5 @@
 # @designos/renderer-vue
 
-Companion renderer adapter package for the Mitosis compiler target `vue` (`runtime` target). It shares canonical `PageDocument` traversal and named-slot handling through `@designos/renderer-core`.
+Native Vue 3 renderer for DesignOS `PageDocument`. `Render` accepts `data`, a mapping of component names to Vue components, and an optional core component registry. `renderVuePage` is available when the host needs a Vue VNode rather than the `Render` component.
 
-Use `createRenderer(adapter, options)` to supply the host-owned target runtime or artifact adapter. This package does not bundle a framework runtime or the compiler. For artifact targets, the adapter serializes the render-node view into the target format; for runtime targets, it maps the view to target-native components.
+Named `PageNode.slots` are exposed as Vue named slots; legacy `children` follow the shared single-slot projection rule. Missing component types render a `div` marked with `data-designos-missing`. The package depends on DesignOS core contracts and renderer-core, not compiler packages.
