@@ -1,4 +1,5 @@
 import type { ComponentRegistry, PageNode, RuntimeActionDispatcher, RuntimeResolverMap } from "@designos/core";
+import { resolveNodeComposition } from "@designos/renderer-core";
 import type { ComponentMap } from "../types/component-map";
 import { MissingComponent } from "./MissingComponent";
 import { useResolvedProps } from "../runtime/use-resolved-props";
@@ -26,18 +27,7 @@ export function RenderNode({
   const resolution = useResolvedProps(node, resolvers, dataContext, { parentId, slotName }, resolverRefreshKey, onResolutionError);
   if (!Component) return <MissingComponent type={node.type} />;
 
-  const manifest = registry?.get(node.type);
-  const declaredSlots = manifest?.slots ?? [];
-  const legacySlot = declaredSlots.length === 1 &&
-    !manifest?.capabilities?.canHaveChildren &&
-    node.children.length > 0 &&
-    !Object.prototype.hasOwnProperty.call(node.slots ?? {}, declaredSlots[0].name)
-    ? declaredSlots[0]
-    : undefined;
-  const slotNames = new Set([
-    ...declaredSlots.map((slot) => slot.name),
-    ...Object.keys(node.slots ?? {}),
-  ]);
+  const composition = resolveNodeComposition(node, registry);
   const renderChildren = (nodes: PageNode[], childSlotName?: string) => nodes.map((child) => (
     <RenderNode
       key={child.id}
@@ -54,12 +44,9 @@ export function RenderNode({
       slotName={childSlotName}
     />
   ));
-  const children = legacySlot ? [] : renderChildren(node.children);
-  const slots = slotNames.size > 0
-    ? Object.fromEntries([...slotNames].map((name) => [
-        name,
-        renderChildren(legacySlot?.name === name ? node.children : node.slots?.[name] ?? [], name),
-      ]))
+  const children = renderChildren(composition.children);
+  const slots = Object.keys(composition.slots).length > 0
+    ? Object.fromEntries(Object.entries(composition.slots).map(([name, nodes]) => [name, renderChildren(nodes, name)]))
     : undefined;
 
   const renderState = {

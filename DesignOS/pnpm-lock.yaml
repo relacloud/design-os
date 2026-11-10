@@ -351,11 +351,206 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
 
+  packages/renderer-alpine:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-angular:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-builder:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-core:
+    dependencies:
+      '@designos/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-custom-element:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-html:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-liquid:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-lit:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-marko:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-mitosis:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-preact:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-qwik:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
   packages/renderer-react:
     dependencies:
       '@designos/core':
         specifier: workspace:*
         version: link:../core
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -369,6 +564,166 @@ importers:
       '@types/react-dom':
         specifier: ^19.1.9
         version: 19.3.0(@types/react@19.3.0)
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-react-native:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-rsc:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-solid:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-stencil:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-svelte:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-swift:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-taro:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-template:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-vue:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@31.0.0)(lightningcss@1.33.0)
+
+  packages/renderer-webcomponent:
+    dependencies:
+      '@designos/renderer-core':
+        specifier: workspace:*
+        version: link:../renderer-core
+    devDependencies:
       tsup:
         specifier: ^8.5.0
         version: 8.5.1(jiti@2.7.0)(postcss@8.5.32)(typescript@5.9.3)
