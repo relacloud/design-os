@@ -1,5 +1,5 @@
 # @designos/renderer-taro
 
-Companion renderer adapter package for the Mitosis compiler target `taro` (`runtime` target). It shares canonical `PageDocument` traversal and named-slot handling through `@designos/renderer-core`.
+React-compatible renderer for Taro applications. `Render` and `renderTaroPage` translate the canonical DesignOS page tree into React elements whose node types resolve through the host-supplied Taro component map.
 
-Use `createRenderer(adapter, options)` to supply the host-owned target runtime or artifact adapter. This package does not bundle a framework runtime or the compiler. For artifact targets, the adapter serializes the render-node view into the target format; for runtime targets, it maps the view to target-native components.
+Default child nodes are passed as React children; named regions are provided through a `slots` prop. The implementation reuses the stateless element projection in `@designos/renderer-react` and does not import compiler packages.

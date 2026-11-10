@@ -1,5 +1,5 @@
 # @designos/renderer-stencil
 
-Companion renderer adapter package for the Mitosis compiler target `stencil` (`runtime` target). It shares canonical `PageDocument` traversal and named-slot handling through `@designos/renderer-core`.
+DOM runtime renderer for DesignOS pages whose Stencil components are registered as custom elements. `renderStencilPage` creates a fragment and `mountStencilPage` mounts it; map authored component names to Stencil tag names.
 
-Use `createRenderer(adapter, options)` to supply the host-owned target runtime or artifact adapter. This package does not bundle a framework runtime or the compiler. For artifact targets, the adapter serializes the render-node view into the target format; for runtime targets, it maps the view to target-native components.
+Named slots use native slot attributes. The host must load/register Stencil custom elements before mounting; the adapter does not bundle Stencil or compile Stencil component source.

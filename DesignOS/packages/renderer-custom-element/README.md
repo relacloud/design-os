@@ -1,5 +1,5 @@
 # @designos/renderer-custom-element
 
-Companion renderer adapter package for the Mitosis compiler target `customElement` (`runtime` target). It shares canonical `PageDocument` traversal and named-slot handling through `@designos/renderer-core`.
+Custom Element runtime renderer for DesignOS `PageDocument`. `renderCustomElementPage` builds a `DocumentFragment`; `mountCustomElementPage` mounts it into a host element and returns cleanup. Map authored component types to registered custom-element tag names.
 
-Use `createRenderer(adapter, options)` to supply the host-owned target runtime or artifact adapter. This package does not bundle a framework runtime or the compiler. For artifact targets, the adapter serializes the render-node view into the target format; for runtime targets, it maps the view to target-native components.
+Named regions use native `slot` attributes. Register custom elements before mounting so their constructors and lifecycle callbacks activate normally. Shared DOM handling filters event-handler props and dangerous URL schemes.

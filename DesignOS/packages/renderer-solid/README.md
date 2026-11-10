@@ -1,5 +1,5 @@
 # @designos/renderer-solid
 
-Companion renderer adapter package for the Mitosis compiler target `solid` (`runtime` target). It shares canonical `PageDocument` traversal and named-slot handling through `@designos/renderer-core`.
+Native Solid renderer for DesignOS `PageDocument`. `Render` accepts the saved page, a map from authored types to Solid components, and an optional component registry; `renderSolidPage` returns the Solid JSX tree directly.
 
-Use `createRenderer(adapter, options)` to supply the host-owned target runtime or artifact adapter. This package does not bundle a framework runtime or the compiler. For artifact targets, the adapter serializes the render-node view into the target format; for runtime targets, it maps the view to target-native components.
+Default children are passed as Solid children and named regions as a `slots` prop. The renderer uses the shared core projection for slot compatibility and renders an explicit fallback node for missing components.

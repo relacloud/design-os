@@ -1,5 +1,5 @@
 # @designos/renderer-alpine
 
-Companion renderer adapter package for the Mitosis compiler target `alpine` (`runtime` target). It shares canonical `PageDocument` traversal and named-slot handling through `@designos/renderer-core`.
+Browser DOM renderer for DesignOS pages whose component map resolves to HTML tags. `renderAlpinePage` creates a fragment; `mountAlpinePage` mounts it and returns cleanup. Pass `initialize: (container) => Alpine.initTree(container)` to activate Alpine directives after mounting.
 
-Use `createRenderer(adapter, options)` to supply the host-owned target runtime or artifact adapter. This package does not bundle a framework runtime or the compiler. For artifact targets, the adapter serializes the render-node view into the target format; for runtime targets, it maps the view to target-native components.
+Named page regions use `slot` attributes; the host owns Alpine state and directive semantics. The shared DOM runtime filters inline event-handler props and dangerous URL schemes.

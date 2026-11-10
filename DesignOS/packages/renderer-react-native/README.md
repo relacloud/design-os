@@ -1,5 +1,5 @@
 # @designos/renderer-react-native
 
-Companion renderer adapter package for the Mitosis compiler target `reactNative` (`runtime` target). It shares canonical `PageDocument` traversal and named-slot handling through `@designos/renderer-core`.
+React Native renderer for DesignOS `PageDocument`. `Render` and `renderReactNativePage` map node types through a host-supplied component map, so applications can register their native `View`, `Text`, and custom components without the renderer importing or owning those components.
 
-Use `createRenderer(adapter, options)` to supply the host-owned target runtime or artifact adapter. This package does not bundle a framework runtime or the compiler. For artifact targets, the adapter serializes the render-node view into the target format; for runtime targets, it maps the view to target-native components.
+Named page regions are provided through a `slots` prop, while default children are passed as React children. The shared projection is stateless and supports the optional core registry's legacy single-slot rule. React Native itself is an optional peer for type/runtime compatibility; the app supplies its native component implementations.

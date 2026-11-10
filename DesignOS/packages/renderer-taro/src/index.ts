@@ -1,15 +1,22 @@
-import { createRenderer as createSharedRenderer } from "@designos/renderer-core";
-import type { RendererAdapter, RendererOptions } from "@designos/renderer-core";
+import type { ComponentType, ReactNode } from "react";
+import type { ComponentRegistryContract, PageDocument } from "@designos/core";
+import { renderReactPage } from "@designos/renderer-react";
+import type { ReactCompatibleRenderOptions } from "@designos/renderer-react";
 
-/** Compiler target paired with this renderer adapter package. */
 export const rendererTarget = { id: "taro", kind: "runtime" } as const;
-export type { RendererAdapter, RendererOptions, RenderNodeView, NodeComposition } from "@designos/renderer-core";
-export { renderPageDocument, resolveNodeComposition } from "@designos/renderer-core";
+export type TaroComponentMap = Record<string, ComponentType<any>>;
+export interface TaroRenderProps {
+  data: PageDocument;
+  components: TaroComponentMap;
+  registry?: ComponentRegistryContract;
+  missingComponent?: ComponentType<any>;
+}
 
-/**
- * Create a PageDocument renderer using a host-owned taro runtime or artifact adapter.
- * No framework or compiler dependency is loaded by this package.
- */
-export function createRenderer<T>(adapter: RendererAdapter<T>, options: RendererOptions = {}) {
-  return createSharedRenderer(adapter, options);
+/** Render a DesignOS page into React elements for the host's Taro components. */
+export function renderTaroPage(data: PageDocument, components: TaroComponentMap, options: ReactCompatibleRenderOptions = {}): ReactNode {
+  return renderReactPage(data, components, options);
+}
+
+export function Render({ data, components, registry, missingComponent }: TaroRenderProps): ReactNode {
+  return renderTaroPage(data, components, { registry, missingComponent });
 }

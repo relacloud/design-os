@@ -1,5 +1,5 @@
 # @designos/renderer-rsc
 
-Companion renderer adapter package for the Mitosis compiler target `rsc` (`runtime` target). It shares canonical `PageDocument` traversal and named-slot handling through `@designos/renderer-core`.
+Server-compatible renderer for the Mitosis `rsc` target. `Render` and `renderRscPage` map a DesignOS `PageDocument` to React elements using host-supplied Server Component mappings. The projection uses no browser APIs or client hooks.
 
-Use `createRenderer(adapter, options)` to supply the host-owned target runtime or artifact adapter. This package does not bundle a framework runtime or the compiler. For artifact targets, the adapter serializes the render-node view into the target format; for runtime targets, it maps the view to target-native components.
+Default children are React children; named DesignOS regions are passed as a `slots` prop. Missing nodes render as a fragment unless the host supplies `missingComponent`. This package shares the stateless element projection with `@designos/renderer-react` and remains independent of compiler implementations.

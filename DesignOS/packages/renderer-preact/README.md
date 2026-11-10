@@ -1,5 +1,5 @@
 # @designos/renderer-preact
 
-Companion renderer adapter package for the Mitosis compiler target `preact` (`runtime` target). It shares canonical `PageDocument` traversal and named-slot handling through `@designos/renderer-core`.
+Native Preact renderer for DesignOS `PageDocument`. `Render` accepts the saved page and a map from authored component types to Preact components. `renderPreactPage` returns Preact VNodes when the host needs direct control of the rendering entry point.
 
-Use `createRenderer(adapter, options)` to supply the host-owned target runtime or artifact adapter. This package does not bundle a framework runtime or the compiler. For artifact targets, the adapter serializes the render-node view into the target format; for runtime targets, it maps the view to target-native components.
+Named page slots are provided to components in a `slots` prop; default child nodes are passed as normal Preact children. The optional core registry applies the shared legacy single-slot projection rule. Missing component types render their descendants in a fragment.
