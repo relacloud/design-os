@@ -20,7 +20,8 @@
   },
 
   "dependencies": {
-    "@designos/core": "workspace:*"
+    "@designos/core": "workspace:*",
+    "@designos/renderer-core": "workspace:*"
   },
 
   "devDependencies": {
