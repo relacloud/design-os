@@ -52,7 +52,7 @@ export function JsonDrawer({ registry }: Props) {
   }
 
   return (
-    <div style={{ height: 300, display: "flex", flexDirection: "column", background: "#ffffff", borderTop: "1px solid #e5e7eb" }}>
+    <div className="dos-json-drawer" style={{ height: 300, display: "flex", flexDirection: "column", background: "#ffffff", borderTop: "1px solid #e5e7eb" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderBottom: "1px solid #e5e7eb" }}>
         <strong>Page JSON</strong>
         <div style={{ display: "flex", gap: 8 }}>

@@ -36,6 +36,10 @@ export function Toolbar({
         state.toggleJsonDrawer
     );
 
+  const jsonDrawerOpen = useEditorStore(
+    state => state.jsonDrawerOpen
+  );
+
   const undo =
     useEditorStore(
       state =>
@@ -92,6 +96,7 @@ export function Toolbar({
 
   return (
     <header
+      className="dos-toolbar"
       style={{
         height: 56,
 
@@ -117,6 +122,7 @@ export function Toolbar({
       </strong>
 
       <div
+        className="dos-toolbar-actions"
         style={{
           marginLeft:
             "auto",
@@ -127,6 +133,8 @@ export function Toolbar({
         }}
       >
         <button
+          type="button"
+          aria-pressed={viewport === "desktop"}
           style={getButtonStyle(
             viewport ===
               "desktop"
@@ -141,6 +149,8 @@ export function Toolbar({
         </button>
 
         <button
+          type="button"
+          aria-pressed={viewport === "tablet"}
           style={getButtonStyle(
             viewport ===
               "tablet"
@@ -155,6 +165,8 @@ export function Toolbar({
         </button>
 
         <button
+          type="button"
+          aria-pressed={viewport === "mobile"}
           style={getButtonStyle(
             viewport ===
               "mobile"
@@ -193,6 +205,8 @@ export function Toolbar({
         </button>
 
         <button
+          type="button"
+          aria-pressed={jsonDrawerOpen}
           style={
             getButtonStyle()
           }
