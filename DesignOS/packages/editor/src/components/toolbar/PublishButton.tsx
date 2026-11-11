@@ -91,6 +91,7 @@ export function PublishButton({ publisher, pageId, expectedRevision }: Props) {
     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
       <button
         type="button"
+        className="dos-primary-button"
         onClick={() => void handlePublish()}
         disabled={isPublishing}
         aria-busy={isPublishing}

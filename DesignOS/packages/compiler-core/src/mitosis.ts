@@ -47,6 +47,27 @@ export const mitosisTargetCapabilities: Readonly<Record<MitosisTarget, MitosisTa
 type MNode = Record<string, any>;
 type MComponent = Record<string, any>;
 
+const propTypeTargets = new Set<MitosisTarget>(["preact", "qwik", "react", "reactNative", "rsc", "solid", "taro"]);
+const stateTypeTargets = new Set<MitosisTarget>(["angular", "preact", "react", "reactNative", "rsc", "taro"]);
+
+function createComponentPropType(component: ComponentIR): { name: string; declaration: string } | undefined {
+  if (!component.props.some((prop) => typeof prop.type === "string" && prop.type.trim())) return undefined;
+
+  const importedNames = new Set(component.imports.flatMap((item) => item.names));
+  const componentName = component.name.replace(/[^A-Za-z0-9_$]/g, "_");
+  let name = `__DesignOS_${componentName}_Props`;
+  while (importedNames.has(name)) name = `_${name}`;
+
+  const properties = component.props.map((prop) => {
+    const propertyName = /^[$A-Z_a-z][$\w]*$/.test(prop.name) ? prop.name : JSON.stringify(prop.name);
+    const optional = prop.optional || prop.defaultValue !== undefined ? "?" : "";
+    const type = typeof prop.type === "string" && prop.type.trim() ? prop.type.trim() : "any";
+    return `  ${propertyName}${optional}: ${type};`;
+  });
+
+  return { name, declaration: `type ${name} = {\n${properties.join("\n")}\n};` };
+}
+
 function toMitosisNode(node: IRNode): MNode {
   const base: MNode = { "@type": "@builder.io/mitosis/node", name: "div", meta: {}, scope: {}, properties: {}, bindings: {}, children: [] };
   if (node.kind === "text") {
@@ -103,6 +124,7 @@ export function componentIRToMitosis(component: ComponentIR): MComponent {
     imports: Object.fromEntries(item.names.map((name) => [name, name])),
     ...(item.typeOnly ? { importKind: "type" } : {}),
   }));
+  const propType = createComponentPropType(component);
   return {
     "@type": "@builder.io/mitosis/component",
     name: component.name,
@@ -111,7 +133,11 @@ export function componentIRToMitosis(component: ComponentIR): MComponent {
     inputs: component.props.map((prop) => ({ name: prop.name, defaultValue: prop.defaultValue })),
     props: Object.fromEntries(component.props.map((prop) => [prop.name, { propertyType: "normal", optional: !!prop.optional }])),
     defaultProps: Object.fromEntries(component.props.filter((prop) => prop.defaultValue !== undefined).map((prop) => [prop.name, { type: "property", code: JSON.stringify(prop.defaultValue) }])),
-    state: Object.fromEntries(component.state.map((item) => [item.name, { type: "property", code: item.initialValue }])),
+    state: Object.fromEntries(component.state.map((item) => [item.name, {
+      type: "property",
+      code: item.initialValue,
+      ...(typeof item.type === "string" && item.type.trim() ? { typeParameter: item.type.trim() } : {}),
+    }])),
     meta: { ...(component.metadata ?? {}) },
     refs: {},
     context: { get: {}, set: {} },
@@ -119,7 +145,30 @@ export function componentIRToMitosis(component: ComponentIR): MComponent {
     children: component.root.kind === "fragment" ? component.root.children.map(toMitosisNode) : [toMitosisNode(component.root)],
     subComponents: [],
     ...(component.styles ? { style: component.styles } : {}),
+    ...(propType ? { types: [propType.declaration], propsTypeRef: propType.name } : {}),
   };
+}
+
+function normalizeReactNativeFragmentLinks(component: MComponent): void {
+  const visit = (node: MNode): void => {
+    const href = node.properties?.href;
+    if (typeof href === "string" && href.startsWith("#")) {
+      delete node.properties.href;
+      node.bindings ??= {};
+      node.bindings.href = {
+        code: JSON.stringify(href),
+        type: "single",
+        bindingType: "expression",
+      };
+    }
+
+    if (Array.isArray(node.children)) node.children.forEach(visit);
+    if (node.slots && typeof node.slots === "object") {
+      for (const children of Object.values(node.slots) as MNode[][]) children.forEach(visit);
+    }
+  };
+
+  if (Array.isArray(component.children)) component.children.forEach(visit);
 }
 
 const generators: Record<MitosisTarget, (component: MComponent, options: Record<string, unknown>) => unknown> = {
@@ -163,7 +212,10 @@ export function generateWithMitosis(context: GenerationContext): GenerationResul
   const target = context.target as MitosisTarget;
   if (!(target in generators)) throw new Error(`Unsupported Mitosis target: ${target}`);
   const component = componentIRToMitosis(context.component);
+  if (target === "reactNative") normalizeReactNativeFragmentLinks(component);
   const output = generators[target](component, context.options);
+  const emitsPropTypes = context.options.typescript === true && propTypeTargets.has(target);
+  const emitsStateTypes = context.options.typescript === true && stateTypeTargets.has(target);
   const diagnostics: Diagnostic[] = [
     {
       severity: "warning",
@@ -173,18 +225,20 @@ export function generateWithMitosis(context: GenerationContext): GenerationResul
     },
     ...context.component.props
       .filter((prop) => prop.type !== undefined)
+      .filter((prop) => !emitsPropTypes || typeof prop.type !== "string" || !prop.type.trim())
       .map((prop) => ({
         severity: "warning" as const,
         code: "MITOSIS_PROP_TYPE_NOT_PRESERVED",
-        message: `The ${target} Mitosis bridge does not currently carry the type annotation for prop "${prop.name}" into generated output.`,
+        message: `The ${target} Mitosis output does not preserve the type annotation for prop "${prop.name}" with the current target options.`,
         path: `props.${prop.name}.type`,
       })),
     ...context.component.state
       .filter((state) => state.type !== undefined)
+      .filter((state) => !emitsStateTypes || typeof state.type !== "string" || !state.type.trim())
       .map((state) => ({
         severity: "warning" as const,
         code: "MITOSIS_STATE_TYPE_NOT_PRESERVED",
-        message: `The ${target} Mitosis bridge does not currently carry the type annotation for state "${state.name}" into generated output.`,
+        message: `The ${target} Mitosis output does not preserve the type annotation for state "${state.name}" with the current target options.`,
         path: `state.${state.name}.type`,
       })),
   ];

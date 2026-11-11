@@ -2,18 +2,13 @@ interface Props {
   children: React.ReactNode;
 }
 
-export function MainPanel({
-  children
-}: Props) {
+export function MainPanel({ children }: Props) {
   return (
-    <main
-      style={{
-        flex: 1,
-        overflow: "auto",
-        background:
-          "#f8fafc"
-      }}
-    >
+    <main className="dos-main" style={{
+      flex: 1,
+      overflow: "auto",
+      background: "#f8fafc",
+    }}>
       {children}
     </main>
   );
