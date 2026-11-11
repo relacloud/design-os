@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1",
+  "components": [
+    {
+      "manifest": {
+        "type": "Page",
+        "displayName": "OpenPageEditorShell",
+        "fields": []
+      },
+      "implementation": {
+        "kind": "ir",
+        "component": {
+          "version": "0.1",
+          "name": "OpenPageEditorShell",
+          "imports": [],
+          "props": [],
+          "state": [],
+          "root": {
+            "kind": "element",
+            "tag": "main",
+            "attributes": [
+              {
+                "name": "class",
+                "value": "min-h-screen bg-bg-0 text-text-0"
+              }
+            ],
+            "children": [
+              {
+                "kind": "slot"
+              }
+            ]
+          }
+        }
+      },
+      "outputDirectory": "src/components",
+      "assets": []
+    }
+  ]
+}

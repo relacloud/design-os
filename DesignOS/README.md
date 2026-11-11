@@ -158,6 +158,7 @@ Visual website builder.
 - Property editor
 - Live preview
 - Save/load JSON
+- Optional host-configured page publishing
 
 ### Example
 
@@ -167,6 +168,20 @@ Visual website builder.
   components={components}
 />
 ```
+
+Pass a `publisher` object and stable `pageId` to expose the **Publish** action. Its `publish({ page, pageId, expectedRevision })` method receives a cloned, framework-neutral `PageDocument` and returns `{ revision, url? }`. The editor carries the returned revision forward for optimistic concurrency and displays progress, success, failure, and an optional safe HTTP(S) page link. The host owns authentication, authorization, persistence, and the actual publish destination; this is separate from the editor's local draft autosave. The regular customer-facing JSON export action is intentionally omitted. The OpenPage, Puck, and Play Editor demos use a browser-local adapter only; its `localStorage` record is not SaaS persistence or a deployable public page.
+
+Editor chrome is rendered in an isolated Shadow DOM by default, so app-level global selectors and resets do not cascade into the editor. Set `isolateStyles={false}` only when host styling is intentionally desired. The page canvas renders in a same-origin iframe by default. Host stylesheets are mirrored into that frame by default, while `preview.stylesheets` can load CSS only into the canvas. The frame keeps its own vertical scrolling even if a mirrored host `body` rule disables scrolling. To keep preview styles separate from the host document, disable host-style syncing and provide the preview stylesheet URL:
+
+```tsx
+<Editor
+  registry={registry}
+  components={components}
+  preview={{ syncHostStyles: false, stylesheets: [uiLibraryStylesheetUrl] }}
+/>
+```
+
+With host-style syncing disabled, include any styles the page needs in `stylesheets`. `preview.mode: "inline"` opts out of iframe isolation. This follows [Puck's documented iframe preview approach](https://puckeditor.com/docs/integrating-puck/styling), with a DesignOS DnD bridge to preserve cross-frame drops.
 
 ---
 
@@ -345,11 +360,14 @@ export default function App() {
 The workspace includes two Vite apps that render the same OpenPage starter `PageDocument` using separate framework-specific component maps:
 
 ```bash
+pnpm exec turbo run build --filter=@designos/compiler-cli... # once after a clean checkout
 pnpm --filter react-example-app dev
 pnpm --filter vue-example-app dev
 ```
 
 Each app is independently buildable with `pnpm --filter <app-name> build`.
+
+Both examples import the same `apps/shared-designos/openpage-page.json` `PageDocument` and the generated framework-specific component map in `dist/designos/<target>`. Their `compile:designos` scripts run the global CLI against `apps/shared-designos/designos.project.json`; the compiler output is build-time implementation code, while the page data stays neutral JSON. The editor apps similarly compile only their explicitly modeled components and keep richer, unmodeled components app-owned. Vite writes the deployable website to `dist/site`, separate from compiler artifacts in `dist/designos`; publish only `dist/site` as the static website. For a clean checkout, build the CLI and its transitive dependencies with `pnpm exec turbo run build --filter=@designos/compiler-cli...` before invoking an app-specific build/typecheck/dev command; Turbo's workspace build/dev dependency graph does this automatically for root tasks.
 
 ---
 

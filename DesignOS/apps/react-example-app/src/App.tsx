@@ -1,6 +1,9 @@
+import type { PageDocument } from "@designos/core";
 import { Render } from "@designos/renderer-react";
 import { reactComponents } from "./components";
-import { openPageExample } from "./page";
+import openPageExampleJson from "../../shared-designos/openpage-page.json";
+
+const openPageExample = openPageExampleJson as PageDocument;
 
 export default function App() {
   return (

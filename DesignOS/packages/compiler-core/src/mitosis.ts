@@ -22,7 +22,7 @@ import {
   componentToVue,
 } from "@builder.io/mitosis";
 import { TargetRegistry } from "./index";
-import type { ComponentIR, Diagnostic, GenerationContext, GenerationResult, IRAttribute, IRNode } from "./index";
+import type { ComponentIR, CompilerProjectRegistryEntry, Diagnostic, GeneratedFile, GenerationContext, GenerationResult, IRAttribute, IRNode } from "./index";
 
 export const mitosisTargets = [
   "alpine", "angular", "builder", "customElement", "html", "liquid", "lit", "marko", "mitosis",
@@ -190,8 +190,37 @@ export function generateWithMitosis(context: GenerationContext): GenerationResul
   ];
   return { target: context.target, files: resultFiles(output, target, context.component.name), diagnostics };
 }
+
+function generateProjectRegistry(target: "react" | "vue", entries: CompilerProjectRegistryEntry[]): GeneratedFile {
+  const imports = entries.map((entry, index) => {
+    const modulePath = target === "vue" ? entry.modulePath : entry.modulePath.replace(/\.(?:tsx?|jsx?)$/, "");
+    return `import DesignOSComponent${index} from ${JSON.stringify(`./${modulePath}`)};`;
+  });
+  const registrations = entries.map((entry, index) => `  ${JSON.stringify(entry.type)}: DesignOSComponent${index},`);
+  return {
+    path: "components.ts",
+    kind: "metadata",
+    contents: [
+      ...imports,
+      "",
+      "export const components = {",
+      ...registrations,
+      "};",
+      "",
+      "export default components;",
+      "",
+    ].join("\n"),
+  };
+}
+
 export function createMitosisTarget(target: MitosisTarget) {
-  return { name: target, generate: (context: GenerationContext) => generateWithMitosis(context) };
+  return {
+    name: target,
+    generate: (context: GenerationContext) => generateWithMitosis(context),
+    ...((target === "react" || target === "vue")
+      ? { generateProjectRegistry: (entries: CompilerProjectRegistryEntry[]) => generateProjectRegistry(target, entries) }
+      : {}),
+  };
 }
 export function createMitosisCompiler(): TargetRegistry {
   const registry = new TargetRegistry();

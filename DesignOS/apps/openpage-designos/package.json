@@ -4,11 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "pnpm run compile:designos && vite",
+    "build": "pnpm run compile:designos && tsc -b && vite build",
     "lint": "oxlint",
-    "test": "vitest run",
-    "preview": "vite preview"
+    "test": "pnpm exec turbo run build --filter=@designos/compiler-cli... && pnpm run compile:designos && vitest run",
+    "preview": "vite preview",
+    "compile:designos": "pnpm exec designos compile --target react --config designos.project.json"
   },
   "dependencies": {
     "@designos/core": "workspace:*",
@@ -22,6 +23,7 @@
     "tailwindcss": "^4.1.17"
   },
   "devDependencies": {
+    "@designos/compiler-cli": "workspace:*",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",

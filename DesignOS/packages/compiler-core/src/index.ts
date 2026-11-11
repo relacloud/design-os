@@ -103,6 +103,29 @@ export interface ComponentSource {
   implementation: { kind: "ir"; component: ComponentIR } | { kind: "runtime"; module: string; exportName?: string };
 }
 
+/** A project-local file used by a component implementation. */
+export interface ComponentAssetReference {
+  /** Path relative to the DesignOS project root; absolute paths and traversal are not allowed. */
+  source: string;
+  /** Path relative to the generated target directory. Defaults to `source`. */
+  outputPath?: string;
+}
+
+/** A component definition that can be compiled for a framework target. */
+export type CompilerProjectComponent = Omit<ComponentSource, "implementation"> & {
+  /** Project compilation accepts neutral IR, not framework runtime modules or arbitrary TSX. */
+  implementation: { kind: "ir"; component: ComponentIR };
+  /** Target-relative module directory; defaults to `components` and preserves relative import layout. */
+  outputDirectory?: string;
+  assets?: ComponentAssetReference[];
+};
+
+/** Framework-neutral component source catalog consumed by the future project compiler. */
+export interface CompilerProject {
+  schemaVersion: "1";
+  components: CompilerProjectComponent[];
+}
+
 export interface Diagnostic {
   severity: "error" | "warning" | "info";
   code: string;
@@ -137,9 +160,18 @@ export interface CompilerPlugin {
   afterGenerate?(result: GenerationResult): GenerationResult | void | Promise<GenerationResult | void>;
 }
 
+export interface CompilerProjectRegistryEntry {
+  /** Framework-neutral serialized component type used by PageNode.type. */
+  type: string;
+  /** Generated module path relative to the target output directory. */
+  modulePath: string;
+}
+
 export interface CompilerTargetDefinition {
   name: CompilerTarget;
   generate(context: GenerationContext): GenerationResult;
+  /** Optional target-specific source file that maps PageNode types to generated framework modules. */
+  generateProjectRegistry?(entries: CompilerProjectRegistryEntry[]): GeneratedFile;
 }
 
 export class TargetRegistry {
@@ -165,19 +197,131 @@ export interface CompileOptions {
   plugins?: CompilerPlugin[];
 }
 
+export interface CompilerProjectAssetOutput {
+  /** Source path relative to the project root. */
+  source: string;
+  /** Destination path relative to the compiler output directory. */
+  outputPath: string;
+}
+
+export interface CompileProjectResult {
+  target: CompilerTarget;
+  files: GeneratedFile[];
+  assets: CompilerProjectAssetOutput[];
+  diagnostics: Diagnostic[];
+}
+
 export function normalizeComponent(component: ComponentIR): ComponentIR {
   return structuredClone(component);
 }
 
 export function validateComponentIR(component: ComponentIR): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
-  if (!component.name) diagnostics.push({ severity: "error", code: "COMPONENT_NAME_REQUIRED", message: "ComponentIR.name is required", path: "name" });
-  if (!component.root) diagnostics.push({ severity: "error", code: "COMPONENT_ROOT_REQUIRED", message: "ComponentIR.root is required", path: "root" });
+  if (!component || typeof component !== "object") {
+    return [{ severity: "error", code: "COMPONENT_IR_REQUIRED", message: "ComponentIR must be an object", path: "component" }];
+  }
+  if (typeof component.name !== "string" || !component.name.trim()) diagnostics.push({ severity: "error", code: "COMPONENT_NAME_REQUIRED", message: "ComponentIR.name is required", path: "name" });
+  if (!component.root || typeof component.root !== "object") diagnostics.push({ severity: "error", code: "COMPONENT_ROOT_REQUIRED", message: "ComponentIR.root is required", path: "root" });
+  if (!Array.isArray(component.imports)) diagnostics.push({ severity: "error", code: "COMPONENT_IMPORTS_INVALID", message: "ComponentIR.imports must be an array", path: "imports" });
+  if (!Array.isArray(component.state)) diagnostics.push({ severity: "error", code: "COMPONENT_STATE_INVALID", message: "ComponentIR.state must be an array", path: "state" });
+  if (!Array.isArray(component.props)) {
+    diagnostics.push({ severity: "error", code: "COMPONENT_PROPS_INVALID", message: "ComponentIR.props must be an array", path: "props" });
+    return diagnostics;
+  }
   const names = new Set<string>();
   for (const prop of component.props) {
     if (names.has(prop.name)) diagnostics.push({ severity: "error", code: "DUPLICATE_PROP", message: `Duplicate prop: ${prop.name}`, path: "props" });
     names.add(prop.name);
   }
+  return diagnostics;
+}
+
+function isSafeRelativePath(value: unknown): value is string {
+  return typeof value === "string"
+    && value.length > 0
+    && !value.startsWith("/")
+    && !value.includes("\\")
+    && !/^[A-Za-z]:/.test(value)
+    && value.split("/").every((part) => part.length > 0 && part !== "." && part !== "..");
+}
+
+export function validateCompilerProject(project: CompilerProject): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  if (!project || typeof project !== "object" || project.schemaVersion !== "1") {
+    return [{ severity: "error", code: "COMPILER_PROJECT_SCHEMA_VERSION_UNSUPPORTED", message: "CompilerProject.schemaVersion must be \"1\"", path: "schemaVersion" }];
+  }
+  if (!Array.isArray(project.components)) {
+    return [{ severity: "error", code: "COMPILER_PROJECT_COMPONENTS_REQUIRED", message: "CompilerProject.components must be an array", path: "components" }];
+  }
+
+  const componentTypes = new Set<string>();
+  const componentNames = new Set<string>();
+  const assetOutputs = new Map<string, string>();
+
+  project.components.forEach((definition, index) => {
+    const prefix = `components[${index}]`;
+    const manifest = definition?.manifest;
+    const implementation = definition?.implementation;
+    const type = manifest?.type;
+
+    if (typeof type !== "string" || !type.trim()) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_COMPONENT_TYPE_REQUIRED", message: "Component manifest type must be a non-empty string", path: `${prefix}.manifest.type` });
+    } else if (componentTypes.has(type)) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_DUPLICATE_COMPONENT_TYPE", message: `Duplicate component manifest type: ${type}`, path: `${prefix}.manifest.type` });
+    } else {
+      componentTypes.add(type);
+    }
+
+    if (!manifest || typeof manifest.displayName !== "string" || !manifest.displayName.trim() || !Array.isArray(manifest.fields)) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_COMPONENT_MANIFEST_INVALID", message: "Component manifest requires a displayName and fields array", path: `${prefix}.manifest` });
+    }
+
+    if (!implementation || implementation.kind !== "ir" || !implementation.component) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_IMPLEMENTATION_NOT_IR", message: "Project compilation requires an IR component implementation", path: `${prefix}.implementation` });
+    } else {
+      const name: unknown = implementation.component.name;
+      if (typeof name !== "string" || !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)) {
+        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_COMPONENT_NAME_INVALID", message: `ComponentIR.name must be a valid identifier for generated framework components: ${name}`, path: `${prefix}.implementation.component.name` });
+      } else if (componentNames.has(name)) {
+        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_DUPLICATE_COMPONENT_NAME", message: `Duplicate ComponentIR.name: ${name}`, path: `${prefix}.implementation.component.name` });
+      } else {
+        componentNames.add(name);
+      }
+      diagnostics.push(...validateComponentIR(implementation.component).map((diagnostic) => ({
+        ...diagnostic,
+        path: diagnostic.path ? `${prefix}.implementation.component.${diagnostic.path}` : `${prefix}.implementation.component`,
+      })));
+    }
+
+    const outputDirectory = definition?.outputDirectory ?? "components";
+    if (!isSafeRelativePath(outputDirectory)) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_OUTPUT_DIRECTORY_INVALID", message: "outputDirectory must be a safe path relative to the target output directory", path: `${prefix}.outputDirectory` });
+    }
+
+    if (definition?.assets !== undefined && !Array.isArray(definition.assets)) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSETS_INVALID", message: "assets must be an array", path: `${prefix}.assets` });
+    }
+    for (const [assetIndex, asset] of (Array.isArray(definition?.assets) ? definition.assets : []).entries()) {
+      const assetPath = `${prefix}.assets[${assetIndex}]`;
+      if (!isSafeRelativePath(asset.source)) {
+        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSET_SOURCE_PATH_INVALID", message: "Asset source must be a safe path relative to the project root", path: `${assetPath}.source` });
+        continue;
+      }
+      const outputPath = asset.outputPath ?? asset.source;
+      if (!isSafeRelativePath(outputPath)) {
+        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSET_OUTPUT_PATH_INVALID", message: "Asset outputPath must be a safe path relative to the generated output directory", path: `${assetPath}.outputPath` });
+        continue;
+      }
+      const normalizedOutputPath = outputPath.toLowerCase();
+      const existingSource = assetOutputs.get(normalizedOutputPath);
+      if (existingSource && existingSource !== asset.source) {
+        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSET_OUTPUT_COLLISION", message: `Different assets target the same output path: ${outputPath}`, path: `${assetPath}.outputPath` });
+      } else {
+        assetOutputs.set(normalizedOutputPath, asset.source);
+      }
+    }
+  });
+
   return diagnostics;
 }
 
@@ -200,6 +344,94 @@ export async function compileComponent(
   result = { ...result, diagnostics: [...diagnostics, ...result.diagnostics] };
   for (const plugin of plugins) result = (await plugin.afterGenerate?.(result)) ?? result;
   return result;
+}
+
+export async function compileProject(
+  project: CompilerProject,
+  registry: TargetRegistry,
+  options: CompileOptions,
+): Promise<CompileProjectResult> {
+  const diagnostics = validateCompilerProject(project);
+  if (diagnostics.some((diagnostic) => diagnostic.severity === "error")) {
+    return { target: options.target, files: [], assets: [], diagnostics };
+  }
+
+  const files: GeneratedFile[] = [];
+  const assets = new Map<string, string>();
+  const generatedPaths = new Set<string>();
+  const registryEntries: CompilerProjectRegistryEntry[] = [];
+  const targetDefinition = registry.get(options.target);
+
+  for (const [index, definition] of project.components.entries()) {
+    const result = await compileComponent(definition.implementation.component, registry, options);
+    diagnostics.push(...result.diagnostics.map((diagnostic) => ({
+      ...diagnostic,
+      path: diagnostic.path ? `components[${index}].${diagnostic.path}` : `components[${index}]`,
+    })));
+
+    for (const file of result.files) {
+      if (!isSafeRelativePath(file.path)) {
+        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_GENERATED_PATH_INVALID", message: `Target generated an unsafe relative file path: ${file.path}`, path: `components[${index}].output` });
+        continue;
+      }
+      const outputPath = `${definition.outputDirectory ?? "components"}/${file.path}`;
+      const normalizedPath = outputPath.toLowerCase();
+      if (generatedPaths.has(normalizedPath)) {
+        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_GENERATED_PATH_COLLISION", message: `Multiple components generated the same output path: ${outputPath}`, path: `components[${index}].output` });
+        continue;
+      }
+      generatedPaths.add(normalizedPath);
+      files.push({ ...file, path: outputPath });
+    }
+
+    if (targetDefinition.generateProjectRegistry) {
+      const componentName = definition.implementation.component.name;
+      const entryFiles = result.files.filter((file) => file.kind === "component" && file.path.split("/").pop()?.startsWith(`${componentName}.`));
+      if (entryFiles.length !== 1) {
+        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_REGISTRY_ENTRY_AMBIGUOUS", message: `Expected one generated entry module for ${componentName}; found ${entryFiles.length}`, path: `components[${index}].output` });
+      } else {
+        registryEntries.push({
+          type: definition.manifest.type,
+          modulePath: `${definition.outputDirectory ?? "components"}/${entryFiles[0].path}`,
+        });
+      }
+    }
+
+    for (const asset of definition.assets ?? []) {
+      assets.set(asset.outputPath ?? asset.source, asset.source);
+    }
+  }
+
+  if (targetDefinition.generateProjectRegistry) {
+    const registryFile = targetDefinition.generateProjectRegistry(registryEntries);
+    if (!isSafeRelativePath(registryFile.path)) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_REGISTRY_PATH_INVALID", message: `Target generated an unsafe registry path: ${registryFile.path}`, path: "target.registry" });
+    } else if (generatedPaths.has(registryFile.path.toLowerCase())) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_REGISTRY_PATH_COLLISION", message: `Registry output collides with a generated component file: ${registryFile.path}`, path: "target.registry" });
+    } else {
+      generatedPaths.add(registryFile.path.toLowerCase());
+      files.push(registryFile);
+    }
+  } else {
+    diagnostics.push({ severity: "info", code: "COMPILER_PROJECT_REGISTRY_NOT_REGISTERED", message: `Target ${options.target} has no verified project component registry emitter; generated files are emitted without components.ts.`, path: `target.${options.target}` });
+  }
+
+  for (const outputPath of assets.keys()) {
+    if (generatedPaths.has(outputPath.toLowerCase())) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSET_GENERATED_PATH_COLLISION", message: `Asset output collides with a generated file: ${outputPath}`, path: "assets" });
+    }
+  }
+
+  if (diagnostics.some((diagnostic) => diagnostic.severity === "error")) {
+    return { target: options.target, files: [], assets: [], diagnostics };
+  }
+
+  return {
+    target: options.target,
+    files,
+    assets: [...assets.entries()].map(([outputPath, source]) => ({ source, outputPath })),
+    diagnostics,
+  };
 }
 
 export function pageNodeToComponentIR(node: PageNode): ComponentIR {

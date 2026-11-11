@@ -1,7 +1,4 @@
-import { Hero } from "./components/Hero";
-import { Button } from "./components/Button";
 import { Container } from "./components/Container";
-import { Section } from "./components/Section";
 import { Heading } from "./components/Heading";
 import { Text } from "./components/Text";
 import { Image } from "./components/Image";
@@ -10,12 +7,15 @@ import { Grid } from "./components/Grid";
 import { FeatureItem } from "./components/FeatureItem";
 import { Stack } from "./components/Stack";
 import { Divider } from "./components/Divider";
+import generatedComponents from "../dist/designos/react/components";
 
+/**
+ * Hero, Button and Section come from ComponentIR; bespoke blocks remain app-owned React modules
+ * until their behavior is intentionally modeled in the neutral compiler source format.
+ */
 export const components = {
-  Hero,
-  Button,
+  ...generatedComponents,
   Container,
-  Section,
   Heading,
   Text,
   Image,
@@ -23,5 +23,5 @@ export const components = {
   Grid,
   FeatureItem,
   Stack,
-  Divider
+  Divider,
 };

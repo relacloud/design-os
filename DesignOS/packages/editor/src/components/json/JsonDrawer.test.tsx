@@ -49,21 +49,10 @@ describe("JSON import and recovery workflow", () => {
     expect(useEditorStore.getState().page.meta.title).toBe("Keep current");
   });
 
-  it("exports the current page as a JSON file", async () => {
+  it("does not expose a customer-facing page JSON export action", () => {
     const registry = makeRegistry();
-    let exportedBlob: Blob | undefined;
-    const createUrl = vi.fn((blob: Blob) => { exportedBlob = blob; return "blob:designos"; });
-    const revokeUrl = vi.fn();
-    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: createUrl });
-    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revokeUrl });
-    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     render(<JsonDrawer registry={registry} />);
-    fireEvent.click(screen.getByRole("button", { name: "Export JSON" }));
-    expect(click).toHaveBeenCalledOnce();
-    expect(createUrl).toHaveBeenCalledOnce();
-    expect(revokeUrl).toHaveBeenCalledWith("blob:designos");
-    expect(exportedBlob?.type).toBe("application/json");
-    expect(JSON.parse(await exportedBlob!.text()).version).toBe("1.1.0");
+    expect(screen.queryByRole("button", { name: "Export JSON" })).toBeNull();
   });
 
   it("can explicitly clear the saved source only through the recovery reset action", async () => {

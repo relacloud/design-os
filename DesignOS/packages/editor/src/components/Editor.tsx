@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { DragEndEvent } from "@dnd-kit/core";
 import { ComponentRegistry, createNodeFromManifest, findNode } from "@designos/core";
 import type { PageNode } from "@designos/core";
+import { EditorStyleBoundary } from "./EditorStyleBoundary";
 import { useEditorStore } from "../store/editor-store";
 import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts";
 import { useAutosave } from "../hooks/useAutosave";
@@ -19,10 +20,29 @@ import { Canvas } from "./canvas/Canvas";
 import { JsonDrawer } from "./json/JsonDrawer";
 import { PropertyPanel } from "./inspector/PropertyPanel";
 import { downloadSavedPage } from "../utils/storage";
+import type { EditorPreviewOptions } from "../types/editor-preview";
+import type { PagePublisher } from "../types/page-publisher";
 
-interface Props {
+interface EditorBaseProps {
   registry: ComponentRegistry;
   components: Record<string, React.ComponentType<any>>;
+  preview?: EditorPreviewOptions;
+  /** Isolate editor chrome from host application styles. Defaults to true. */
+  isolateStyles?: boolean;
+}
+
+export type EditorProps = EditorBaseProps & (
+  | { publisher: PagePublisher; pageId: string; expectedRevision?: string }
+  | { publisher?: undefined; pageId?: string; expectedRevision?: string }
+);
+
+interface EditorContentProps {
+  registry: ComponentRegistry;
+  components: Record<string, React.ComponentType<any>>;
+  preview?: EditorPreviewOptions;
+  publisher?: PagePublisher;
+  pageId?: string;
+  expectedRevision?: string;
 }
 
 interface NodeDragData {
@@ -43,7 +63,7 @@ function canHaveGenericChildren(root: PageNode, registry: ComponentRegistry, par
   return Boolean(parent && registry.get(parent.type)?.capabilities?.canHaveChildren);
 }
 
-export function Editor({ registry, components }: Props) {
+function EditorContent({ registry, components, preview, publisher, pageId, expectedRevision }: EditorContentProps) {
   useKeyboardShortcuts();
   const restore = useRestorePage(registry);
   const restoreStatus = restore.status;
@@ -51,8 +71,6 @@ export function Editor({ registry, components }: Props) {
 
   const page = useEditorStore((state) => state.page);
   const addNode = useEditorStore((state) => state.addNode);
-  const moveNode = useEditorStore((state) => state.moveNode);
-  const reorderNode = useEditorStore((state) => state.reorderNode);
   const jsonDrawerOpen = useEditorStore((state) => state.jsonDrawerOpen);
   const [dragMessage, setDragMessage] = useState("");
 
@@ -128,7 +146,7 @@ export function Editor({ registry, components }: Props) {
 
   return (
     <>
-      <Toolbar />
+      <Toolbar publisher={publisher} pageId={pageId} expectedRevision={expectedRevision} />
       {restoreStatus === "blocked" && (
         <div role="alert" style={{ padding: "10px 16px", background: "#fff7ed", color: "#7c2d12", borderBottom: "1px solid #fdba74" }}>
           Saved page could not be safely restored. The original data is preserved and autosave is disabled.
@@ -151,7 +169,7 @@ export function Editor({ registry, components }: Props) {
           )}
           canvas={(
             <MainPanel>
-              <Canvas page={page} registry={registry} components={components} />
+              <Canvas page={page} registry={registry} components={components} preview={preview} />
               {jsonDrawerOpen && <JsonDrawer registry={registry} />}
             </MainPanel>
           )}
@@ -164,4 +182,9 @@ export function Editor({ registry, components }: Props) {
       </EditorDndProvider>
     </>
   );
+}
+
+export function Editor({ isolateStyles = true, ...props }: EditorProps) {
+  const content = <EditorContent {...props} />;
+  return isolateStyles ? <EditorStyleBoundary>{content}</EditorStyleBoundary> : content;
 }

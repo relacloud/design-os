@@ -4,9 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "pnpm typecheck && vite build",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "dev": "pnpm run compile:designos && vite --host 0.0.0.0",
+    "build": "pnpm run compile:designos && vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
+    "typecheck": "pnpm run compile:designos && vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "compile:designos": "pnpm exec designos compile --target vue --config ../shared-designos/designos.project.json",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
@@ -15,6 +16,7 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
+    "@designos/compiler-cli": "workspace:*",
     "@vitejs/plugin-vue": "^6.0.0",
     "@types/node": "^24.19.2",
     "typescript": "^5.9.2",
