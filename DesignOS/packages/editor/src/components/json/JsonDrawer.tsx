@@ -38,16 +38,6 @@ export function JsonDrawer({ registry }: Props) {
     }
   }
 
-  function downloadCurrentPage() {
-    const blob = new Blob([JSON.stringify(page, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `${(page.meta.title || "designos-page").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "designos-page"}.json`;
-    anchor.click();
-    URL.revokeObjectURL(url);
-  }
-
   async function importFile(file?: File) {
     if (!file) return;
     try {
@@ -68,7 +58,6 @@ export function JsonDrawer({ registry }: Props) {
         <div style={{ display: "flex", gap: 8 }}>
           <input ref={inputRef} type="file" accept="application/json,.json" aria-label="Import page JSON file" style={{ display: "none" }} onChange={(event) => void importFile(event.target.files?.[0])} />
           <button type="button" onClick={() => inputRef.current?.click()}>Import JSON</button>
-          <button type="button" onClick={downloadCurrentPage}>Export JSON</button>
           {editing ? (
             <>
               <button type="button" onClick={() => applyValue(value)}>Apply</button>

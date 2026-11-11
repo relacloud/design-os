@@ -1,4 +1,5 @@
 import { createElement, type ElementType, type ReactNode } from "react";
+import generatedComponents from "../../dist/designos/react/components";
 
 type Props = Record<string, any> & { children?: ReactNode };
 
@@ -64,4 +65,7 @@ export function Template({ children }: Props) {
   return <div className="puck-template">{children}</div>;
 }
 
-export const puckComponents = { Page, Heading, Text, RichText, Button, Hero, Card, Grid, Flex, Space, Stats, Logos, Template };
+const handAuthoredPuckComponents = { Page, Heading, Text, RichText, Button, Hero, Card, Grid, Flex, Space, Stats, Logos, Template };
+
+/** The page shell is compiler-generated; feature-rich Puck blocks remain app-owned React code. */
+export const puckComponents = { ...handAuthoredPuckComponents, ...generatedComponents };

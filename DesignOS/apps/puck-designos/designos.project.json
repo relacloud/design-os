@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1",
+  "components": [
+    {
+      "manifest": {
+        "type": "Page",
+        "displayName": "PuckEditorShell",
+        "fields": []
+      },
+      "implementation": {
+        "kind": "ir",
+        "component": {
+          "version": "0.1",
+          "name": "PuckEditorShell",
+          "imports": [],
+          "props": [],
+          "state": [],
+          "root": {
+            "kind": "element",
+            "tag": "main",
+            "attributes": [
+              {
+                "name": "class",
+                "value": "puck-page"
+              }
+            ],
+            "children": [
+              {
+                "kind": "slot"
+              }
+            ]
+          }
+        }
+      },
+      "outputDirectory": "src/components",
+      "assets": []
+    }
+  ]
+}

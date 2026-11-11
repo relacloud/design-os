@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "1",
+  "components": [
+    {
+      "manifest": {
+        "type": "Hero",
+        "displayName": "PlayEditorHero",
+        "fields": []
+      },
+      "implementation": {
+        "kind": "ir",
+        "component": {
+          "version": "0.1",
+          "name": "PlayEditorHero",
+          "imports": [],
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "defaultValue": "Welcome to Design OS"
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "optional": true
+            }
+          ],
+          "state": [],
+          "root": {
+            "kind": "element",
+            "tag": "section",
+            "attributes": [
+              {
+                "name": "style",
+                "binding": {
+                  "kind": "expression",
+                  "code": "({ padding: \"80px 24px\", textAlign: \"center\" })"
+                }
+              }
+            ],
+            "children": [
+              {
+                "kind": "element",
+                "tag": "h1",
+                "attributes": [],
+                "children": [
+                  {
+                    "kind": "expression",
+                    "binding": {
+                      "kind": "expression",
+                      "code": "props.title"
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "conditional",
+                "condition": {
+                  "kind": "expression",
+                  "code": "props.subtitle"
+                },
+                "then": [
+                  {
+                    "kind": "element",
+                    "tag": "p",
+                    "attributes": [],
+                    "children": [
+                      {
+                        "kind": "expression",
+                        "binding": {
+                          "kind": "expression",
+                          "code": "props.subtitle"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "outputDirectory": "src/components",
+      "assets": []
+    },
+    {
+      "manifest": {
+        "type": "Button",
+        "displayName": "PlayEditorButton",
+        "fields": []
+      },
+      "implementation": {
+        "kind": "ir",
+        "component": {
+          "version": "0.1",
+          "name": "PlayEditorButton",
+          "imports": [],
+          "props": [
+            {
+              "name": "text",
+              "type": "string",
+              "defaultValue": "Click Me"
+            }
+          ],
+          "state": [],
+          "root": {
+            "kind": "element",
+            "tag": "button",
+            "attributes": [
+              {
+                "name": "style",
+                "binding": {
+                  "kind": "expression",
+                  "code": "({ padding: \"12px 20px\" })"
+                }
+              }
+            ],
+            "children": [
+              {
+                "kind": "expression",
+                "binding": {
+                  "kind": "expression",
+                  "code": "props.text"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "outputDirectory": "src/components",
+      "assets": []
+    },
+    {
+      "manifest": {
+        "type": "Section",
+        "displayName": "PlayEditorSection",
+        "fields": []
+      },
+      "implementation": {
+        "kind": "ir",
+        "component": {
+          "version": "0.1",
+          "name": "PlayEditorSection",
+          "imports": [],
+          "props": [
+            {
+              "name": "background",
+              "type": "string",
+              "optional": true
+            }
+          ],
+          "state": [],
+          "root": {
+            "kind": "element",
+            "tag": "section",
+            "attributes": [
+              {
+                "name": "style",
+                "binding": {
+                  "kind": "expression",
+                  "code": "({ padding: 48, background: props.background })"
+                }
+              }
+            ],
+            "children": [
+              {
+                "kind": "slot"
+              }
+            ]
+          }
+        }
+      },
+      "outputDirectory": "src/components",
+      "assets": []
+    }
+  ]
+}

@@ -7,7 +7,10 @@
 </template>
 
 <script setup lang="ts">
+import type { PageDocument } from "@designos/core";
 import { Render } from "@designos/renderer-vue";
 import { vueComponents } from "./components";
-import { openPageExample } from "./page";
+import openPageExampleJson from "../../shared-designos/openpage-page.json";
+
+const openPageExample = openPageExampleJson as PageDocument;
 </script>

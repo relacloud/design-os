@@ -1,13 +1,21 @@
 import {
   useEditorStore
 } from "../../store/editor-store";
+import { PublishButton } from "./PublishButton";
+import type { PagePublisher } from "../../types/page-publisher";
 
 interface Props {
   title?: string;
+  publisher?: PagePublisher;
+  pageId?: string;
+  expectedRevision?: string;
 }
 
 export function Toolbar({
-  title = "Design OS"
+  title = "Design OS",
+  publisher,
+  pageId,
+  expectedRevision,
 }: Props) {
 
   const viewport =
@@ -194,6 +202,14 @@ export function Toolbar({
         >
           JSON
         </button>
+
+        {publisher && pageId && (
+          <PublishButton
+            publisher={publisher}
+            pageId={pageId}
+            expectedRevision={expectedRevision}
+          />
+        )}
       </div>
     </header>
   );

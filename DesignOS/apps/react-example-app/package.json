@@ -4,9 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit",
+    "dev": "pnpm run compile:designos && vite --host 0.0.0.0",
+    "build": "pnpm run compile:designos && tsc --noEmit && vite build",
+    "typecheck": "pnpm run compile:designos && tsc --noEmit",
+    "compile:designos": "pnpm exec designos compile --target react --config ../shared-designos/designos.project.json",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
@@ -16,6 +17,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@designos/compiler-cli": "workspace:*",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",

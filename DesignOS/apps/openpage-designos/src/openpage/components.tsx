@@ -1,5 +1,7 @@
 import { createElement, type ComponentType, type ReactNode } from "react";
 import type { BlockConfig, BlockType } from "./blocks/types";
+import { BlockWrapper } from "./BlockWrapper";
+import generatedComponents from "../../dist/designos/react/components";
 import { BannerBlock } from "./blocks/banner/BannerBlock";
 import { ContactBlock } from "./blocks/contact/ContactBlock";
 import { ContentBlock } from "./blocks/content/ContentBlock";
@@ -25,20 +27,22 @@ type BlockRenderer = ComponentType<{ block: BlockConfig }>;
 function adapt(type: BlockType, renderer: BlockRenderer, fallbackVariant: string) {
   return function DesignOSOpenPageBlock(props: Record<string, unknown> & { children?: ReactNode }) {
     const { variant, children: _children, ...blockProps } = props;
-    return createElement(renderer, {
-      block: {
-        id: "designos-node",
-        type,
-        variant: typeof variant === "string" ? variant : fallbackVariant,
-        props: blockProps,
-      },
-    });
+    return createElement(
+      BlockWrapper,
+      null,
+      createElement(renderer, {
+        block: {
+          id: "designos-node",
+          type,
+          variant: typeof variant === "string" ? variant : fallbackVariant,
+          props: blockProps,
+        },
+      }),
+    );
   };
 }
 
-export const Page = ({ children }: { children?: ReactNode }) => (
-  <main className="min-h-screen bg-bg-0 text-text-0">{children}</main>
-);
+export const Page = generatedComponents.Page as ComponentType<{ children?: ReactNode }>;
 
 export const openPageComponents: Record<string, ComponentType<any>> = {
   Page,
