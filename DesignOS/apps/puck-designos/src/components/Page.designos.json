@@ -1,0 +1,12 @@
+{
+  "type": "Page",
+  "displayName": "PuckEditorShell",
+  "category": "Layout",
+  "fields": [],
+  "capabilities": {
+    "canHaveChildren": true,
+    "draggable": false,
+    "duplicatable": false,
+    "deletable": false
+  }
+}

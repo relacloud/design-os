@@ -1,0 +1,109 @@
+{
+  "type": "image",
+  "displayName": "Image",
+  "category": "Media",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "hero-image",
+      "options": [
+        {
+          "label": "hero-image",
+          "value": "hero-image"
+        },
+        {
+          "label": "side-by-side",
+          "value": "side-by-side"
+        },
+        {
+          "label": "grid",
+          "value": "grid"
+        }
+      ]
+    },
+    {
+      "name": "src",
+      "label": "src",
+      "type": "image",
+      "defaultValue": ""
+    },
+    {
+      "name": "alt",
+      "label": "alt",
+      "type": "text",
+      "defaultValue": ""
+    },
+    {
+      "name": "title",
+      "label": "title",
+      "type": "text",
+      "defaultValue": "Visual Storytelling"
+    },
+    {
+      "name": "subtitle",
+      "label": "subtitle",
+      "type": "textarea",
+      "defaultValue": "A picture is worth a thousand words."
+    },
+    {
+      "name": "imageSide",
+      "label": "imageSide",
+      "type": "text",
+      "defaultValue": "left"
+    },
+    {
+      "name": "images",
+      "label": "images",
+      "type": "array",
+      "defaultValue": [
+        {
+          "src": "",
+          "alt": "Image 1"
+        },
+        {
+          "src": "",
+          "alt": "Image 2"
+        },
+        {
+          "src": "",
+          "alt": "Image 3"
+        },
+        {
+          "src": "",
+          "alt": "Image 4"
+        }
+      ],
+      "item": {
+        "name": "item",
+        "label": "images",
+        "type": "object",
+        "fields": [
+          {
+            "name": "src",
+            "label": "src",
+            "type": "image",
+            "defaultValue": ""
+          },
+          {
+            "name": "alt",
+            "label": "alt",
+            "type": "text",
+            "defaultValue": "Image description"
+          }
+        ]
+      },
+      "defaultItem": {
+        "src": "",
+        "alt": "Image description"
+      }
+    }
+  ]
+}

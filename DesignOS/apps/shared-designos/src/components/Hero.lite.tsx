@@ -1,0 +1,4 @@
+interface HeroProps { badge?: string; headline?: string; subheadline?: string; primaryCta?: string; secondaryCta?: string; }
+export default function Hero({ badge, headline = "Build websites with JSON", subheadline = "The visual editor that agents and humans both understand. Structured config, beautiful output.", primaryCta = "Start Building", secondaryCta = "View Demo" }: HeroProps) {
+  return <section className="hero wrap" id="top"><div className="hero-glow" aria-hidden="true" />{badge && <p className="badge"><span />{badge}</p>}<h1>{headline}</h1><p className="hero-copy">{subheadline}</p><div className="hero-actions"><a className="button button-primary" href="#features">{primaryCta}<span aria-hidden="true">→</span></a><a className="button button-secondary" href="#features">{secondaryCta}</a></div><div className="hero-caption"><span className="caption-line" />One page model. Multiple runtimes.</div></section>;
+}

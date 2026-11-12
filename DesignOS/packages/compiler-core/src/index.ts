@@ -1,4 +1,5 @@
 import type { ComponentManifest, PageNode } from "@designos/core";
+import type { MitosisComponent } from "@builder.io/mitosis/types";
 
 export type CompilerTarget = "react" | "vue" | "angular" | "html" | "svelte" | "solid" | "alpine" | "builder" | "customElement" | "liquid" | "lit" | "marko" | "mitosis" | "preact" | "qwik" | "reactNative" | "rsc" | "stencil" | "swift" | "taro" | "template" | "webcomponent";
 
@@ -100,7 +101,9 @@ export interface ComponentIR {
 
 export interface ComponentSource {
   manifest: ComponentManifest;
-  implementation: { kind: "ir"; component: ComponentIR } | { kind: "runtime"; module: string; exportName?: string };
+  implementation: { kind: "ir"; component: ComponentIR }
+    | { kind: "mitosis"; component: MitosisComponent }
+    | { kind: "runtime"; module: string; exportName?: string };
 }
 
 /** A project-local file used by a component implementation. */
@@ -113,10 +116,12 @@ export interface ComponentAssetReference {
 
 /** A component definition that can be compiled for a framework target. */
 export type CompilerProjectComponent = Omit<ComponentSource, "implementation"> & {
-  /** Project compilation accepts neutral IR, not framework runtime modules or arbitrary TSX. */
-  implementation: { kind: "ir"; component: ComponentIR };
+  /** Project compilation accepts neutral DesignOS IR or a parsed Mitosis component. */
+  implementation: { kind: "ir"; component: ComponentIR } | { kind: "mitosis"; component: MitosisComponent };
   /** Target-relative module directory; defaults to `components` and preserves relative import layout. */
   outputDirectory?: string;
+  /** CSS/resources imported by the generated entry module; copied with the project assets. */
+  styles?: ComponentAssetReference[];
   assets?: ComponentAssetReference[];
 };
 
@@ -124,6 +129,21 @@ export type CompilerProjectComponent = Omit<ComponentSource, "implementation"> &
 export interface CompilerProject {
   schemaVersion: "1";
   components: CompilerProjectComponent[];
+}
+
+/** File-based DesignOS source project consumed by the CLI. */
+export interface CompilerSourceProjectComponent {
+  source: string;
+  manifest: string;
+  exportName?: string;
+  outputDirectory?: string;
+  styles?: ComponentAssetReference[];
+  assets?: ComponentAssetReference[];
+}
+
+export interface CompilerSourceProject {
+  schemaVersion: "2";
+  components: CompilerSourceProjectComponent[];
 }
 
 export interface Diagnostic {
@@ -170,6 +190,8 @@ export interface CompilerProjectRegistryEntry {
 export interface CompilerTargetDefinition {
   name: CompilerTarget;
   generate(context: GenerationContext): GenerationResult;
+  /** Optional lossless path for components parsed from the Mitosis TSX contract. */
+  generateMitosis?(component: MitosisComponent, options: Record<string, unknown>): GenerationResult;
   /** Optional target-specific source file that maps PageNode types to generated framework modules. */
   generateProjectRegistry?(entries: CompilerProjectRegistryEntry[]): GeneratedFile;
 }
@@ -276,21 +298,25 @@ export function validateCompilerProject(project: CompilerProject): Diagnostic[] 
       diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_COMPONENT_MANIFEST_INVALID", message: "Component manifest requires a displayName and fields array", path: `${prefix}.manifest` });
     }
 
-    if (!implementation || implementation.kind !== "ir" || !implementation.component) {
-      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_IMPLEMENTATION_NOT_IR", message: "Project compilation requires an IR component implementation", path: `${prefix}.implementation` });
+    if (!implementation || (implementation.kind !== "ir" && implementation.kind !== "mitosis") || !implementation.component) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_IMPLEMENTATION_INVALID", message: "Project compilation requires a DesignOS IR or parsed Mitosis component implementation", path: `${prefix}.implementation` });
     } else {
       const name: unknown = implementation.component.name;
       if (typeof name !== "string" || !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)) {
-        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_COMPONENT_NAME_INVALID", message: `ComponentIR.name must be a valid identifier for generated framework components: ${name}`, path: `${prefix}.implementation.component.name` });
+        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_COMPONENT_NAME_INVALID", message: `Component name must be a valid identifier for generated framework components: ${name}`, path: `${prefix}.implementation.component.name` });
       } else if (componentNames.has(name)) {
-        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_DUPLICATE_COMPONENT_NAME", message: `Duplicate ComponentIR.name: ${name}`, path: `${prefix}.implementation.component.name` });
+        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_DUPLICATE_COMPONENT_NAME", message: `Duplicate component implementation name: ${name}`, path: `${prefix}.implementation.component.name` });
       } else {
         componentNames.add(name);
       }
-      diagnostics.push(...validateComponentIR(implementation.component).map((diagnostic) => ({
-        ...diagnostic,
-        path: diagnostic.path ? `${prefix}.implementation.component.${diagnostic.path}` : `${prefix}.implementation.component`,
-      })));
+      if (implementation.kind === "ir") {
+        diagnostics.push(...validateComponentIR(implementation.component).map((diagnostic) => ({
+          ...diagnostic,
+          path: diagnostic.path ? `${prefix}.implementation.component.${diagnostic.path}` : `${prefix}.implementation.component`,
+        })));
+      } else if (implementation.component["@type"] !== "@builder.io/mitosis/component") {
+        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_MITOSIS_COMPONENT_INVALID", message: "Parsed Mitosis implementation has an invalid component discriminator", path: `${prefix}.implementation.component.@type` });
+      }
     }
 
     const outputDirectory = definition?.outputDirectory ?? "components";
@@ -298,26 +324,29 @@ export function validateCompilerProject(project: CompilerProject): Diagnostic[] 
       diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_OUTPUT_DIRECTORY_INVALID", message: "outputDirectory must be a safe path relative to the target output directory", path: `${prefix}.outputDirectory` });
     }
 
-    if (definition?.assets !== undefined && !Array.isArray(definition.assets)) {
-      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSETS_INVALID", message: "assets must be an array", path: `${prefix}.assets` });
-    }
-    for (const [assetIndex, asset] of (Array.isArray(definition?.assets) ? definition.assets : []).entries()) {
-      const assetPath = `${prefix}.assets[${assetIndex}]`;
-      if (!isSafeRelativePath(asset.source)) {
-        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSET_SOURCE_PATH_INVALID", message: "Asset source must be a safe path relative to the project root", path: `${assetPath}.source` });
-        continue;
+    for (const collection of ["styles", "assets"] as const) {
+      const references = definition?.[collection];
+      if (references !== undefined && !Array.isArray(references)) {
+        diagnostics.push({ severity: "error", code: `COMPILER_PROJECT_${collection.toUpperCase()}_INVALID`, message: `${collection} must be an array`, path: `${prefix}.${collection}` });
       }
-      const outputPath = asset.outputPath ?? asset.source;
-      if (!isSafeRelativePath(outputPath)) {
-        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSET_OUTPUT_PATH_INVALID", message: "Asset outputPath must be a safe path relative to the generated output directory", path: `${assetPath}.outputPath` });
-        continue;
-      }
-      const normalizedOutputPath = outputPath.toLowerCase();
-      const existingSource = assetOutputs.get(normalizedOutputPath);
-      if (existingSource && existingSource !== asset.source) {
-        diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSET_OUTPUT_COLLISION", message: `Different assets target the same output path: ${outputPath}`, path: `${assetPath}.outputPath` });
-      } else {
-        assetOutputs.set(normalizedOutputPath, asset.source);
+      for (const [assetIndex, asset] of (Array.isArray(references) ? references : []).entries()) {
+        const assetPath = `${prefix}.${collection}[${assetIndex}]`;
+        if (!isSafeRelativePath(asset.source)) {
+          diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSET_SOURCE_PATH_INVALID", message: "Asset source must be a safe path relative to the project root", path: `${assetPath}.source` });
+          continue;
+        }
+        const outputPath = asset.outputPath ?? asset.source;
+        if (!isSafeRelativePath(outputPath)) {
+          diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSET_OUTPUT_PATH_INVALID", message: "Asset outputPath must be a safe path relative to the generated output directory", path: `${assetPath}.outputPath` });
+          continue;
+        }
+        const normalizedOutputPath = outputPath.toLowerCase();
+        const existingSource = assetOutputs.get(normalizedOutputPath);
+        if (existingSource && existingSource !== asset.source) {
+          diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_ASSET_OUTPUT_COLLISION", message: `Different assets target the same output path: ${outputPath}`, path: `${assetPath}.outputPath` });
+        } else {
+          assetOutputs.set(normalizedOutputPath, asset.source);
+        }
       }
     }
   });
@@ -346,6 +375,30 @@ export async function compileComponent(
   return result;
 }
 
+function relativeModulePath(fromFile: string, toFile: string): string {
+  const fromDirectory = fromFile.split("/").slice(0, -1);
+  const toParts = toFile.split("/");
+  let shared = 0;
+  while (shared < fromDirectory.length && shared < toParts.length && fromDirectory[shared] === toParts[shared]) shared++;
+  const path = [
+    ...Array.from({ length: fromDirectory.length - shared }, () => ".."),
+    ...toParts.slice(shared),
+  ].join("/");
+  return path.startsWith(".") ? path : `./${path}`;
+}
+
+function addStyleImports(contents: string, moduleOutputPath: string, styles: ComponentAssetReference[]): string {
+  const statements = [...new Set(styles.map((style) =>
+    `import ${JSON.stringify(relativeModulePath(moduleOutputPath, style.outputPath ?? style.source))};`,
+  ))].filter((statement) => !contents.includes(statement));
+  if (statements.length === 0) return contents;
+  const firstLineEnd = contents.indexOf("\n");
+  if (contents.startsWith("// @ts-nocheck") && firstLineEnd >= 0) {
+    return `${contents.slice(0, firstLineEnd + 1)}${statements.join("\n")}\n${contents.slice(firstLineEnd + 1)}`;
+  }
+  return `${statements.join("\n")}\n${contents}`;
+}
+
 export async function compileProject(
   project: CompilerProject,
   registry: TargetRegistry,
@@ -363,12 +416,29 @@ export async function compileProject(
   const targetDefinition = registry.get(options.target);
 
   for (const [index, definition] of project.components.entries()) {
-    const result = await compileComponent(definition.implementation.component, registry, options);
+    let result: GenerationResult;
+    if (definition.implementation.kind === "ir") {
+      result = await compileComponent(definition.implementation.component, registry, options);
+    } else if (targetDefinition.generateMitosis) {
+      result = targetDefinition.generateMitosis(definition.implementation.component, options.targetOptions ?? {});
+    } else {
+      result = {
+        target: options.target,
+        files: [],
+        diagnostics: [{
+          severity: "error",
+          code: "COMPILER_TARGET_MITOSIS_SOURCE_UNSUPPORTED",
+          message: `Target ${options.target} does not provide a Mitosis source generator.`,
+          path: `components[${index}].implementation`,
+        }],
+      };
+    }
     diagnostics.push(...result.diagnostics.map((diagnostic) => ({
       ...diagnostic,
       path: diagnostic.path ? `components[${index}].${diagnostic.path}` : `components[${index}]`,
     })));
 
+    const componentName = definition.implementation.component.name;
     for (const file of result.files) {
       if (!isSafeRelativePath(file.path)) {
         diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_GENERATED_PATH_INVALID", message: `Target generated an unsafe relative file path: ${file.path}`, path: `components[${index}].output` });
@@ -381,11 +451,17 @@ export async function compileProject(
         continue;
       }
       generatedPaths.add(normalizedPath);
-      files.push({ ...file, path: outputPath });
+      const isEntryModule = file.kind === "component" && file.path.split("/").pop()?.startsWith(`${componentName}.`);
+      files.push({
+        ...file,
+        path: outputPath,
+        contents: isEntryModule && definition.styles?.length
+          ? addStyleImports(file.contents, outputPath, definition.styles)
+          : file.contents,
+      });
     }
 
     if (targetDefinition.generateProjectRegistry) {
-      const componentName = definition.implementation.component.name;
       const entryFiles = result.files.filter((file) => file.kind === "component" && file.path.split("/").pop()?.startsWith(`${componentName}.`));
       if (entryFiles.length !== 1) {
         diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_REGISTRY_ENTRY_AMBIGUOUS", message: `Expected one generated entry module for ${componentName}; found ${entryFiles.length}`, path: `components[${index}].output` });
@@ -397,7 +473,7 @@ export async function compileProject(
       }
     }
 
-    for (const asset of definition.assets ?? []) {
+    for (const asset of [...(definition.styles ?? []), ...(definition.assets ?? [])]) {
       assets.set(asset.outputPath ?? asset.source, asset.source);
     }
   }
@@ -446,5 +522,7 @@ export function pageNodeToComponentIR(node: PageNode): ComponentIR {
   };
 }
 
-export { componentIRToMitosis, createMitosisCompiler, createMitosisTarget, generateWithMitosis, mitosisTargets, mitosisTargetCapabilities } from "./mitosis";
+export { componentIRToMitosis, createMitosisCompiler, createMitosisTarget, generateMitosisSourceComponent, generateWithMitosis, mitosisTargets, mitosisTargetCapabilities } from "./mitosis";
 export type { MitosisTarget, MitosisTargetCapability } from "./mitosis";
+export { parseMitosisSource } from "./source";
+export type { ParseMitosisSourceOptions } from "./source";

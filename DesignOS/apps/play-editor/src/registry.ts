@@ -1,61 +1,9 @@
-import {ComponentRegistry} from "@designos/core";
+import { ComponentRegistry, type ComponentManifest } from "@designos/core";
+import generatedManifests from "../dist/designos/react/manifests.json";
 
 const registry = new ComponentRegistry();
-
-registry.register({
-  type: "Hero",
-  displayName: "Hero",
-  category: "Marketing",
-  capabilities: {
-    canHaveChildren: false
-  },
-  fields: [
-    {
-      name: "title",
-      label: "Title",
-      type: "text",
-      defaultValue:
-        "Welcome to Design OS"
-    },
-    {
-      name: "subtitle",
-      label: "Subtitle",
-      type: "textarea"
-    }
-  ]
-});
-
-registry.register({
-  type: "Button",
-  displayName: "Button",
-  category: "Interactive",
-  fields: [
-    {
-      name: "text",
-      label: "Text",
-      type: "text",
-      defaultValue:
-        "Click Me"
-    }
-  ]
-});
-
-registry.register({
-  type: "Section",
-  displayName: "Section",
-  category: "Layout",
-  capabilities: {
-    canHaveChildren: true
-  },
-  fields: [
-    {
-      name: "background",
-      label: "Background",
-      type: "color",
-      defaultValue:
-        "#ffffff"
-    }
-  ]
-});
+for (const manifest of Object.values(generatedManifests as Record<string, ComponentManifest>)) {
+  registry.register(manifest);
+}
 
 export default registry;

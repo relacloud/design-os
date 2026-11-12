@@ -7,7 +7,7 @@
     "dev": "pnpm run compile:designos && vite --host 0.0.0.0",
     "build": "pnpm run compile:designos && tsc --noEmit && vite build",
     "typecheck": "pnpm run compile:designos && tsc --noEmit",
-    "compile:designos": "pnpm exec designos compile --target react --config ../shared-designos/designos.project.json",
+    "compile:designos": "pnpm exec designos compile --target react --project-root ../shared-designos --config designos.project.json",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {

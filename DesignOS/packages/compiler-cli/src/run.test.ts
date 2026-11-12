@@ -56,7 +56,65 @@ describe("DesignOS compiler CLI", () => {
     expect(generatedHero).toContain("// @ts-nocheck -- generated Mitosis output; target prop types are not yet preserved.");
     expect(generatedHero).toContain("export default");
     expect(await readFile(join(root, "dist/designos/react/components.ts"), "utf8")).toContain('"hero": DesignOSComponent0');
+    const manifests = JSON.parse(await readFile(join(root, "dist/designos/react/manifests.json"), "utf8")) as Record<string, unknown>;
+    expect(manifests.hero).toEqual({ type: "hero", displayName: "Hero", fields: [] });
     expect(await readFile(join(root, "dist/designos/react/src/assets/hero-glow.png"))).toEqual(Buffer.from([0, 1, 2, 255]));
+  });
+
+  it("parses a version-2 DesignOS TSX project through Mitosis and preserves authored React behavior", async () => {
+    const root = await createProjectRoot();
+    await mkdir(join(root, "src/components"), { recursive: true });
+    await writeFile(join(root, "src/components/Counter.lite.tsx"), `
+import { useStore, onMount } from "@builder.io/mitosis";
+import "./Counter.css";
+interface CounterProps { label: string }
+export default function Counter(props: CounterProps) {
+  const state = useStore({ value: 0, increment() { this.value++; } });
+  onMount(() => { console.log("mounted"); });
+  return <button onClick={() => state.increment()}>{props.label}: {state.value}</button>;
+}
+`);
+    await writeFile(join(root, "src/components/Counter.designos.json"), JSON.stringify({
+      type: "counter",
+      displayName: "Counter",
+      fields: [{ name: "label", label: "Label", type: "text", required: true }],
+    }));
+    await writeFile(join(root, "src/components/Counter.css"), ".counter { color: rebeccapurple; }\n");
+    await writeFile(join(root, "designos.project.json"), JSON.stringify({
+      schemaVersion: "2",
+      components: [{
+        source: "src/components/Counter.lite.tsx",
+        manifest: "src/components/Counter.designos.json",
+        styles: [{ source: "src/components/Counter.css" }],
+      }],
+    }));
+
+    const messages: string[] = [];
+    const errors: string[] = [];
+    const exitCode = await runCli(["compile", "--target", "react"], {
+      log: (message) => messages.push(message),
+      error: (message) => errors.push(message),
+    }, root);
+
+    expect(exitCode).toBe(0);
+    expect(errors).toEqual([]);
+    const component = await readFile(join(root, "dist/designos/react/src/components/Counter.tsx"), "utf8");
+    expect(component).toContain("useState");
+    expect(component).toContain("useEffect");
+    expect(component).toContain("onClick");
+    expect(component).toContain("props.label");
+    expect(component).toContain('import "./Counter.css";');
+    expect(await readFile(join(root, "dist/designos/react/src/components/Counter.css"), "utf8"))
+      .toContain("rebeccapurple");
+    expect(await readFile(join(root, "dist/designos/react/components.ts"), "utf8"))
+      .toContain('"counter": DesignOSComponent0');
+    const manifests = JSON.parse(await readFile(join(root, "dist/designos/react/manifests.json"), "utf8")) as Record<string, any>;
+    expect(manifests.counter).toMatchObject({
+      type: "counter",
+      displayName: "Counter",
+      fields: [{ name: "label", type: "text" }],
+    });
+    expect(messages.join("\n")).toContain("MITOSIS_TARGET_SEMANTICS_UNVERIFIED");
   });
 
   it("prints help without requiring a project config", async () => {

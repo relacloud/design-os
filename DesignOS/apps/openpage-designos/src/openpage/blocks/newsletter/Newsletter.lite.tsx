@@ -1,0 +1,4 @@
+type Props = Record<string, any>;
+export default function Newsletter(props: Props) {
+ return <div className="scroll-revealed" data-openpage-block-wrapper="true" style={{ display: "contents" }}><section className={props.variant === "minimal" ? "px-6 py-6" : props.variant === "split" ? "px-6 @md:px-10 py-16 @md:py-24 flex flex-col @2xl:flex-row gap-10" : "px-6 @md:px-10 py-16 @md:py-20"}><div className="reveal-fade-up reveal-d1 text-center mb-10"><h2 className="text-2xl @md:text-3xl font-bold tracking-tight mb-2">{props.title || props.headline || props.logo || "Newsletter"}</h2>{props.subtitle ? <p className="text-text-2 text-sm max-w-lg mx-auto">{props.subtitle}</p> : null}</div><div className="flex gap-2 max-w-sm mx-auto"><input type="email" placeholder="you@example.com" className="flex-1 px-4 py-2 rounded-lg border border-border-default bg-bg-2"/><button className="px-5 py-2 rounded-lg bg-green text-black">{props.buttonText}</button></div></section></div>;
+}

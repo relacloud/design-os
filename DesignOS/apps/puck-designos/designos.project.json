@@ -1,39 +1,70 @@
 {
-  "schemaVersion": "1",
+  "schemaVersion": "2",
   "components": [
     {
-      "manifest": {
-        "type": "Page",
-        "displayName": "PuckEditorShell",
-        "fields": []
-      },
-      "implementation": {
-        "kind": "ir",
-        "component": {
-          "version": "0.1",
-          "name": "PuckEditorShell",
-          "imports": [],
-          "props": [],
-          "state": [],
-          "root": {
-            "kind": "element",
-            "tag": "main",
-            "attributes": [
-              {
-                "name": "class",
-                "value": "puck-page"
-              }
-            ],
-            "children": [
-              {
-                "kind": "slot"
-              }
-            ]
-          }
-        }
-      },
-      "outputDirectory": "src/components",
-      "assets": []
+      "source": "src/components/Page.lite.tsx",
+      "exportName": "Page",
+      "manifest": "src/components/Page.designos.json"
+    },
+    {
+      "source": "src/components/Heading.lite.tsx",
+      "exportName": "Heading",
+      "manifest": "src/components/Heading.designos.json"
+    },
+    {
+      "source": "src/components/Text.lite.tsx",
+      "exportName": "Text",
+      "manifest": "src/components/Text.designos.json"
+    },
+    {
+      "source": "src/components/RichText.lite.tsx",
+      "exportName": "RichText",
+      "manifest": "src/components/RichText.designos.json"
+    },
+    {
+      "source": "src/components/Button.lite.tsx",
+      "exportName": "Button",
+      "manifest": "src/components/Button.designos.json"
+    },
+    {
+      "source": "src/components/Hero.lite.tsx",
+      "exportName": "Hero",
+      "manifest": "src/components/Hero.designos.json"
+    },
+    {
+      "source": "src/components/Card.lite.tsx",
+      "exportName": "Card",
+      "manifest": "src/components/Card.designos.json"
+    },
+    {
+      "source": "src/components/Grid.lite.tsx",
+      "exportName": "Grid",
+      "manifest": "src/components/Grid.designos.json"
+    },
+    {
+      "source": "src/components/Flex.lite.tsx",
+      "exportName": "Flex",
+      "manifest": "src/components/Flex.designos.json"
+    },
+    {
+      "source": "src/components/Space.lite.tsx",
+      "exportName": "Space",
+      "manifest": "src/components/Space.designos.json"
+    },
+    {
+      "source": "src/components/Stats.lite.tsx",
+      "exportName": "Stats",
+      "manifest": "src/components/Stats.designos.json"
+    },
+    {
+      "source": "src/components/Logos.lite.tsx",
+      "exportName": "Logos",
+      "manifest": "src/components/Logos.designos.json"
+    },
+    {
+      "source": "src/components/Template.lite.tsx",
+      "exportName": "Template",
+      "manifest": "src/components/Template.designos.json"
     }
   ]
 }

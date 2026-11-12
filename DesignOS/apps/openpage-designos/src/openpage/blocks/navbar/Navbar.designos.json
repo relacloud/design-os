@@ -1,0 +1,58 @@
+{
+  "type": "navbar",
+  "displayName": "Navbar",
+  "category": "Navigation",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "default",
+      "options": [
+        {
+          "label": "default",
+          "value": "default"
+        },
+        {
+          "label": "centered",
+          "value": "centered"
+        }
+      ]
+    },
+    {
+      "name": "logo",
+      "label": "logo",
+      "type": "text",
+      "defaultValue": "Brand"
+    },
+    {
+      "name": "links",
+      "label": "links",
+      "type": "array",
+      "defaultValue": [
+        "Features",
+        "Pricing",
+        "About"
+      ],
+      "item": {
+        "name": "item",
+        "label": "links",
+        "type": "text",
+        "defaultValue": ""
+      },
+      "defaultItem": ""
+    },
+    {
+      "name": "ctaText",
+      "label": "ctaText",
+      "type": "text",
+      "defaultValue": "Get Started"
+    }
+  ]
+}

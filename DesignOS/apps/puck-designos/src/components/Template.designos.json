@@ -1,0 +1,16 @@
+{
+  "type": "Template",
+  "displayName": "Template",
+  "category": "Layout",
+  "fields": [],
+  "capabilities": {
+    "canHaveChildren": true
+  },
+  "slots": [
+    {
+      "name": "default",
+      "label": "Children",
+      "minChildren": 0
+    }
+  ]
+}
