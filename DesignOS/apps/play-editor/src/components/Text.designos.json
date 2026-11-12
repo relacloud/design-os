@@ -1,0 +1,16 @@
+{
+  "type": "Text",
+  "displayName": "Text",
+  "category": "Content",
+  "capabilities": {
+    "canHaveChildren": false
+  },
+  "fields": [
+    {
+      "name": "content",
+      "label": "Content",
+      "type": "textarea",
+      "required": true
+    }
+  ]
+}

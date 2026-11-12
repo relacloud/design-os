@@ -1,0 +1,2 @@
+interface Props { text?: string; level?: string; size?: string; align?: string; }
+export default function Heading(props: Props) { const Tag = (`h${Math.min(6, Math.max(1, Number(props.level) || 2))}`) as any; return <section className="puck-section" style={{ maxWidth: "1160px" }}><Tag className={`puck-heading puck-heading-${props.size || "xxl"}`} style={{ textAlign: props.align || "left" }}>{props.text}</Tag></section>; }

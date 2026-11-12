@@ -1,0 +1,2 @@
+interface Props { size?: string; directions?: string | string[]; }
+export default function Space(props: Props) { const dirs = Array.isArray(props.directions) ? props.directions : [props.directions || "vertical"]; const single = dirs.length === 1; return <div className={`puck-space${single ? ` puck-space-${dirs[0]}` : ""}`} style={{ [single && dirs[0] === "horizontal" ? "width" : "height"]: props.size || "24px" }} />; }

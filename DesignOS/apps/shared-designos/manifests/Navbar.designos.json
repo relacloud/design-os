@@ -1,0 +1,43 @@
+{
+  "type": "navbar",
+  "displayName": "Navbar",
+  "category": "Navigation",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "logo",
+      "label": "Logo",
+      "type": "text",
+      "defaultValue": "OpenPage"
+    },
+    {
+      "name": "links",
+      "label": "Links",
+      "type": "array",
+      "defaultValue": [
+        "Features",
+        "Pricing",
+        "About",
+        "Contact"
+      ],
+      "description": "Navigation link labels",
+      "item": {
+        "name": "link",
+        "label": "Link",
+        "type": "text",
+        "defaultValue": "New link"
+      }
+    },
+    {
+      "name": "ctaText",
+      "label": "CtaText",
+      "type": "text",
+      "defaultValue": "Get Started"
+    }
+  ]
+}

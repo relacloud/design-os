@@ -1,39 +1,110 @@
 {
-  "schemaVersion": "1",
+  "schemaVersion": "2",
   "components": [
     {
-      "manifest": {
-        "type": "Page",
-        "displayName": "OpenPageEditorShell",
-        "fields": []
-      },
-      "implementation": {
-        "kind": "ir",
-        "component": {
-          "version": "0.1",
-          "name": "OpenPageEditorShell",
-          "imports": [],
-          "props": [],
-          "state": [],
-          "root": {
-            "kind": "element",
-            "tag": "main",
-            "attributes": [
-              {
-                "name": "class",
-                "value": "min-h-screen bg-bg-0 text-text-0"
-              }
-            ],
-            "children": [
-              {
-                "kind": "slot"
-              }
-            ]
-          }
+      "source": "src/openpage/Page.lite.tsx",
+      "exportName": "Page",
+      "manifest": "src/openpage/Page.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/banner/Banner.lite.tsx",
+      "exportName": "Banner",
+      "manifest": "src/openpage/blocks/banner/Banner.designos.json",
+      "styles": [
+        {
+          "source": "src/openpage/blocks/banner/Banner.css"
         }
-      },
-      "outputDirectory": "src/components",
-      "assets": []
+      ]
+    },
+    {
+      "source": "src/openpage/blocks/cta/Cta.lite.tsx",
+      "exportName": "Cta",
+      "manifest": "src/openpage/blocks/cta/Cta.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/divider/Divider.lite.tsx",
+      "exportName": "Divider",
+      "manifest": "src/openpage/blocks/divider/Divider.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/contact/Contact.lite.tsx",
+      "exportName": "Contact",
+      "manifest": "src/openpage/blocks/contact/Contact.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/content/Content.lite.tsx",
+      "exportName": "Content",
+      "manifest": "src/openpage/blocks/content/Content.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/faq/Faq.lite.tsx",
+      "exportName": "Faq",
+      "manifest": "src/openpage/blocks/faq/Faq.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/features/Features.lite.tsx",
+      "exportName": "Features",
+      "manifest": "src/openpage/blocks/features/Features.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/footer/Footer.lite.tsx",
+      "exportName": "Footer",
+      "manifest": "src/openpage/blocks/footer/Footer.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/gallery/Gallery.lite.tsx",
+      "exportName": "Gallery",
+      "manifest": "src/openpage/blocks/gallery/Gallery.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/hero/Hero.lite.tsx",
+      "exportName": "Hero",
+      "manifest": "src/openpage/blocks/hero/Hero.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/image/Image.lite.tsx",
+      "exportName": "Image",
+      "manifest": "src/openpage/blocks/image/Image.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/logocloud/Logocloud.lite.tsx",
+      "exportName": "Logocloud",
+      "manifest": "src/openpage/blocks/logocloud/Logocloud.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/navbar/Navbar.lite.tsx",
+      "exportName": "Navbar",
+      "manifest": "src/openpage/blocks/navbar/Navbar.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/newsletter/Newsletter.lite.tsx",
+      "exportName": "Newsletter",
+      "manifest": "src/openpage/blocks/newsletter/Newsletter.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/pricing/Pricing.lite.tsx",
+      "exportName": "Pricing",
+      "manifest": "src/openpage/blocks/pricing/Pricing.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/stats/Stats.lite.tsx",
+      "exportName": "Stats",
+      "manifest": "src/openpage/blocks/stats/Stats.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/team/Team.lite.tsx",
+      "exportName": "Team",
+      "manifest": "src/openpage/blocks/team/Team.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/testimonials/Testimonials.lite.tsx",
+      "exportName": "Testimonials",
+      "manifest": "src/openpage/blocks/testimonials/Testimonials.designos.json"
+    },
+    {
+      "source": "src/openpage/blocks/video/Video.lite.tsx",
+      "exportName": "Video",
+      "manifest": "src/openpage/blocks/video/Video.designos.json"
     }
   ]
 }

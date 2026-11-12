@@ -1,0 +1,51 @@
+{
+  "type": "logocloud",
+  "displayName": "Logo Cloud",
+  "category": "Social Proof",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "default",
+      "options": [
+        {
+          "label": "default",
+          "value": "default"
+        }
+      ]
+    },
+    {
+      "name": "title",
+      "label": "title",
+      "type": "text",
+      "defaultValue": "Trusted by leading companies"
+    },
+    {
+      "name": "logos",
+      "label": "logos",
+      "type": "array",
+      "defaultValue": [
+        "Vercel",
+        "Stripe",
+        "GitHub",
+        "Figma",
+        "Notion",
+        "Linear"
+      ],
+      "item": {
+        "name": "item",
+        "label": "logos",
+        "type": "text",
+        "defaultValue": ""
+      },
+      "defaultItem": ""
+    }
+  ]
+}

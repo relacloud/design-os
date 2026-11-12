@@ -8,7 +8,8 @@
     "build": "pnpm run compile:designos && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "compile:designos": "pnpm exec designos compile --target react --config designos.project.json"
+    "compile:designos": "pnpm exec designos compile --target react --config designos.project.json",
+    "test:components": "node --test tests/components.test.mjs"
   },
   "dependencies": {
     "@designos/core": "workspace:*",

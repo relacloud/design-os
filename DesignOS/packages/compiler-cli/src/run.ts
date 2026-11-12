@@ -4,9 +4,10 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
   compileProject,
   createMitosisCompiler,
+  parseMitosisSource,
   validateCompilerProject,
 } from "@designos/compiler-core";
-import type { CompilerProject, CompilerTarget } from "@designos/compiler-core";
+import type { CompilerProject, CompilerSourceProject, CompilerTarget } from "@designos/compiler-core";
 
 export interface CliOutput {
   log(message: string): void;
@@ -142,6 +143,50 @@ async function resolveProjectAsset(projectRoot: string, projectRootReal: string,
   return sourceRealPath;
 }
 
+async function loadCompilerProject(config: unknown, projectRoot: string, projectRootReal: string): Promise<CompilerProject> {
+  if (!config || typeof config !== "object") throw new Error("Compiler project config must be a JSON object");
+  const schemaVersion = (config as { schemaVersion?: unknown }).schemaVersion;
+  if (schemaVersion === "1") return config as CompilerProject;
+  if (schemaVersion !== "2") throw new Error(`Unsupported project schemaVersion ${JSON.stringify(schemaVersion)}; expected \"1\" (IR) or \"2\" (TSX source)`);
+
+  const sourceProject = config as CompilerSourceProject;
+  if (!Array.isArray(sourceProject.components)) throw new Error("Source project components must be an array");
+  const components = await Promise.all(sourceProject.components.map(async (entry, index) => {
+    const prefix = `components[${index}]`;
+    if (!entry || typeof entry.source !== "string" || typeof entry.manifest !== "string") {
+      throw new Error(`${prefix} requires project-relative source and manifest paths`);
+    }
+    if (!entry.source.endsWith(".lite.tsx")) {
+      throw new Error(`${prefix}.source must reference a .lite.tsx authoring file`);
+    }
+    const sourcePath = await resolveProjectAsset(projectRoot, projectRootReal, entry.source);
+    const manifestPath = await resolveProjectAsset(projectRoot, projectRootReal, entry.manifest);
+    let manifest: unknown;
+    try {
+      manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    } catch (cause) {
+      throw new Error(`Unable to read JSON manifest ${entry.manifest}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+    }
+    const source = await readFile(sourcePath, "utf8");
+    const implementation = parseMitosisSource(source, { filePath: entry.source, enableBlocksSlots: true });
+    if (entry.exportName && implementation.name !== entry.exportName) {
+      throw new Error(`${prefix}.exportName is ${JSON.stringify(entry.exportName)}, but Mitosis parsed ${JSON.stringify(implementation.name)} from ${entry.source}`);
+    }
+    if (!Array.isArray(entry.styles ?? []) || !Array.isArray(entry.assets ?? [])) {
+      throw new Error(`${prefix}.styles and ${prefix}.assets must be arrays of project-relative file references`);
+    }
+    const sourceDirectory = dirname(entry.source).split(sep).join("/");
+    return {
+      manifest: manifest as CompilerProject["components"][number]["manifest"],
+      implementation: { kind: "mitosis" as const, component: implementation },
+      outputDirectory: entry.outputDirectory ?? (sourceDirectory === "." ? "components" : sourceDirectory),
+      styles: entry.styles ?? [],
+      assets: entry.assets ?? [],
+    };
+  }));
+  return { schemaVersion: "1", components };
+}
+
 async function writeArtifact(outputRoot: string, relativePath: string, contents: string | Uint8Array): Promise<void> {
   if (!isSafeRelativePath(relativePath)) throw new Error(`Unsafe generated output path: ${relativePath}`);
   const parts = relativePath.split("/");
@@ -188,7 +233,8 @@ export async function runCli(args: string[], output: CliOutput = console, cwd = 
     const projectRootReal = await realpath(projectRoot);
     const configPath = resolve(projectRoot, parsed.config);
     const configText = await readFile(configPath, "utf8");
-    const project = JSON.parse(configText) as CompilerProject;
+    const projectConfig: unknown = JSON.parse(configText);
+    const project = await loadCompilerProject(projectConfig, projectRoot, projectRootReal);
     const registry = createMitosisCompiler();
 
     if (!registry.names().includes(parsed.target as CompilerTarget)) {
@@ -203,10 +249,18 @@ export async function runCli(args: string[], output: CliOutput = console, cwd = 
     printDiagnostics(output, result.diagnostics);
     if (result.diagnostics.some((diagnostic) => diagnostic.severity === "error")) return 1;
 
+    const manifests = Object.fromEntries(project.components.map(({ manifest }) => [manifest.type, manifest]));
+    const manifestRegistryFile = {
+      kind: "registry" as const,
+      path: "manifests.json",
+      contents: `${JSON.stringify(manifests, null, 2)}\n`,
+    };
+    const outputFiles = [...result.files, manifestRegistryFile];
+
     const outputArgument = parsed.outDir ?? `dist/designos/${target}`;
     const outputRoot = await prepareOutputRoot(projectRoot, outputArgument);
     const outputPaths = new Set<string>();
-    for (const file of result.files) {
+    for (const file of outputFiles) {
       const pathKey = file.path.toLowerCase();
       if (outputPaths.has(pathKey)) throw new Error(`Generated output path collision: ${file.path}`);
       outputPaths.add(pathKey);
@@ -228,7 +282,7 @@ export async function runCli(args: string[], output: CliOutput = console, cwd = 
     for (const asset of result.assets) {
       assetSources.set(asset.outputPath, await resolveProjectAsset(projectRoot, projectRootReal, asset.source));
     }
-    for (const file of result.files) await writeArtifact(outputRoot, file.path, file.contents);
+    for (const file of outputFiles) await writeArtifact(outputRoot, file.path, file.contents);
     for (const [outputPath, sourcePath] of assetSources) {
       let temporary = "";
       try {
@@ -251,7 +305,7 @@ export async function runCli(args: string[], output: CliOutput = console, cwd = 
       }
     }
 
-    output.log(`Compiled ${project.components.length} components for ${target}; wrote ${result.files.length} generated files and ${result.assets.length} assets to ${relative(projectRoot, outputRoot)}.`);
+    output.log(`Compiled ${project.components.length} components for ${target}; wrote ${outputFiles.length} generated files and ${result.assets.length} assets to ${relative(projectRoot, outputRoot)}.`);
     return 0;
   } catch (cause) {
     output.error(cause instanceof Error ? cause.message : String(cause));

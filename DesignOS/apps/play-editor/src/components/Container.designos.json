@@ -1,0 +1,9 @@
+{
+  "type": "Container",
+  "displayName": "Container",
+  "category": "Layout",
+  "capabilities": {
+    "canHaveChildren": true
+  },
+  "fields": []
+}
