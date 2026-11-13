@@ -35,10 +35,26 @@ test('nested, child-slot, rich-text, and dynamic behavior remain represented in 
   assert.match(source('Flex'), /<Slot\s*\/>/);
   assert.match(source('Template'), /<Slot\s*\/>/);
   assert.match(source('Hero'), /<For each=\{props\.buttons/);
-  assert.match(source('Heading'), /Math\.min\(6, Math\.max\(1/);
+  assert.match(source('Heading'), /<h1[\s\S]*<h6/);
   assert.match(source('RichText'), /innerHTML=\{props\.richtext\}/);
   assert.match(source('Hero'), /innerHTML=\{props\.description\}/);
   const generated = n => fs.readFileSync(path.join(root, `dist/designos/react/src/components/${n}.tsx`), 'utf8');
   assert.match(generated('RichText'), /dangerouslySetInnerHTML=\{\{\s*__html: props\.richtext\s*\}\}/);
   assert.match(generated('Hero'), /dangerouslySetInnerHTML=\{\{\s*__html: props\.description\s*\}\}/);
+});
+
+test('generated React output preserves local-free dynamic behavior', () => {
+  const generated = n => fs.readFileSync(path.join(root, `dist/designos/react/src/components/${n}.tsx`), 'utf8');
+  const heading = generated('Heading');
+  assert.doesNotMatch(heading, /<Tag\b/);
+  assert.match(heading, /<h1[\s\S]*props\.text/);
+  assert.match(heading, /<h6[\s\S]*props\.text/);
+  const space = generated('Space');
+  assert.doesNotMatch(space, /\bsingle\b|\bdirs\b/);
+  assert.match(space, /props\.directions === "horizontal"/);
+  for (const name of ['Hero', 'Logos', 'Stats']) {
+    const output = generated(name);
+    assert.doesNotMatch(output, /props\.[A-Za-z]+\s*\|\|\s*\n?\s*\[\]\?\.map/);
+    assert.match(output, /props\.[A-Za-z]+\?\.map/);
+  }
 });

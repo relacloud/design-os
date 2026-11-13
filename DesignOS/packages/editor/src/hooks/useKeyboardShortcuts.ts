@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useEditorStore } from "../store/editor-store";
 import { subscribeToPreviewFrameDocuments } from "../utils/preview-frame-registry";
 
-export function useKeyboardShortcuts() {
+export function useKeyboardShortcuts(enabled = true) {
   const undo = useEditorStore((state) => state.undo);
   const redo = useEditorStore((state) => state.redo);
   const selectedNodeId = useEditorStore((state) => state.selectedNodeId);
@@ -13,6 +13,7 @@ export function useKeyboardShortcuts() {
   const pasteNode = useEditorStore((state) => state.pasteNode);
 
   useEffect(() => {
+    if (!enabled) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const tagName = target?.tagName?.toLowerCase();
@@ -81,6 +82,7 @@ export function useKeyboardShortcuts() {
       attachedWindows.clear();
     };
   }, [
+    enabled,
     undo,
     redo,
     removeNode,

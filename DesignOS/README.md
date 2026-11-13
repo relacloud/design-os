@@ -92,7 +92,7 @@ pnpm --filter vue-example-app run compile:designos
 The global CLI accepts two `designos.project.json` formats. Version `1` contains manifests and `ComponentIR` implementations. Version `2` lists `.lite.tsx` source files and separate JSON manifests, preserving the pinned Mitosis parser's source representation rather than lowering through `ComponentIR`. Both formats keep component implementations at build time and page data neutral. For example, from the React example app directory:
 
 ```bash
-pnpm exec designos compile --target react \
+pnpm --filter @designos/compiler-cli exec designos compile --target react \
   --config ../shared-designos/designos.project.json
 ```
 

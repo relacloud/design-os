@@ -12,11 +12,12 @@ interface Props {
   registry: ComponentRegistry;
   components: Record<string, React.ComponentType<any>>;
   preview?: EditorPreviewOptions;
+  previewMode?: boolean;
 }
 
 const EMPTY_STYLESHEETS: string[] = [];
 
-export function Canvas({ page, registry, components, preview }: Props) {
+export function Canvas({ page, registry, components, preview, previewMode = false }: Props) {
   const selectedNodeId = useEditorStore((state) => state.selectedNodeId);
   const viewport = useEditorStore((state) => state.viewport);
   const selectNode = useEditorStore((state) => state.selectNode);
@@ -24,7 +25,7 @@ export function Canvas({ page, registry, components, preview }: Props) {
   const hasChildren = rootChildren.length > 0 || Object.values(page.root.slots ?? {}).some((children) => children.length > 0);
   const width = viewport === "desktop" ? "100%" : viewport === "tablet" ? "768px" : "375px";
   const canvasContent = (
-    <CanvasDropZone parentId={page.root.id}>
+    <CanvasDropZone parentId={page.root.id} enabled={!previewMode}>
       <CanvasRoot>
         {!hasChildren && <EmptyCanvas />}
         {rootChildren.map((node) => (
@@ -35,6 +36,7 @@ export function Canvas({ page, registry, components, preview }: Props) {
             components={components}
             selectedNodeId={selectedNodeId}
             onSelect={selectNode}
+            preview={previewMode}
           />
         ))}
       </CanvasRoot>

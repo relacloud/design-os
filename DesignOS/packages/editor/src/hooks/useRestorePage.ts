@@ -30,7 +30,7 @@ export function useRestorePage(registry: ComponentRegistry): RestoreController {
       if (migrated.version !== stored.version && !savePage(migrated, registry)) {
         throw new Error("Migrated page passed validation but could not be persisted; autosave remains disabled to preserve the original document");
       }
-      setPage(migrated);
+      setPage(migrated, { recordHistory: false });
       setStatus("ready");
     } catch (error) {
       console.error("Failed to restore saved page; preserving the original stored data and disabling autosave", error);

@@ -4,3 +4,7 @@
 declare const Slot: (props: any) => any;
 declare const Show: (props: any) => any;
 declare const For: (props: any) => any;
+
+declare module "@builder.io/mitosis" {
+  export function useStore<T>(value: T): T;
+}

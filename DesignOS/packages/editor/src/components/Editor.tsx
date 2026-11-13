@@ -22,6 +22,11 @@ import { PropertyPanel } from "./inspector/PropertyPanel";
 import { downloadSavedPage } from "../utils/storage";
 import type { EditorPreviewOptions } from "../types/editor-preview";
 import type { PagePublisher } from "../types/page-publisher";
+import type { PageHistoryPersistence } from "../types/page-history";
+import { useHistoryPersistence } from "../hooks/useHistoryPersistence";
+import { HistoryDrawer } from "./history/HistoryDrawer";
+import { PageAssistant } from "./assistant/PageAssistant";
+import type { PageAgent, PageAgentPermissions } from "../types/page-agent";
 
 interface EditorBaseProps {
   registry: ComponentRegistry;
@@ -29,6 +34,9 @@ interface EditorBaseProps {
   preview?: EditorPreviewOptions;
   /** Isolate editor chrome from host application styles. Defaults to true. */
   isolateStyles?: boolean;
+  history?: PageHistoryPersistence;
+  agent?: PageAgent;
+  agentPermissions?: PageAgentPermissions;
 }
 
 export type EditorProps = EditorBaseProps & (
@@ -43,6 +51,9 @@ interface EditorContentProps {
   publisher?: PagePublisher;
   pageId?: string;
   expectedRevision?: string;
+  history?: PageHistoryPersistence;
+  agent?: PageAgent;
+  agentPermissions?: PageAgentPermissions;
 }
 
 interface NodeDragData {
@@ -63,11 +74,13 @@ function canHaveGenericChildren(root: PageNode, registry: ComponentRegistry, par
   return Boolean(parent && registry.get(parent.type)?.capabilities?.canHaveChildren);
 }
 
-function EditorContent({ registry, components, preview, publisher, pageId, expectedRevision }: EditorContentProps) {
-  useKeyboardShortcuts();
+function EditorContent({ registry, components, preview, publisher, pageId, expectedRevision, history, agent, agentPermissions }: EditorContentProps) {
+  const previewMode = useEditorStore((state) => state.previewMode);
+  useKeyboardShortcuts(!previewMode);
   const restore = useRestorePage(registry);
   const restoreStatus = restore.status;
   useAutosave(restoreStatus === "ready", registry);
+  useHistoryPersistence({ pageId, history, enabled: restoreStatus === "ready" });
 
   const page = useEditorStore((state) => state.page);
   const addNode = useEditorStore((state) => state.addNode);
@@ -146,7 +159,7 @@ function EditorContent({ registry, components, preview, publisher, pageId, expec
 
   return (
     <>
-      <Toolbar publisher={publisher} pageId={pageId} expectedRevision={expectedRevision} />
+      <Toolbar publisher={publisher} pageId={pageId} expectedRevision={expectedRevision} agent={agent} />
       {restoreStatus === "blocked" && (
         <div role="alert" style={{ padding: "10px 16px", background: "#fff7ed", color: "#7c2d12", borderBottom: "1px solid #fdba74" }}>
           Saved page could not be safely restored. The original data is preserved and autosave is disabled.
@@ -161,7 +174,7 @@ function EditorContent({ registry, components, preview, publisher, pageId, expec
       <EditorDndProvider onDragEnd={handleDragEnd}>
         {dragMessage && <div role="status" aria-live="polite" style={{ position: "fixed", top: 64, left: "50%", transform: "translateX(-50%)", zIndex: 1000, padding: "8px 12px", borderRadius: 6, background: "#7f1d1d", color: "white" }}>{dragMessage}</div>}
         <EditorLayout
-          sidebar={(
+          sidebar={!previewMode && (
             <Sidebar
               components={<ComponentLibrary registry={registry} onAdd={handleAdd} />}
               layers={<LayersPanel registry={registry} />}
@@ -169,17 +182,19 @@ function EditorContent({ registry, components, preview, publisher, pageId, expec
           )}
           canvas={(
             <MainPanel>
-              <Canvas page={page} registry={registry} components={components} preview={preview} />
-              {jsonDrawerOpen && <JsonDrawer registry={registry} />}
+              <Canvas page={page} registry={registry} components={components} preview={preview} previewMode={previewMode} />
+              {!previewMode && jsonDrawerOpen && <JsonDrawer registry={registry} />}
             </MainPanel>
           )}
-          inspector={(
+          inspector={!previewMode && (
             <InspectorPanel>
               <PropertyPanel registry={registry} />
             </InspectorPanel>
           )}
         />
       </EditorDndProvider>
+      <HistoryDrawer />
+      {agent && <PageAssistant agent={agent} registry={registry} pageId={pageId} permissions={agentPermissions} baseRevision={expectedRevision} />}
     </>
   );
 }

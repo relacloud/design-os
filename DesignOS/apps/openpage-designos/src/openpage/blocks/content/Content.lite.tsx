@@ -1,4 +1,5 @@
 type Props = Record<string, any>;
+
 export default function Content(props: Props) {
   return (
     <div className="scroll-revealed" data-openpage-block-wrapper="true" style={{ display: "contents" }}>
@@ -9,15 +10,10 @@ export default function Content(props: Props) {
         </div>
         <div className={props.variant === "columns" ? "grid grid-cols-1 @lg:grid-cols-2 gap-8" : props.variant === "highlight" ? "border-l-2 border-green pl-6 bg-green-glow2 py-6 px-4" : "max-w-3xl mx-auto"}>
           {(props.body || "").split(String.fromCharCode(10)).map((line: string, index: number) =>
-            line.startsWith("### ") ? (
-              <h3 key={index} className="text-lg font-semibold font-display mb-2 mt-4">{line.slice(4)}</h3>
-            ) : line.startsWith("## ") ? (
-              <h2 key={index} className="text-xl font-semibold font-display mb-3 mt-5">{line.slice(3)}</h2>
-            ) : line.startsWith("- ") || line.startsWith("* ") ? (
-              <div key={index} className="list-disc list-inside space-y-1 mb-4 text-text-1">• {line.slice(2).split("**").map((part: string, partIndex: number) => partIndex % 2 === 1 ? <strong key={partIndex} className="font-semibold text-text-0">{part}</strong> : part.split("*").map((piece: string, pieceIndex: number) => pieceIndex % 2 === 1 ? <em key={pieceIndex} className="italic">{piece}</em> : piece))}</div>
-            ) : line.trim() ? (
-              <p key={index} className="text-text-1 leading-relaxed mb-3">{line.split("**").map((part: string, partIndex: number) => partIndex % 2 === 1 ? <strong key={partIndex} className="font-semibold text-text-0">{part}</strong> : part.split("*").map((piece: string, pieceIndex: number) => pieceIndex % 2 === 1 ? <em key={pieceIndex} className="italic">{piece}</em> : piece))}</p>
-            ) : null
+            line.startsWith("### ") ? <h3 key={`content-${index}`} className="text-lg font-semibold font-display mb-2 mt-4">{line.slice(4)}</h3> :
+            line.startsWith("## ") ? <h2 key={`content-${index}`} className="text-xl font-semibold font-display mb-3 mt-5">{line.slice(3)}</h2> :
+            line.startsWith("- ") || line.startsWith("* ") ? <div key={`content-${index}`} className="list-disc list-inside space-y-1 mb-4 text-text-1">• {line.slice(2).split("**").map((part: string, partIndex: number) => partIndex % 2 === 1 ? <strong key={`bold-${index}-${partIndex}`} className="font-semibold text-text-0">{part}</strong> : <span key={`part-${index}-${partIndex}`}>{part.split("*").map((piece: string, pieceIndex: number) => pieceIndex % 2 === 1 ? <em key={`italic-${index}-${partIndex}-${pieceIndex}`} className="italic">{piece}</em> : <span key={`text-${index}-${partIndex}-${pieceIndex}`}>{piece}</span>)}</span>)}</div> :
+            line.trim() ? <p key={`content-${index}`} className="text-text-1 leading-relaxed mb-3">{line.split("**").map((part: string, partIndex: number) => partIndex % 2 === 1 ? <strong key={`bold-${index}-${partIndex}`} className="font-semibold text-text-0">{part}</strong> : <span key={`part-${index}-${partIndex}`}>{part.split("*").map((piece: string, pieceIndex: number) => pieceIndex % 2 === 1 ? <em key={`italic-${index}-${partIndex}-${pieceIndex}`} className="italic">{piece}</em> : <span key={`text-${index}-${partIndex}-${pieceIndex}`}>{piece}</span>)}</span>)}</p> : null
           )}
         </div>
       </section>

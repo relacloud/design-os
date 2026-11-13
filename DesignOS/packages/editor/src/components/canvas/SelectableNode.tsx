@@ -7,6 +7,8 @@ interface SelectableNodeProps {
 
   onSelect(): void;
 
+  preview?: boolean;
+
   children: React.ReactNode;
 }
 
@@ -14,8 +16,11 @@ export function SelectableNode({
   selected,
   label,
   onSelect,
-  children
+  children,
+  preview = false
 }: SelectableNodeProps) {
+  if (preview) return <>{children}</>;
+
   return (
     <div
       onClick={(event) => {

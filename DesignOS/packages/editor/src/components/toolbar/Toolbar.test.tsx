@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useEditorStore } from "../../store/editor-store";
 import { Toolbar } from "./Toolbar";
 import type { PagePublisher } from "../../types/page-publisher";
@@ -24,5 +24,21 @@ describe("Toolbar publish control", () => {
 
     rerender(<Toolbar publisher={publisher} pageId="page-123" />);
     expect(screen.getByRole("button", { name: "Publish" })).not.toBeNull();
+  });
+
+  it("toggles page preview without changing the page", () => {
+    render(<Toolbar />);
+
+    expect(screen.getByRole("button", { name: "Preview page" })).toBeTruthy();
+    expect(useEditorStore.getState().previewMode).toBe(false);
+
+    fireEvent.click(screen.getByRole("button", { name: "Preview page" }));
+
+    expect(useEditorStore.getState().previewMode).toBe(true);
+    expect(screen.getByRole("button", { name: "Exit preview" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Exit preview" }));
+    expect(useEditorStore.getState().previewMode).toBe(false);
   });
 });

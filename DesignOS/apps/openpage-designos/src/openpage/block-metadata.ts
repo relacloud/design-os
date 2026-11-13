@@ -162,6 +162,14 @@ export const blockMetadata: BlockMeta[] = [
     variants: ['ribbon', 'bar'],
     defaultProps: { text: 'New: We just launched v2.0!', linkText: 'Learn more' },
   },
+  {
+    type: 'container',
+    label: 'Container',
+    description: 'Layout container for nesting other page components',
+    category: 'Layout',
+    variants: ['default'],
+    defaultProps: { maxWidth: 'wide', padding: 48, background: 'transparent' },
+  },
 ]
 
 export const categories = [...new Set(blockMetadata.map((b) => b.category))]

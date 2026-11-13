@@ -3,12 +3,14 @@ import {
 } from "../../store/editor-store";
 import { PublishButton } from "./PublishButton";
 import type { PagePublisher } from "../../types/page-publisher";
+import type { PageAgent } from "../../types/page-agent";
 
 interface Props {
   title?: string;
   publisher?: PagePublisher;
   pageId?: string;
   expectedRevision?: string;
+  agent?: PageAgent;
 }
 
 export function Toolbar({
@@ -16,6 +18,7 @@ export function Toolbar({
   publisher,
   pageId,
   expectedRevision,
+  agent,
 }: Props) {
 
   const viewport =
@@ -39,6 +42,19 @@ export function Toolbar({
   const jsonDrawerOpen = useEditorStore(
     state => state.jsonDrawerOpen
   );
+
+  const toggleHistory = useEditorStore(
+    state => state.toggleHistory
+  );
+
+  const historyOpen = useEditorStore(
+    state => state.historyOpen
+  );
+
+  const toggleAssistant = useEditorStore((state) => state.toggleAssistant);
+  const assistantOpen = useEditorStore((state) => state.assistantOpen);
+  const previewMode = useEditorStore((state) => state.previewMode);
+  const togglePreview = useEditorStore((state) => state.togglePreview);
 
   const undo =
     useEditorStore(
@@ -134,6 +150,17 @@ export function Toolbar({
       >
         <button
           type="button"
+          aria-pressed={previewMode}
+          aria-label={previewMode ? "Exit preview" : "Preview page"}
+          style={getButtonStyle(previewMode)}
+          onClick={togglePreview}
+        >
+          {previewMode ? "Exit Preview" : "Preview"}
+        </button>
+
+        {!previewMode && <>
+        <button
+          type="button"
           aria-pressed={viewport === "desktop"}
           style={getButtonStyle(
             viewport ===
@@ -207,14 +234,28 @@ export function Toolbar({
         <button
           type="button"
           aria-pressed={jsonDrawerOpen}
-          style={
-            getButtonStyle()
-          }
-          onClick={
-            toggleJsonDrawer
-          }
+          style={getButtonStyle(jsonDrawerOpen)}
+          onClick={toggleJsonDrawer}
         >
           JSON
+        </button>
+
+        {agent && <button
+          type="button"
+          aria-pressed={assistantOpen}
+          style={getButtonStyle(assistantOpen)}
+          onClick={toggleAssistant}
+        >
+          Assistant
+        </button>}
+
+        <button
+          type="button"
+          aria-pressed={historyOpen}
+          style={getButtonStyle(historyOpen)}
+          onClick={toggleHistory}
+        >
+          History
         </button>
 
         {publisher && pageId && (
@@ -224,6 +265,7 @@ export function Toolbar({
             expectedRevision={expectedRevision}
           />
         )}
+        </>}
       </div>
     </header>
   );

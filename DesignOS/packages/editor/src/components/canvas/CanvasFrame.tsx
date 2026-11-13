@@ -9,7 +9,7 @@ interface Props {
   stylesheets: string[];
 }
 
-const FRAME_DOCUMENT = `<!doctype html><html><head><meta charset="utf-8"><style id="designos-frame-base">html,body{margin:0;min-width:0;min-height:100%;}#designos-canvas-root{min-height:100%;}</style><style id="designos-frame-scroll">html{height:100%!important;overflow-y:auto!important;}body{height:auto!important;min-height:100%!important;overflow:visible!important;}</style></head><body><div id="designos-canvas-root"></div></body></html>`;
+const FRAME_DOCUMENT = `<!doctype html><html><head><meta charset="utf-8"><style id="designos-frame-base">html,body{margin:0;min-width:0;min-height:100%;background:transparent;}#designos-canvas-root{min-height:100%;background:transparent;}</style><style id="designos-frame-scroll">html{height:100%!important;overflow-y:auto!important;}body{height:auto!important;min-height:100%!important;overflow:visible!important;background:transparent!important;}</style></head><body><div id="designos-canvas-root"></div></body></html>`;
 
 function copyDocumentAttributes(source: Element, target: Element) {
   for (const attribute of Array.from(target.attributes)) target.removeAttribute(attribute.name);
@@ -109,7 +109,7 @@ export function CanvasFrame({ children, syncHostStyles, stylesheets }: Props) {
         height: "calc(100vh - 104px)",
         minHeight: 500,
         border: 0,
-        background: "#fff",
+        background: "transparent",
         pointerEvents: disablePointerEvents ? "none" : "auto",
       }}
     >
