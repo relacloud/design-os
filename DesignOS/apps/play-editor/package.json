@@ -8,8 +8,9 @@
     "build": "pnpm run compile:designos && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "compile:designos": "pnpm exec designos compile --target react --config designos.project.json",
-    "test": "node --test tests/*.test.mjs"
+    "compile:designos": "node ../../packages/compiler-cli/dist/cli.js compile --target react --config designos.project.json",
+    "test": "node --test tests/*.test.mjs",
+    "test:runtime": "pnpm run compile:designos && vitest run tests/generated-runtime.test.tsx"
   },
   "dependencies": {
     "@designos/core": "workspace:*",
@@ -20,12 +21,16 @@
   },
   "devDependencies": {
     "@designos/compiler-cli": "workspace:*",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "jsdom": "^26.1.0",
     "oxlint": "^1.90.0",
     "typescript": "~7.0.2",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "vitest": "^3.2.7"
   }
 }

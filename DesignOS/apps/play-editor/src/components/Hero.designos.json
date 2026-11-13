@@ -16,7 +16,7 @@
       "name": "subtitle",
       "label": "Subtitle",
       "type": "textarea",
-      "required": true
+      "required": false
     }
   ]
 }

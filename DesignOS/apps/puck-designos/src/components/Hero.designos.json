@@ -38,6 +38,19 @@
       "defaultValue": "96px"
     },
     {
+      "name": "image",
+      "label": "Image",
+      "type": "object",
+      "fields": [
+        {
+          "name": "url",
+          "label": "Image URL",
+          "type": "text",
+          "defaultValue": ""
+        }
+      ]
+    },
+    {
       "name": "buttons",
       "label": "Buttons",
       "type": "array",

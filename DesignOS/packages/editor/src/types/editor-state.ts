@@ -2,6 +2,8 @@ import {
   PageDocument,
   PageNode
 } from "@designos/core";
+import type { PageHistoryEntry } from "./page-history";
+import type { ApplyPageStateResult, PageChangeSummary } from "./page-agent";
 
 export type Viewport =
   | "desktop"
@@ -21,11 +23,20 @@ export interface EditorState {
   jsonDrawerOpen:
     boolean;
 
+  historyOpen:
+    boolean;
+
+  assistantOpen:
+    boolean;
+
+  previewMode:
+    boolean;
+
   past:
-    PageDocument[];
+    PageHistoryEntry[];
 
   future:
-    PageDocument[];
+    PageHistoryEntry[];
 
   canUndo:
     boolean;
@@ -37,14 +48,30 @@ export interface EditorState {
   PageNode | null;
 
   setPage(
-    page: PageDocument
+    page: PageDocument,
+    options?: { recordHistory?: boolean; label?: string }
   ): void;
+
+  applyPageState(
+    page: PageDocument,
+    options?: { label?: string; source?: "manual" | "agent"; changes?: PageChangeSummary[] }
+  ): ApplyPageStateResult;
 
   setViewport(
     viewport: Viewport
   ): void;
 
   toggleJsonDrawer(): void;
+
+  toggleHistory(): void;
+
+  toggleAssistant(): void;
+
+  togglePreview(): void;
+
+  replaceHistory(entries: PageHistoryEntry[]): void;
+
+  jumpToHistory(entryId: string): void;
 
   selectNode(
     nodeId?: string

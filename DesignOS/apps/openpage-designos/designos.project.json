@@ -17,6 +17,11 @@
       ]
     },
     {
+      "source": "src/openpage/blocks/container/Container.lite.tsx",
+      "exportName": "Container",
+      "manifest": "src/openpage/blocks/container/Container.designos.json"
+    },
+    {
       "source": "src/openpage/blocks/cta/Cta.lite.tsx",
       "exportName": "Cta",
       "manifest": "src/openpage/blocks/cta/Cta.designos.json"

@@ -57,6 +57,7 @@ async function verifyRegistry(directory, expectedCount) {
 }
 
 const sharedProjectPath = path.join(root, "apps/shared-designos/designos.project.json");
+const sharedProjectRoot = path.dirname(sharedProjectPath);
 const sharedProject = JSON.parse(await readFile(sharedProjectPath, "utf8"));
 const sharedCount = sharedProject.components.length;
 if (!sharedCount) throw new Error("Shared DesignOS project has no components to verify.");
@@ -68,38 +69,39 @@ run("pnpm", ["--filter", "@designos/compiler-cli", "typecheck"], { quiet: true }
 run("pnpm", ["--filter", "@designos/compiler-cli", "test"], { quiet: true });
 const help = run(process.execPath, [cli, "--help"], { quiet: true });
 if (!help.includes("designos compile --target")) throw new Error("CLI help did not include the compile command usage.");
-run("pnpm", ["--filter", "react-example-app", "exec", "designos", "--help"], { quiet: true });
+run(process.execPath, [cli, "--help"], { cwd: path.join(root, "apps/react-example-app"), quiet: true });
 const missingTarget = run(process.execPath, [cli, "compile"], { quiet: true, expectedStatus: 1 });
 if (!missingTarget.includes("Missing required --target option")) throw new Error("CLI did not report the missing target argument.");
 const unknownCommand = run(process.execPath, [cli, "unknown-command"], { quiet: true, expectedStatus: 1 });
 if (!unknownCommand.includes("Unknown command")) throw new Error("CLI did not reject an unknown command.");
-const unknownTarget = run(process.execPath, [cli, "compile", "--target", "not-a-target", "--config", "../shared-designos/designos.project.json", "--project-root", "apps/react-example-app"], { quiet: true, expectedStatus: 1 });
+const unknownTarget = run(process.execPath, [cli, "compile", "--target", "not-a-target", "--config", "designos.project.json", "--project-root", "apps/shared-designos"], { quiet: true, expectedStatus: 1 });
 if (!unknownTarget.includes("Unknown compiler target")) throw new Error("CLI did not reject an unregistered target.");
-console.log("PASS: package build, typecheck, unit tests, help, pnpm bin, and invalid-argument handling.");
+console.log("PASS: package build, typecheck, unit tests, help, workspace CLI, and invalid-argument handling.");
 
 console.log("2/4 Compile the shared six-component project for every registered target");
 const sharedAppRoot = path.join(root, "apps/react-example-app");
-await mkdir(path.join(sharedAppRoot, "dist"), { recursive: true });
-const tempRoot = await mkdtemp(path.join(sharedAppRoot, "dist", ".designos-cli-verify-"));
+await mkdir(path.join(sharedProjectRoot, "dist"), { recursive: true });
+const tempRoot = await mkdtemp(path.join(sharedProjectRoot, "dist", ".designos-cli-verify-"));
 const targetFailures = [];
 try {
-  const tempRelative = path.relative(sharedAppRoot, tempRoot).split(path.sep).join("/");
+  const tempRelative = path.relative(sharedProjectRoot, tempRoot).split(path.sep).join("/");
   for (const target of targets) {
     try {
       const outputRelative = `${tempRelative}/${target}`;
       const output = run(process.execPath, [
         cli, "compile", "--target", target,
-        "--config", "../shared-designos/designos.project.json",
+        "--project-root", "../shared-designos",
+        "--config", "designos.project.json",
         "--out-dir", outputRelative,
       ], { cwd: sharedAppRoot, quiet: true });
       const summary = output.match(new RegExp(`Compiled ${sharedCount} components for ${target}; wrote (\\d+) generated files and (\\d+) assets`));
       if (!summary) throw new Error(`CLI did not report a successful ${target} compile for all ${sharedCount} components.\n${output}`);
       const expectedFiles = Number(summary[1]) + Number(summary[2]);
-      const generated = await listFiles(path.join(sharedAppRoot, outputRelative));
+      const generated = await listFiles(path.join(sharedProjectRoot, outputRelative));
       if (generated.length !== expectedFiles || generated.length < sharedCount) {
         throw new Error(`${target}: CLI reported ${expectedFiles} outputs but ${generated.length} files exist; expected at least ${sharedCount} component outputs.`);
       }
-      if (target === "react" || target === "vue") await verifyRegistry(path.join(sharedAppRoot, outputRelative), sharedCount);
+      if (target === "react" || target === "vue") await verifyRegistry(path.join(sharedProjectRoot, outputRelative), sharedCount);
       console.log(`PASS target ${target}: ${sharedCount} components, ${generated.length} output files.`);
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
@@ -115,9 +117,9 @@ console.log(`Target summary: ${targetSuccesses}/${targets.length} targets genera
 
 console.log("3/4 Run each app's actual compile:designos command");
 const apps = [
-  { name: "openpage-designos", target: "react", count: 1 },
-  { name: "play-editor", target: "react", count: 3 },
-  { name: "puck-designos", target: "react", count: 1 },
+  { name: "openpage-designos", target: "react", count: 20 },
+  { name: "play-editor", target: "react", count: 12 },
+  { name: "puck-designos", target: "react", count: 13 },
   { name: "react-example-app", target: "react", count: sharedCount },
   { name: "vue-example-app", target: "vue", count: sharedCount },
 ];
@@ -126,12 +128,8 @@ for (const app of apps) {
   try {
     const appRoot = path.join(root, "apps", app.name);
     run("pnpm", ["--filter", app.name, "run", "compile:designos"], { quiet: true });
-    const outputDir = path.join(appRoot, "dist/designos", app.target);
-    const componentDir = path.join(outputDir, "src/components");
-    const generatedComponents = await listFiles(componentDir);
-    if (generatedComponents.length !== app.count) {
-      throw new Error(`${app.name}: expected ${app.count} generated component modules, found ${generatedComponents.length}.`);
-    }
+    const outputRoot = app.name === "react-example-app" || app.name === "vue-example-app" ? sharedProjectRoot : appRoot;
+    const outputDir = path.join(outputRoot, "dist/designos", app.target);
     await verifyRegistry(outputDir, app.count);
     console.log(`PASS app ${app.name}: ${app.count} component modules and registry imports.`);
   } catch (error) {

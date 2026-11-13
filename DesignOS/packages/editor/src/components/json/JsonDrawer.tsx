@@ -12,11 +12,36 @@ export function JsonDrawer({ registry }: Props) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied">("idle");
 
   function startEditing() {
     setError(null);
+    setCopyStatus("idle");
     setValue(JSON.stringify(page, null, 2));
     setEditing(true);
+  }
+
+  async function copyJson() {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(page, null, 2));
+      setCopyStatus("copied");
+      setError(null);
+      window.setTimeout(() => setCopyStatus("idle"), 1800);
+    } catch (cause) {
+      setCopyStatus("idle");
+      setError(cause instanceof Error ? `Unable to copy page JSON: ${cause.message}` : "Unable to copy page JSON");
+    }
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(page, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    const baseName = page.meta.title?.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "designos-page";
+    anchor.href = url;
+    anchor.download = `${baseName}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
   }
 
   function applyValue(source: string) {
@@ -58,6 +83,8 @@ export function JsonDrawer({ registry }: Props) {
         <div style={{ display: "flex", gap: 8 }}>
           <input ref={inputRef} type="file" accept="application/json,.json" aria-label="Import page JSON file" style={{ display: "none" }} onChange={(event) => void importFile(event.target.files?.[0])} />
           <button type="button" onClick={() => inputRef.current?.click()}>Import JSON</button>
+          <button type="button" onClick={exportJson}>Export JSON</button>
+          {!editing && <button type="button" onClick={() => void copyJson()}>{copyStatus === "copied" ? "Copied" : "Copy JSON"}</button>}
           {editing ? (
             <>
               <button type="button" onClick={() => applyValue(value)}>Apply</button>

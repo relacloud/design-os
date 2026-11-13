@@ -41,3 +41,19 @@ test('children and original layout/variant behavior remain in compiler sources',
   const sectionManifest = JSON.parse(await read('../src/components/Section.designos.json'));
   assert.equal(sectionManifest.capabilities.canHaveChildren, true);
 });
+
+test('runtime-sensitive source contracts have safe fallbacks and non-submitting buttons', async () => {
+  const button = await read('../src/components/Button.lite.tsx');
+  assert.match(button, /type="button"/);
+  assert.match(button, /props\.text \|\| "Click Me"/);
+  const hero = await read('../src/components/Hero.lite.tsx');
+  assert.match(hero, /props\.title \|\| "Welcome to Design OS"/);
+  const section = await read('../src/components/Section.lite.tsx');
+  assert.match(section, /props\.background \|\| "#ffffff"/);
+  const image = await read('../src/components/Image.lite.tsx');
+  assert.match(image, /image-placeholder/);
+  const generatedButton = await read('../dist/designos/react/src/components/Button.tsx');
+  assert.match(generatedButton, /type="button"/);
+  const generatedHero = await read('../dist/designos/react/src/components/Hero.tsx');
+  assert.match(generatedHero, /props\.title \|\| "Welcome to Design OS"/);
+});

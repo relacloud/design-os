@@ -49,10 +49,39 @@ describe("JSON import and recovery workflow", () => {
     expect(useEditorStore.getState().page.meta.title).toBe("Keep current");
   });
 
-  it("does not expose a customer-facing page JSON export action", () => {
+  it("exports the current page JSON as a titled file", async () => {
     const registry = makeRegistry();
+    const page = createPage("My Landing Page");
+    useEditorStore.getState().setPage(page, { recordHistory: false });
+    let exportedBlob: Blob | undefined;
+    const createUrl = vi.fn((blob: Blob) => { exportedBlob = blob; return "blob:page"; });
+    const revokeUrl = vi.fn();
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: createUrl });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revokeUrl });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+
     render(<JsonDrawer registry={registry} />);
-    expect(screen.queryByRole("button", { name: "Export JSON" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Export JSON" }));
+
+    expect(createUrl).toHaveBeenCalledOnce();
+    expect(exportedBlob?.type).toBe("application/json");
+    expect(await exportedBlob!.text()).toBe(JSON.stringify(page, null, 2));
+    expect(click).toHaveBeenCalledOnce();
+    expect(revokeUrl).toHaveBeenCalledWith("blob:page");
+  });
+
+  it("copies the current page JSON to the clipboard", async () => {
+    const registry = makeRegistry();
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    const page = createPage("Copy me");
+    useEditorStore.getState().setPage(page, { recordHistory: false });
+
+    render(<JsonDrawer registry={registry} />);
+    fireEvent.click(screen.getByRole("button", { name: "Copy JSON" }));
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(JSON.stringify(page, null, 2)));
+    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
   });
 
   it("can explicitly clear the saved source only through the recovery reset action", async () => {

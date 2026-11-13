@@ -258,6 +258,68 @@ export function validateComponentIR(component: ComponentIR): Diagnostic[] {
   return diagnostics;
 }
 
+function serializedValue(value: unknown): string {
+  if (value === undefined) return "undefined";
+  return JSON.stringify(value, (_key, nested) => {
+    if (!nested || typeof nested !== "object" || Array.isArray(nested)) return nested;
+    return Object.fromEntries(Object.entries(nested).sort(([left], [right]) => left.localeCompare(right)));
+  });
+}
+
+/**
+ * Manifest defaults populate authored PageNodes; source defaults remain runtime
+ * fallbacks. A mismatch is reported instead of silently rewriting either side.
+ */
+export function validateManifestImplementationContract(
+  manifest: ComponentManifest,
+  implementation: CompilerProjectComponent["implementation"],
+  path = "component",
+): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const sourceProps = implementation.kind === "ir"
+    ? new Map(implementation.component.props.map((prop) => [prop.name, prop]))
+    : new Map(
+      ((implementation.component.meta as { designosProps?: Array<{ name: string; optional: boolean; defaultValue?: unknown }> } | undefined)?.designosProps ?? [])
+        .map((prop) => [prop.name, prop]),
+  );
+  const manifestFields = new Map(manifest.fields.map((field) => [field.name, field]));
+  const supportsChildren = Boolean(
+    manifest.capabilities?.canHaveChildren
+      || manifest.slots?.some((slot) => slot.name === "default" || slot.name === "children"),
+  );
+
+  for (const prop of sourceProps.values()) {
+    if (prop.name === "children" && supportsChildren) continue;
+    if (!manifestFields.has(prop.name)) diagnostics.push({
+      severity: "warning",
+      code: "COMPILER_PROJECT_SOURCE_PROP_NOT_IN_MANIFEST",
+      message: `Source prop "${prop.name}" is not editable through manifest "${manifest.type}".`,
+      path: `${path}.implementation.component.props.${prop.name}`,
+    });
+  }
+
+  for (const field of manifest.fields) {
+    const prop = sourceProps.get(field.name);
+    if (!prop) {
+      if (field.required) diagnostics.push({
+        severity: "error",
+        code: "COMPILER_PROJECT_REQUIRED_FIELD_NOT_IN_SOURCE",
+        message: `Required manifest field "${field.name}" is not declared by the source component.`,
+        path: `${path}.manifest.fields.${field.name}`,
+      });
+      continue;
+    }
+    if (field.defaultValue !== undefined && prop.defaultValue !== undefined && serializedValue(field.defaultValue) !== serializedValue(prop.defaultValue)) diagnostics.push({
+      severity: "error",
+      code: "COMPILER_PROJECT_DEFAULT_MISMATCH",
+      message: `Manifest default for "${field.name}" differs from the source runtime default; manifest defaults win for authored page data and source defaults remain runtime fallbacks.`,
+      path: `${path}.manifest.fields.${field.name}.defaultValue`,
+    });
+  }
+
+  return diagnostics;
+}
+
 function isSafeRelativePath(value: unknown): value is string {
   return typeof value === "string"
     && value.length > 0
@@ -317,6 +379,7 @@ export function validateCompilerProject(project: CompilerProject): Diagnostic[] 
       } else if (implementation.component["@type"] !== "@builder.io/mitosis/component") {
         diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_MITOSIS_COMPONENT_INVALID", message: "Parsed Mitosis implementation has an invalid component discriminator", path: `${prefix}.implementation.component.@type` });
       }
+      if (manifest && Array.isArray(manifest.fields)) diagnostics.push(...validateManifestImplementationContract(manifest, implementation, prefix));
     }
 
     const outputDirectory = definition?.outputDirectory ?? "components";

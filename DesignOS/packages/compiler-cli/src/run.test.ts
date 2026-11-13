@@ -123,4 +123,42 @@ export default function Counter(props: CounterProps) {
     expect(exitCode).toBe(0);
     expect(messages.join("\n")).toContain("designos compile --target <target>");
   });
+
+  it("surfaces known event-loss diagnostics when compiling source for Liquid", async () => {
+    const root = await createProjectRoot();
+    await mkdir(join(root, "src/components"), { recursive: true });
+    await writeFile(join(root, "src/components/Action.lite.tsx"), `
+import { useStore } from "@builder.io/mitosis";
+export default function Action() {
+  const state = useStore({ clicked: false, click() { this.clicked = true; } });
+  return <button onClick={() => state.click()}>{state.clicked ? "Clicked" : "Click"}</button>;
+}
+`);
+    await writeFile(join(root, "src/components/Action.designos.json"), JSON.stringify({
+      type: "action",
+      displayName: "Action",
+      fields: [],
+    }));
+    await writeFile(join(root, "designos.project.json"), JSON.stringify({
+      schemaVersion: "2",
+      components: [{
+        source: "src/components/Action.lite.tsx",
+        manifest: "src/components/Action.designos.json",
+      }],
+    }));
+
+    const messages: string[] = [];
+    const errors: string[] = [];
+    const exitCode = await runCli(["compile", "--target", "liquid"], {
+      log: (message) => messages.push(message),
+      error: (message) => errors.push(message),
+    }, root);
+
+    expect(exitCode).toBe(0);
+    expect(errors).toEqual([]);
+    expect(messages.join("\n")).toContain("MITOSIS_EVENT_HANDLER_NOT_PRESERVED");
+    const output = await readFile(join(root, "dist/designos/liquid/src/components/Action.liquid"), "utf8");
+    expect(output).not.toContain("onClick");
+    expect(output).toContain("Click");
+  });
 });

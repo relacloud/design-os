@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "test": "pnpm exec turbo run build --filter=@designos/compiler-cli... && pnpm run compile:designos && vitest run",
     "preview": "vite preview",
-    "compile:designos": "pnpm exec designos compile --target react --config designos.project.json"
+    "compile:designos": "node ../../packages/compiler-cli/dist/cli.js compile --target react --config designos.project.json"
   },
   "dependencies": {
     "@designos/core": "workspace:*",
@@ -24,9 +24,12 @@
   },
   "devDependencies": {
     "@designos/compiler-cli": "workspace:*",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "jsdom": "^26.1.0",
     "oxlint": "^1.90.0",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",

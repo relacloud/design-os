@@ -7,7 +7,8 @@
     "dev": "pnpm run compile:designos && vite --host 0.0.0.0",
     "build": "pnpm run compile:designos && tsc --noEmit && vite build",
     "typecheck": "pnpm run compile:designos && tsc --noEmit",
-    "compile:designos": "pnpm exec designos compile --target react --project-root ../shared-designos --config designos.project.json",
+    "compile:designos": "node ../../packages/compiler-cli/dist/cli.js compile --target react --project-root ../shared-designos --config designos.project.json",
+    "test:runtime": "pnpm run compile:designos && vitest run tests/generated-runtime.test.tsx",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
@@ -18,10 +19,14 @@
   },
   "devDependencies": {
     "@designos/compiler-cli": "workspace:*",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "jsdom": "^26.1.0",
     "typescript": "~7.0.2",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "vitest": "^3.2.7"
   }
 }
