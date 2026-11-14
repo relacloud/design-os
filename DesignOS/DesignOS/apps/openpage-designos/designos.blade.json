@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "namespace": "designos",
+  "components": [
+    { "type": "Page", "source": "src/openpage/blocks/blade/page.blade.php", "view": "blocks.page", "manifest": null },
+    { "type": "navbar", "source": "src/openpage/blocks/blade/navbar.blade.php", "view": "blocks.navbar", "manifest": "src/openpage/blocks/navbar/Navbar.designos.json" },
+    { "type": "hero", "source": "src/openpage/blocks/blade/hero.blade.php", "view": "blocks.hero", "manifest": "src/openpage/blocks/hero/Hero.designos.json" },
+    { "type": "stats", "source": "src/openpage/blocks/blade/stats.blade.php", "view": "blocks.stats", "manifest": "src/openpage/blocks/stats/Stats.designos.json" },
+    { "type": "features", "source": "src/openpage/blocks/blade/features.blade.php", "view": "blocks.features", "manifest": "src/openpage/blocks/features/Features.designos.json" },
+    { "type": "testimonials", "source": "src/openpage/blocks/blade/testimonials.blade.php", "view": "blocks.testimonials", "manifest": "src/openpage/blocks/testimonials/Testimonials.designos.json" },
+    { "type": "cta", "source": "src/openpage/blocks/blade/cta.blade.php", "view": "blocks.cta", "manifest": "src/openpage/blocks/cta/Cta.designos.json" },
+    { "type": "footer", "source": "src/openpage/blocks/blade/footer.blade.php", "view": "blocks.footer", "manifest": "src/openpage/blocks/footer/Footer.designos.json" },
+    { "type": "pricing", "source": "src/openpage/blocks/blade/pricing.blade.php", "view": "blocks.pricing", "manifest": "src/openpage/blocks/pricing/Pricing.designos.json" },
+    { "type": "faq", "source": "src/openpage/blocks/blade/faq.blade.php", "view": "blocks.faq", "manifest": "src/openpage/blocks/faq/Faq.designos.json" }
+  ]
+}
