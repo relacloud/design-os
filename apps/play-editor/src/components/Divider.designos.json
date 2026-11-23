@@ -1,9 +1,0 @@
-{
-  "type": "Divider",
-  "displayName": "Divider",
-  "category": "Layout",
-  "capabilities": {
-    "canHaveChildren": false
-  },
-  "fields": []
-}
