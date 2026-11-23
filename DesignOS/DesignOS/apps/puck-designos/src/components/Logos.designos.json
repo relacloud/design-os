@@ -1,0 +1,37 @@
+{
+  "type": "Logos",
+  "displayName": "Logos",
+  "category": "Content",
+  "fields": [
+    {
+      "name": "logos",
+      "label": "Logos",
+      "type": "array",
+      "defaultValue": [
+        {
+          "alt": "Brand",
+          "imageUrl": ""
+        }
+      ],
+      "item": {
+        "name": "logo",
+        "label": "Logo",
+        "type": "object",
+        "fields": [
+          {
+            "name": "alt",
+            "label": "Label",
+            "type": "text",
+            "defaultValue": "Brand"
+          },
+          {
+            "name": "imageUrl",
+            "label": "Image URL",
+            "type": "text",
+            "defaultValue": ""
+          }
+        ]
+      }
+    }
+  ]
+}

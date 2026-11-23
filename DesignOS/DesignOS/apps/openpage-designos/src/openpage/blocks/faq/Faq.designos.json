@@ -1,0 +1,75 @@
+{
+  "type": "faq",
+  "displayName": "FAQ",
+  "category": "Content",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "accordion",
+      "options": [
+        {
+          "label": "accordion",
+          "value": "accordion"
+        }
+      ]
+    },
+    {
+      "name": "title",
+      "label": "title",
+      "type": "text",
+      "defaultValue": "Frequently Asked Questions"
+    },
+    {
+      "name": "subtitle",
+      "label": "subtitle",
+      "type": "textarea",
+      "defaultValue": ""
+    },
+    {
+      "name": "items",
+      "label": "items",
+      "type": "array",
+      "defaultValue": [
+        {
+          "question": "What is this product?",
+          "answer": "Describe the product and the main value it provides."
+        },
+        {
+          "question": "How does it work?",
+          "answer": "Explain the key steps a customer takes."
+        }
+      ],
+      "item": {
+        "name": "item",
+        "label": "items",
+        "type": "object",
+        "fields": [
+          {
+            "name": "question",
+            "label": "question",
+            "type": "text",
+            "defaultValue": "New question"
+          },
+          {
+            "name": "answer",
+            "label": "answer",
+            "type": "textarea",
+            "defaultValue": "Add an answer"
+          }
+        ]
+      },
+      "defaultItem": {
+        "question": "New question",
+        "answer": "Add an answer"
+      }
+    }
+  ]
+}

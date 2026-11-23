@@ -1,0 +1,9 @@
+{
+  "type": "Stack",
+  "displayName": "Stack",
+  "category": "Layout",
+  "capabilities": {
+    "canHaveChildren": true
+  },
+  "fields": []
+}
