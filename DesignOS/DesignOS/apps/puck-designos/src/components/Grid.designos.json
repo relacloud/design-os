@@ -1,0 +1,29 @@
+{
+  "type": "Grid",
+  "displayName": "Grid",
+  "category": "Layout",
+  "fields": [
+    {
+      "name": "numColumns",
+      "label": "Columns",
+      "type": "number",
+      "defaultValue": 3
+    },
+    {
+      "name": "gap",
+      "label": "Gap",
+      "type": "number",
+      "defaultValue": 24
+    }
+  ],
+  "capabilities": {
+    "canHaveChildren": true
+  },
+  "slots": [
+    {
+      "name": "default",
+      "label": "Children",
+      "minChildren": 0
+    }
+  ]
+}

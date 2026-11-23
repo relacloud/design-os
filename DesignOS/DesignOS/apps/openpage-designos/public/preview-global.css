@@ -1,0 +1,8 @@
+body {
+  margin: 0;
+  background: rgb(1, 2, 3) !important;
+}
+
+[data-testid="host"] {
+  color: rgb(220, 221, 222);
+}

@@ -1,0 +1,45 @@
+{
+  "type": "divider",
+  "displayName": "Divider",
+  "category": "Layout",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "line",
+      "options": [
+        {
+          "label": "line",
+          "value": "line"
+        },
+        {
+          "label": "space",
+          "value": "space"
+        },
+        {
+          "label": "dots",
+          "value": "dots"
+        }
+      ]
+    },
+    {
+      "name": "height",
+      "label": "height",
+      "type": "number",
+      "defaultValue": 60
+    },
+    {
+      "name": "width",
+      "label": "width",
+      "type": "text",
+      "defaultValue": "full"
+    }
+  ]
+}

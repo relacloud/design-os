@@ -1,0 +1,35 @@
+{
+  "name": "react-example-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm run compile:openpage && vite --host 0.0.0.0",
+    "build": "pnpm run compile:openpage && tsc --noEmit && vite build",
+    "typecheck": "pnpm run compile:openpage && tsc --noEmit",
+    "compile:designos": "node ../../packages/compiler-cli/dist/cli.js compile --target react --project-root ../shared-designos --config designos.project.json",
+    "compile:openpage": "node ../openpage-designos/build-runtime-target.mjs react",
+    "test:runtime": "pnpm run compile:designos && vitest run tests/generated-runtime.test.tsx",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@designos/core": "workspace:*",
+    "@designos/renderer-react": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@designos/compiler-cli": "workspace:*",
+    "@tailwindcss/vite": "^4.1.17",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.1.17",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.6",
+    "vitest": "^3.2.7"
+  }
+}

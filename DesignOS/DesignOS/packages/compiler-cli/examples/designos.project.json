@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1",
+  "components": [
+    {
+      "manifest": { "type": "hero", "displayName": "Hero", "fields": [] },
+      "implementation": {
+        "kind": "ir",
+        "component": {
+          "version": "0.1",
+          "name": "Hero",
+          "imports": [],
+          "props": [],
+          "state": [],
+          "root": {
+            "kind": "element",
+            "tag": "section",
+            "attributes": [{ "name": "class", "value": "hero" }],
+            "children": [{ "kind": "text", "value": "Built by DesignOS" }]
+          }
+        }
+      },
+      "outputDirectory": "src/components",
+      "assets": []
+    }
+  ]
+}
