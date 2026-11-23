@@ -1,2 +1,0 @@
-interface Props { text?: string; size?: string; color?: string; align?: "left" | "center" | "right"; maxWidth?: string; }
-export default function Text(props: Props) { return <section className="puck-section" style={{ maxWidth: props.maxWidth || "1160px" }}><p className={`puck-text puck-text-${props.size || "m"} puck-text-${props.color || "default"}`} style={{ textAlign: props.align || "left", maxWidth: props.maxWidth }}>{props.text}</p></section>; }
