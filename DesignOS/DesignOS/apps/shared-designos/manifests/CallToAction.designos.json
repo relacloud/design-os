@@ -1,0 +1,47 @@
+{
+  "type": "cta",
+  "displayName": "Call to Action",
+  "category": "Conversion",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "simple",
+      "options": [
+        {
+          "label": "simple",
+          "value": "simple"
+        },
+        {
+          "label": "split",
+          "value": "split"
+        }
+      ]
+    },
+    {
+      "name": "headline",
+      "label": "Headline",
+      "type": "text",
+      "defaultValue": "Ready to get started?"
+    },
+    {
+      "name": "subheadline",
+      "label": "Subheadline",
+      "type": "textarea",
+      "defaultValue": "Create your first site in minutes."
+    },
+    {
+      "name": "buttonText",
+      "label": "ButtonText",
+      "type": "text",
+      "defaultValue": "Start Free"
+    }
+  ]
+}

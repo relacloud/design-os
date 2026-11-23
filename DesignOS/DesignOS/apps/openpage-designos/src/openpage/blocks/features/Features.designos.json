@@ -1,0 +1,104 @@
+{
+  "type": "features",
+  "displayName": "Features",
+  "category": "Content",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "grid",
+      "options": [
+        {
+          "label": "grid",
+          "value": "grid"
+        },
+        {
+          "label": "list",
+          "value": "list"
+        },
+        {
+          "label": "alternating",
+          "value": "alternating"
+        }
+      ]
+    },
+    {
+      "name": "title",
+      "label": "title",
+      "type": "text",
+      "defaultValue": "Features"
+    },
+    {
+      "name": "subtitle",
+      "label": "subtitle",
+      "type": "textarea",
+      "defaultValue": "Everything you need"
+    },
+    {
+      "name": "items",
+      "label": "items",
+      "type": "array",
+      "defaultValue": [
+        {
+          "icon": "Zap",
+          "title": "Fast",
+          "description": "Lightning fast performance"
+        },
+        {
+          "icon": "Shield",
+          "title": "Secure",
+          "description": "Enterprise-grade security"
+        },
+        {
+          "icon": "Globe",
+          "title": "Global",
+          "description": "Available worldwide"
+        }
+      ],
+      "item": {
+        "name": "item",
+        "label": "items",
+        "type": "object",
+        "fields": [
+          {
+            "name": "icon",
+            "label": "icon",
+            "type": "text",
+            "defaultValue": "Zap"
+          },
+          {
+            "name": "title",
+            "label": "title",
+            "type": "text",
+            "defaultValue": "New feature"
+          },
+          {
+            "name": "description",
+            "label": "description",
+            "type": "textarea",
+            "defaultValue": "Describe this feature"
+          },
+          {
+            "name": "image",
+            "label": "image",
+            "type": "image",
+            "defaultValue": ""
+          }
+        ]
+      },
+      "defaultItem": {
+        "icon": "Zap",
+        "title": "New feature",
+        "description": "Describe this feature",
+        "image": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "type": "container",
+  "displayName": "Container",
+  "category": "Layout",
+  "capabilities": {
+    "canHaveChildren": true,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "default",
+      "options": [
+        { "label": "Default", "value": "default" }
+      ]
+    },
+    {
+      "name": "maxWidth",
+      "label": "Max width",
+      "type": "select",
+      "defaultValue": "wide",
+      "options": [
+        { "label": "Narrow", "value": "narrow" },
+        { "label": "Wide", "value": "wide" },
+        { "label": "Full width", "value": "full" }
+      ]
+    },
+    {
+      "name": "padding",
+      "label": "Vertical padding",
+      "type": "number",
+      "defaultValue": 48
+    },
+    {
+      "name": "background",
+      "label": "Background",
+      "type": "color",
+      "defaultValue": "transparent"
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "label": "Container content",
+      "minChildren": 0
+    }
+  ]
+}

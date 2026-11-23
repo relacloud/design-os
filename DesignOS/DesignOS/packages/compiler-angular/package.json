@@ -1,0 +1,22 @@
+{
+  "name": "@designos/compiler-angular",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "@designos/compiler-core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "tsup": "^8.5.0",
+    "vitest": "^3.2.4"
+  }
+}

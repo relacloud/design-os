@@ -1,0 +1,43 @@
+{
+  "name": "designos",
+  "version": "0.1.0",
+  "private": true,
+
+  "packageManager": "pnpm@10.0.0",
+
+  "scripts": {
+    "build": "turbo build",
+
+    "dev": "turbo dev",
+
+    "lint": "turbo lint",
+
+    "test": "turbo test",
+
+    "typecheck": "turbo typecheck",
+
+    "clean": "turbo clean",
+
+    "format": "prettier --write .",
+
+    "changeset": "changeset",
+
+    "version-packages": "changeset version",
+
+    "release": "changeset publish"
+  },
+
+  "devDependencies": {
+    "@changesets/cli": "^2.29.7",
+
+    "@types/node": "^24.0.0",
+
+    "eslint": "^9.35.0",
+
+    "prettier": "^3.6.2",
+
+    "turbo": "^2.5.6",
+
+    "typescript": "^5.9.2"
+  }
+}
