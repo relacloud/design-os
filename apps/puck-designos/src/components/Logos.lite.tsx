@@ -1,2 +1,0 @@
-interface Props { logos?: Array<{alt?: string; imageUrl?: string}>; }
-export default function Logos(props: Props) { return <section className="puck-section" style={{ maxWidth: "1160px" }}><div className="puck-logos"><For each={props.logos}>{(logo, index) => <div className="puck-logo" key={logo.id || logo.key || logo.imageUrl || logo.alt || `logo-${index}`}><Show when={logo.imageUrl} else={logo.alt}><img src={logo.imageUrl} alt={logo.alt} /></Show></div>}</For></div></section>; }
