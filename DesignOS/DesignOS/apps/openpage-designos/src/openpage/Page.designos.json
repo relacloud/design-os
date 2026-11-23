@@ -1,0 +1,11 @@
+{
+  "type": "Page",
+  "displayName": "OpenPageEditorShell",
+  "fields": [],
+  "capabilities": {
+    "canHaveChildren": true,
+    "draggable": false,
+    "duplicatable": false,
+    "deletable": false
+  }
+}

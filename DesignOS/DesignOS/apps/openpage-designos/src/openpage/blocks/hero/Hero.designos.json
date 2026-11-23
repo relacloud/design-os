@@ -1,0 +1,67 @@
+{
+  "type": "hero",
+  "displayName": "Hero",
+  "category": "Hero",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "centered",
+      "options": [
+        {
+          "label": "centered",
+          "value": "centered"
+        },
+        {
+          "label": "split",
+          "value": "split"
+        },
+        {
+          "label": "gradient",
+          "value": "gradient"
+        },
+        {
+          "label": "minimal",
+          "value": "minimal"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "label": "badge",
+      "type": "text",
+      "defaultValue": ""
+    },
+    {
+      "name": "headline",
+      "label": "headline",
+      "type": "text",
+      "defaultValue": "Your Headline Here"
+    },
+    {
+      "name": "subheadline",
+      "label": "subheadline",
+      "type": "textarea",
+      "defaultValue": "A compelling subheadline that explains your value proposition."
+    },
+    {
+      "name": "primaryCta",
+      "label": "primaryCta",
+      "type": "text",
+      "defaultValue": "Get Started"
+    },
+    {
+      "name": "secondaryCta",
+      "label": "secondaryCta",
+      "type": "text",
+      "defaultValue": "Learn More"
+    }
+  ]
+}

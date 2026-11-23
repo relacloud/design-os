@@ -1,0 +1,118 @@
+{
+  "type": "footer",
+  "displayName": "Footer",
+  "category": "Navigation",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "simple",
+      "options": [
+        {
+          "label": "simple",
+          "value": "simple"
+        },
+        {
+          "label": "multi-column",
+          "value": "multi-column"
+        },
+        {
+          "label": "minimal",
+          "value": "minimal"
+        }
+      ]
+    },
+    {
+      "name": "logo",
+      "label": "logo",
+      "type": "text",
+      "defaultValue": "Brand"
+    },
+    {
+      "name": "logoImage",
+      "label": "logoImage",
+      "type": "image",
+      "defaultValue": ""
+    },
+    {
+      "name": "copyright",
+      "label": "copyright",
+      "type": "text",
+      "defaultValue": "2026 Brand. All rights reserved."
+    },
+    {
+      "name": "links",
+      "label": "links",
+      "type": "array",
+      "defaultValue": [
+        "Privacy",
+        "Terms"
+      ],
+      "item": {
+        "name": "item",
+        "label": "links",
+        "type": "text",
+        "defaultValue": ""
+      },
+      "defaultItem": ""
+    },
+    {
+      "name": "columns",
+      "label": "columns",
+      "type": "array",
+      "defaultValue": [
+        {
+          "title": "Product",
+          "links": [
+            "Features",
+            "Pricing"
+          ]
+        },
+        {
+          "title": "Company",
+          "links": [
+            "About",
+            "Blog"
+          ]
+        }
+      ],
+      "item": {
+        "name": "item",
+        "label": "columns",
+        "type": "object",
+        "fields": [
+          {
+            "name": "title",
+            "label": "title",
+            "type": "text",
+            "defaultValue": "New column"
+          },
+          {
+            "name": "links",
+            "label": "links",
+            "type": "array",
+            "defaultValue": [],
+            "item": {
+              "name": "item",
+              "label": "links",
+              "type": "text",
+              "defaultValue": ""
+            },
+            "defaultItem": ""
+          }
+        ]
+      },
+      "defaultItem": {
+        "title": "New column",
+        "links": []
+      }
+    }
+  ]
+}

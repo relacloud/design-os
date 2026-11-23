@@ -1,0 +1,71 @@
+{
+  "type": "Text",
+  "displayName": "Text",
+  "category": "Typography",
+  "fields": [
+    {
+      "name": "text",
+      "label": "Text",
+      "type": "textarea",
+      "defaultValue": "Text"
+    },
+    {
+      "name": "size",
+      "label": "Size",
+      "type": "select",
+      "defaultValue": "m",
+      "options": [
+        {
+          "label": "s",
+          "value": "s"
+        },
+        {
+          "label": "m",
+          "value": "m"
+        }
+      ]
+    },
+    {
+      "name": "color",
+      "label": "Color",
+      "type": "select",
+      "defaultValue": "default",
+      "options": [
+        {
+          "label": "default",
+          "value": "default"
+        },
+        {
+          "label": "muted",
+          "value": "muted"
+        }
+      ]
+    },
+    {
+      "name": "align",
+      "label": "Align",
+      "type": "select",
+      "defaultValue": "left",
+      "options": [
+        {
+          "label": "left",
+          "value": "left"
+        },
+        {
+          "label": "center",
+          "value": "center"
+        },
+        {
+          "label": "right",
+          "value": "right"
+        }
+      ]
+    },
+    {
+      "name": "maxWidth",
+      "label": "Max width",
+      "type": "text",
+      "defaultValue": ""
+    }
+  ]
+}

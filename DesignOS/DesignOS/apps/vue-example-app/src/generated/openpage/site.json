@@ -1,0 +1,95 @@
+{
+  "name": "Northstar Studio",
+  "theme": {
+    "bg0": "#09090b",
+    "bg1": "#0f0f12",
+    "bg2": "#18181b",
+    "bg3": "#1e1e23",
+    "bg4": "#27272a",
+    "bg5": "#303036",
+    "text0": "#fafafa",
+    "text1": "#a1a1aa",
+    "text2": "#71717a",
+    "text3": "#52525b",
+    "accent": "#22c55e",
+    "accentDim": "#16a34a",
+    "borderDefault": "#2a2a2f",
+    "borderSubtle": "#1f1f24",
+    "borderHover": "#3a3a3f",
+    "fontSans": "DM Sans",
+    "fontDisplay": "Space Grotesk",
+    "fontMono": "JetBrains Mono",
+    "radius": 8,
+    "radiusLg": 12
+  },
+  "pages": [
+    {
+      "id": "northstar-home",
+      "name": "Home",
+      "path": "/",
+      "document": {
+        "version": "1.1.0",
+        "meta": { "title": "Northstar — Move work forward" },
+        "root": {
+          "id": "root-home",
+          "type": "Page",
+          "props": {},
+          "children": [
+            { "id": "home-nav", "type": "navbar", "props": { "variant": "default", "logo": "Northstar", "links": ["Home", "Features", "Pricing"], "ctaText": "Start free" }, "children": [] },
+            { "id": "home-hero", "type": "hero", "props": { "variant": "gradient", "badge": "One workspace. Clear momentum.", "headline": "A calmer way to move work forward.", "subheadline": "Northstar brings your projects, people, and priorities together—so your team can spend less time coordinating and more time making meaningful progress.", "primaryCta": "Start free", "secondaryCta": "Explore features" }, "children": [] },
+            { "id": "home-stats", "type": "stats", "props": { "variant": "grid", "title": "Trusted by teams doing their best work", "subtitle": "A little more clarity makes a measurable difference.", "items": [{ "value": "12k+", "label": "teams finding focus" }, { "value": "4.9/5", "label": "average customer rating" }, { "value": "32%", "label": "less time in status meetings" }] }, "children": [] },
+            { "id": "home-features", "type": "features", "props": { "variant": "grid", "title": "Everything connected to the work", "subtitle": "One thoughtful workspace, from the first idea to the final handoff.", "items": [{ "title": "Projects with purpose", "description": "Turn big goals into clear plans, owners, and next steps everyone can follow." }, { "title": "A team in sync", "description": "Keep conversations, decisions, and useful context right beside the work." }, { "title": "Progress you can see", "description": "Spot what is moving, what is blocked, and where a little help matters most." }] }, "children": [] },
+            { "id": "home-testimonials", "type": "testimonials", "props": { "variant": "cards", "title": "Good work feels better together", "subtitle": "Teams use Northstar to make the complicated feel manageable.", "items": [{ "name": "Maya Chen", "role": "Operations Lead, Fieldnotes", "quote": "Northstar gave our team one place to make decisions and actually keep moving.", "rating": 5 }, { "name": "Jordan Ellis", "role": "Founder, Goodwell", "quote": "We replaced a stack of status docs with a clear view of the work that matters.", "rating": 5 }, { "name": "Samira Patel", "role": "Product Director, Lumen", "quote": "The calmest project launch we have ever had—and the first one that finished early.", "rating": 5 }] }, "children": [] },
+            { "id": "home-cta", "type": "cta", "props": { "variant": "split", "headline": "Make room for your best work.", "subheadline": "Start with a free workspace. Invite your team when you are ready.", "buttonText": "Create your workspace" }, "children": [] },
+            { "id": "home-footer", "type": "footer", "props": { "variant": "default", "logo": "Northstar", "links": ["Privacy", "Terms", "Contact"], "copyright": "© 2026 Northstar Studio. Built for thoughtful teams." }, "children": [] }
+          ]
+        }
+      }
+    },
+    {
+      "id": "northstar-features",
+      "name": "Features",
+      "path": "/features",
+      "document": {
+        "version": "1.1.0",
+        "meta": { "title": "Features — Northstar" },
+        "root": {
+          "id": "root-features",
+          "type": "Page",
+          "props": {},
+          "children": [
+            { "id": "features-nav", "type": "navbar", "props": { "variant": "default", "logo": "Northstar", "links": ["Home", "Features", "Pricing"], "ctaText": "Start free" }, "children": [] },
+            { "id": "features-hero", "type": "hero", "props": { "variant": "split", "badge": "A better way to work", "headline": "Your whole team, moving in the same direction.", "subheadline": "From focused planning to the everyday details, Northstar gives every person the context and confidence to make progress.", "primaryCta": "Start free", "secondaryCta": "See plans" }, "children": [] },
+            { "id": "features-grid", "type": "features", "props": { "variant": "list", "title": "The essentials, made effortless", "subtitle": "Powerful enough for complex work. Clear enough for the whole team.", "items": [{ "title": "Plan around outcomes", "description": "Set a destination, shape the milestones, and make ownership unmistakable.", "features": ["Flexible project views", "Owners and due dates", "Milestones that stay visible"] }, { "title": "Keep decisions close", "description": "Give every project a shared memory that survives busy weeks and team changes.", "features": ["Context alongside tasks", "Clear decision history", "Updates your team can scan"] }, { "title": "Find the next right thing", "description": "Help people focus on what needs attention without losing sight of the bigger picture.", "features": ["Personal work queues", "Blocker visibility", "Team workload overview"] }, { "title": "Make progress measurable", "description": "Understand momentum with useful signals, not another wall of charts.", "features": ["Simple progress rollups", "Risk and health indicators", "Shareable reports"] }] }, "children": [] },
+            { "id": "features-stats", "type": "stats", "props": { "variant": "bar", "title": "More focus. Fewer status chases.", "items": [{ "value": "2.4h", "label": "saved per person each week" }, { "value": "84%", "label": "of work has a clear owner" }, { "value": "1 view", "label": "for the whole team's priorities" }] }, "children": [] },
+            { "id": "features-testimonial", "type": "testimonials", "props": { "variant": "spotlight", "items": [{ "name": "Maya Chen", "role": "Operations Lead, Fieldnotes", "quote": "The right work is visible to everyone now. We spend our energy solving problems instead of asking where things stand.", "rating": 5 }] }, "children": [] },
+            { "id": "features-cta", "type": "cta", "props": { "variant": "simple", "headline": "Bring a little more clarity to your next project.", "subheadline": "Create a free workspace and see how your team likes working with Northstar.", "buttonText": "Try Northstar free" }, "children": [] },
+            { "id": "features-footer", "type": "footer", "props": { "variant": "default", "logo": "Northstar", "links": ["Privacy", "Terms", "Contact"], "copyright": "© 2026 Northstar Studio. Built for thoughtful teams." }, "children": [] }
+          ]
+        }
+      }
+    },
+    {
+      "id": "northstar-pricing",
+      "name": "Pricing",
+      "path": "/pricing",
+      "document": {
+        "version": "1.1.0",
+        "meta": { "title": "Pricing — Northstar" },
+        "root": {
+          "id": "root-pricing",
+          "type": "Page",
+          "props": {},
+          "children": [
+            { "id": "pricing-nav", "type": "navbar", "props": { "variant": "default", "logo": "Northstar", "links": ["Home", "Features", "Pricing"], "ctaText": "Start free" }, "children": [] },
+            { "id": "pricing-hero", "type": "hero", "props": { "variant": "minimal", "badge": "Straightforward plans", "headline": "Room to grow, without the guesswork.", "subheadline": "Start for free. Choose a plan when your team is ready for more." , "primaryCta": "Compare plans" }, "children": [] },
+            { "id": "pricing-table", "type": "pricing", "props": { "variant": "cards", "title": "Plans for every kind of momentum", "subtitle": "Every plan includes unlimited projects, a calm workspace, and a 14-day trial.", "tiers": [{ "name": "Starter", "price": "$0", "period": "/ forever", "description": "For personal projects and small teams getting organized.", "features": ["Up to 3 teammates", "Unlimited projects", "Core project views", "Community support"], "cta": "Start for free" }, { "name": "Team", "price": "$12", "period": "/ member / month", "description": "For growing teams who want more clarity and connection.", "features": ["Everything in Starter", "Unlimited teammates", "Shared team dashboards", "Automations and integrations", "Priority support"], "featured": true, "cta": "Try Team free" }, { "name": "Business", "price": "$24", "period": "/ member / month", "description": "For organizations coordinating work across teams.", "features": ["Everything in Team", "Advanced permissions", "Portfolio reporting", "Dedicated onboarding", "SAML single sign-on"], "cta": "Talk to our team" }] }, "children": [] },
+            { "id": "pricing-faq", "type": "faq", "props": { "title": "Questions, answered", "subtitle": "A few details to make choosing easier.", "items": [{ "question": "Can we try Northstar before paying?", "answer": "Yes. The Team plan includes a 14-day trial. No credit card is required to start a free workspace." }, { "question": "What happens when our team grows?", "answer": "You can change plans at any time. Your projects and history stay with you as you add teammates." }, { "question": "Can we cancel whenever we need to?", "answer": "Yes. Plans are month-to-month unless you choose an annual subscription, and you can cancel from your workspace settings." }, { "question": "Do you offer help setting up?", "answer": "Business customers can book guided onboarding. Every plan also includes access to our help center." }] }, "children": [] },
+            { "id": "pricing-cta", "type": "cta", "props": { "variant": "split", "headline": "The best next step is a small one.", "subheadline": "Start free today and invite your team when it feels right.", "buttonText": "Create a free workspace" }, "children": [] },
+            { "id": "pricing-footer", "type": "footer", "props": { "variant": "default", "logo": "Northstar", "links": ["Privacy", "Terms", "Contact"], "copyright": "© 2026 Northstar Studio. Built for thoughtful teams." }, "children": [] }
+          ]
+        }
+      }
+    }
+  ]
+}
