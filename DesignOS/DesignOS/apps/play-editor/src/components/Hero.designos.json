@@ -1,0 +1,22 @@
+{
+  "type": "Hero",
+  "displayName": "Hero",
+  "category": "Marketing",
+  "capabilities": {
+    "canHaveChildren": false
+  },
+  "fields": [
+    {
+      "name": "title",
+      "label": "Title",
+      "type": "text",
+      "defaultValue": "Welcome to Design OS"
+    },
+    {
+      "name": "subtitle",
+      "label": "Subtitle",
+      "type": "textarea",
+      "required": false
+    }
+  ]
+}

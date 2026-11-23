@@ -1,0 +1,35 @@
+{
+  "type": "Button",
+  "displayName": "Button",
+  "category": "Interactive",
+  "fields": [
+    {
+      "name": "label",
+      "label": "label",
+      "type": "text",
+      "defaultValue": "Button"
+    },
+    {
+      "name": "href",
+      "label": "Link",
+      "type": "text",
+      "defaultValue": "#"
+    },
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "primary",
+      "options": [
+        {
+          "label": "primary",
+          "value": "primary"
+        },
+        {
+          "label": "secondary",
+          "value": "secondary"
+        }
+      ]
+    }
+  ]
+}

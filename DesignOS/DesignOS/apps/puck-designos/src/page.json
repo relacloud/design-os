@@ -1,0 +1,245 @@
+{
+  "version": "1.0.0",
+  "meta": {
+    "title": "Puck Demo in DesignOS"
+  },
+  "root": {
+    "id": "root",
+    "type": "Page",
+    "props": {},
+    "children": [
+      {
+        "id": "hero",
+        "type": "Hero",
+        "props": {
+          "title": "This page was built with Puck",
+          "description": "<p>Puck is a self-hosted visual editor for React. Bring your own components and make site changes instantly, without a deploy.</p>",
+          "buttons": [
+            {
+              "label": "Visit GitHub",
+              "href": "#",
+              "variant": "primary"
+            },
+            {
+              "label": "Edit this page",
+              "href": "#",
+              "variant": "secondary"
+            }
+          ],
+          "padding": "96px",
+          "align": "left"
+        },
+        "children": []
+      },
+      {
+        "id": "space-1",
+        "type": "Space",
+        "props": {
+          "size": "64px",
+          "directions": "vertical"
+        },
+        "children": []
+      },
+      {
+        "id": "heading-1",
+        "type": "Heading",
+        "props": {
+          "align": "center",
+          "level": "2",
+          "text": "Drag-and-drop your own React components",
+          "size": "xxl"
+        },
+        "children": []
+      },
+      {
+        "id": "space-2",
+        "type": "Space",
+        "props": {
+          "size": "16px",
+          "directions": "vertical"
+        },
+        "children": []
+      },
+      {
+        "id": "text-1",
+        "type": "Text",
+        "props": {
+          "align": "center",
+          "text": "Configure Puck with your own components to make changes to marketing pages without a developer.",
+          "size": "m",
+          "color": "muted",
+          "maxWidth": "916px"
+        },
+        "children": []
+      },
+      {
+        "id": "space-3",
+        "type": "Space",
+        "props": {
+          "size": "40px",
+          "directions": "vertical"
+        },
+        "children": []
+      },
+      {
+        "id": "grid-1",
+        "type": "Grid",
+        "props": {
+          "gap": 24,
+          "numColumns": 3
+        },
+        "children": [
+          {
+            "id": "card-1",
+            "type": "Card",
+            "props": {
+              "title": "Built for content teams",
+              "description": "Make content changes without a developer or breaking the UI.",
+              "icon": "✎",
+              "mode": "flat"
+            },
+            "children": []
+          },
+          {
+            "id": "card-2",
+            "type": "Card",
+            "props": {
+              "title": "Easy to integrate",
+              "description": "Bring your own React components using a familiar API.",
+              "icon": "⌘",
+              "mode": "flat"
+            },
+            "children": []
+          },
+          {
+            "id": "card-3",
+            "type": "Card",
+            "props": {
+              "title": "No vendor lock-in",
+              "description": "Keep your content and deployment under your control.",
+              "icon": "◈",
+              "mode": "flat"
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "space-4",
+        "type": "Space",
+        "props": {
+          "size": "96px",
+          "directions": "vertical"
+        },
+        "children": []
+      },
+      {
+        "id": "heading-2",
+        "type": "Heading",
+        "props": {
+          "align": "center",
+          "level": "2",
+          "text": "The numbers",
+          "size": "xxl"
+        },
+        "children": []
+      },
+      {
+        "id": "space-5",
+        "type": "Space",
+        "props": {
+          "size": "16px",
+          "directions": "vertical"
+        },
+        "children": []
+      },
+      {
+        "id": "text-2",
+        "type": "Text",
+        "props": {
+          "align": "center",
+          "text": "This page demonstrates Puck's custom component library maintained as structured DesignOS data.",
+          "size": "m",
+          "color": "muted",
+          "maxWidth": "916px"
+        },
+        "children": []
+      },
+      {
+        "id": "space-6",
+        "type": "Space",
+        "props": {
+          "size": "64px",
+          "directions": "vertical"
+        },
+        "children": []
+      },
+      {
+        "id": "stats-1",
+        "type": "Stats",
+        "props": {
+          "items": [
+            {
+              "title": "Users reached",
+              "description": "20M+"
+            },
+            {
+              "title": "Cost savings",
+              "description": "$1.5M"
+            },
+            {
+              "title": "Components",
+              "description": "12"
+            },
+            {
+              "title": "Deploys avoided",
+              "description": "∞"
+            }
+          ]
+        },
+        "children": []
+      },
+      {
+        "id": "space-7",
+        "type": "Space",
+        "props": {
+          "size": "96px",
+          "directions": "vertical"
+        },
+        "children": []
+      },
+      {
+        "id": "heading-3",
+        "type": "Heading",
+        "props": {
+          "align": "center",
+          "level": "2",
+          "text": "Extending Puck",
+          "size": "xxl"
+        },
+        "children": []
+      },
+      {
+        "id": "space-8",
+        "type": "Space",
+        "props": {
+          "size": "16px",
+          "directions": "vertical"
+        },
+        "children": []
+      },
+      {
+        "id": "text-3",
+        "type": "Text",
+        "props": {
+          "align": "center",
+          "text": "Puck can be extended with layout, typography, interactive, and content blocks. In this version, DesignOS owns the page tree and editing workflow.",
+          "size": "m",
+          "color": "muted",
+          "maxWidth": "916px"
+        },
+        "children": []
+      }
+    ]
+  }
+}

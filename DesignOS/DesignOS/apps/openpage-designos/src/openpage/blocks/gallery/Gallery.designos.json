@@ -1,0 +1,102 @@
+{
+  "type": "gallery",
+  "displayName": "Gallery",
+  "category": "Media",
+  "capabilities": {
+    "canHaveChildren": false,
+    "draggable": true,
+    "duplicatable": true,
+    "deletable": true
+  },
+  "fields": [
+    {
+      "name": "variant",
+      "label": "Variant",
+      "type": "select",
+      "defaultValue": "grid",
+      "options": [
+        {
+          "label": "grid",
+          "value": "grid"
+        },
+        {
+          "label": "masonry",
+          "value": "masonry"
+        }
+      ]
+    },
+    {
+      "name": "title",
+      "label": "title",
+      "type": "text",
+      "defaultValue": "Gallery"
+    },
+    {
+      "name": "images",
+      "label": "images",
+      "type": "array",
+      "defaultValue": [
+        {
+          "src": "",
+          "alt": "Image 1",
+          "caption": ""
+        },
+        {
+          "src": "",
+          "alt": "Image 2",
+          "caption": ""
+        },
+        {
+          "src": "",
+          "alt": "Image 3",
+          "caption": ""
+        },
+        {
+          "src": "",
+          "alt": "Image 4",
+          "caption": ""
+        },
+        {
+          "src": "",
+          "alt": "Image 5",
+          "caption": ""
+        },
+        {
+          "src": "",
+          "alt": "Image 6",
+          "caption": ""
+        }
+      ],
+      "item": {
+        "name": "item",
+        "label": "images",
+        "type": "object",
+        "fields": [
+          {
+            "name": "src",
+            "label": "src",
+            "type": "image",
+            "defaultValue": ""
+          },
+          {
+            "name": "alt",
+            "label": "alt",
+            "type": "text",
+            "defaultValue": "Image description"
+          },
+          {
+            "name": "caption",
+            "label": "caption",
+            "type": "text",
+            "defaultValue": ""
+          }
+        ]
+      },
+      "defaultItem": {
+        "src": "",
+        "alt": "Image description",
+        "caption": ""
+      }
+    }
+  ]
+}

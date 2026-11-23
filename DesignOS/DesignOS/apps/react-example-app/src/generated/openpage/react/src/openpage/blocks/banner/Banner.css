@@ -1,0 +1,7 @@
+.openpage-banner-link {
+  text-decoration: none;
+}
+
+.openpage-banner-link:focus-visible {
+  outline-offset: 3px;
+}

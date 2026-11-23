@@ -1,0 +1,16 @@
+{
+  "type": "Heading",
+  "displayName": "Heading",
+  "category": "Content",
+  "capabilities": {
+    "canHaveChildren": false
+  },
+  "fields": [
+    {
+      "name": "text",
+      "label": "Text",
+      "type": "text",
+      "required": true
+    }
+  ]
+}
