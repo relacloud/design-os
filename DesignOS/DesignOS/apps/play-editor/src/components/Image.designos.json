@@ -1,0 +1,22 @@
+{
+  "type": "Image",
+  "displayName": "Image",
+  "category": "Media",
+  "capabilities": {
+    "canHaveChildren": false
+  },
+  "fields": [
+    {
+      "name": "src",
+      "label": "Source",
+      "type": "image",
+      "required": true
+    },
+    {
+      "name": "alt",
+      "label": "Alt text",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

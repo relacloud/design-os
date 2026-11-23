@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "2",
+  "components": [
+    {
+      "source": "src/components/Counter.lite.tsx",
+      "exportName": "Counter",
+      "manifest": "src/components/Counter.designos.json",
+      "styles": [
+        { "source": "src/components/Counter.css" }
+      ]
+    }
+  ]
+}
