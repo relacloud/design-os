@@ -11,5 +11,10 @@
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/relacloud/design-os.git",
+    "directory": "packages/compiler-blade"
   }
 }
