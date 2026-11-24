@@ -4,5 +4,12 @@
   "private": true,
   "scripts": {
     "test": "php tests/run.php"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }
