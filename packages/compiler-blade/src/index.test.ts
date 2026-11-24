@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { compileComponent } from "@designos/compiler-core";
+import { bladeTarget, createBladeCompiler } from "./index";
+import type { ComponentIR } from "@designos/compiler-core";
+
+const hero: ComponentIR = {
+  version: "0.1",
+  name: "Hero",
+  imports: [],
+  props: [{ name: "title" }],
+  state: [],
+  root: {
+    kind: "element",
+    tag: "section",
+    attributes: [{ name: "data-title", binding: { kind: "expression", code: "props.title" } }],
+    children: [
+      { kind: "element", tag: "h1", children: [{ kind: "expression", binding: { kind: "expression", code: "props.title" } }] },
+      { kind: "slot", name: "default" },
+    ],
+  },
+};
+
+describe("Blade compiler target", () => {
+  it("generates Blade templates from neutral IR", async () => {
+    const result = await compileComponent(hero, createBladeCompiler(), { target: "blade" });
+    expect(result.files[0]?.contents).toContain("<section data-title=\"{{ $props['title'] }}\">");
+    expect(result.files[0]?.contents).toContain("{{ $props['title'] }}");
+    expect(result.files[0]?.contents).toContain("$slots['default']");
+    expect(result.diagnostics.filter((item) => item.severity === "error")).toHaveLength(0);
+  });
+
+  it("warns when client state is not representable in Blade", async () => {
+    const result = await compileComponent({ ...hero, state: [{ name: "open", initialValue: "false" }] }, createBladeCompiler(), { target: "blade" });
+    expect(result.diagnostics.map((item) => item.code)).toContain("BLADE_STATE_UNSUPPORTED");
+  });
+
+  it("exposes a target definition for project compilation", () => {
+    expect(bladeTarget.name).toBe("blade");
+    expect(bladeTarget.generateProjectRegistry?.([{ type: "Hero", modulePath: "components/Hero.blade.php" }]).contents).toContain("designos::components/Hero");
+  });
+});
