@@ -1,7 +1,7 @@
 {
   "name": "@designos/compiler-blade",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "scripts": {
     "test": "php tests/run.php"
   },
