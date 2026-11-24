@@ -13,6 +13,62 @@ import {
 import type { CompilerTargetDefinition } from "@designos/compiler-core";
 import type { MitosisComponent } from "@builder.io/mitosis/types";
 
+function parenthesizeTernary(expression: string): string {
+  let depth = 0;
+  let question = -1;
+  let quote: string | null = null;
+  for (let index = 0; index < expression.length; index += 1) {
+    const character = expression[index];
+    if (quote) {
+      if (character === quote && expression[index - 1] !== "\\") quote = null;
+      continue;
+    }
+    if (character === "'" || character === '"') {
+      quote = character;
+      continue;
+    }
+    if (character === "(") {
+      depth += 1;
+      continue;
+    }
+    if (character === ")") {
+      depth -= 1;
+      continue;
+    }
+    if (depth === 0 && character === "?" && question < 0) {
+      question = index;
+      break;
+    }
+  }
+  if (question < 0) return expression;
+
+  depth = 0;
+  let nested = 0;
+  quote = null;
+  for (let index = question + 1; index < expression.length; index += 1) {
+    const character = expression[index];
+    if (quote) {
+      if (character === quote && expression[index - 1] !== "\\") quote = null;
+      continue;
+    }
+    if (character === "'" || character === '"') {
+      quote = character;
+      continue;
+    }
+    if (character === "(") depth += 1;
+    if (character === ")") depth -= 1;
+    if (depth === 0 && character === "?") nested += 1;
+    if (depth === 0 && character === ":") {
+      if (nested > 0) {
+        nested -= 1;
+        continue;
+      }
+      return `(${parenthesizeTernary(expression.slice(0, question).trim())} ? ${parenthesizeTernary(expression.slice(question + 1, index).trim())} : ${parenthesizeTernary(expression.slice(index + 1).trim())})`;
+    }
+  }
+  return expression;
+}
+
 function phpExpression(code: string, variables: Set<string> = new Set()): string {
   let expression = code.trim()
     .replace(/`([^`]*)`/g, (_match, body: string) => {
@@ -32,14 +88,14 @@ function phpExpression(code: string, variables: Set<string> = new Set()): string
       if (method === "toUpperCase") return `strtoupper($${name})`;
       return `$${name}['${method}']()`;
     })
-    .replace(/\b([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\b/g, (_match, name: string, property: string) => `$${name}['${property}']`)
+    .replace(/\b([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\b/g, (_match, name: string, property: string) => `($${name}['${property}'] ?? null)`)
     .replace(/\btrue\b/g, "true")
     .replace(/\bfalse\b/g, "false")
     .replace(/\bnull\b/g, "null");
   for (const variable of variables) {
     expression = expression.replace(new RegExp(`(?<![$\\w])${variable}\\b`, "g"), `$${variable}`);
   }
-  return expression;
+  return parenthesizeTernary(expression);
 }
 
 function diagnostic(code: string, message: string, path?: string, severity: Diagnostic["severity"] = "warning"): Diagnostic {
