@@ -13,14 +13,33 @@ import {
 import type { CompilerTargetDefinition } from "@designos/compiler-core";
 import type { MitosisComponent } from "@builder.io/mitosis/types";
 
-function phpExpression(code: string): string {
-  return code
+function phpExpression(code: string, variables: Set<string> = new Set()): string {
+  let expression = code.trim()
+    .replace(/`([^`]*)`/g, (_match, body: string) => {
+      const parts = body.split(/(\$\{[^}]+\})/g).filter(Boolean).map((part) => {
+        if (part.startsWith("${") && part.endsWith("}")) {
+          return `(${phpExpression(part.slice(2, -1), variables)})`;
+        }
+        return JSON.stringify(part);
+      });
+      return parts.join(" . ") || '""';
+    })
     .trim()
     .replace(/\bprops\.([A-Za-z_$][\w$]*)/g, "$props['$1']")
     .replace(/\bstate\.([A-Za-z_$][\w$]*)/g, "$state['$1']")
+    .replace(/\b([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\(\)/g, (_match, name: string, method: string) => {
+      if (method === "toLowerCase") return `strtolower($${name})`;
+      if (method === "toUpperCase") return `strtoupper($${name})`;
+      return `$${name}['${method}']()`;
+    })
+    .replace(/\b([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\b/g, (_match, name: string, property: string) => `$${name}['${property}']`)
     .replace(/\btrue\b/g, "true")
     .replace(/\bfalse\b/g, "false")
     .replace(/\bnull\b/g, "null");
+  for (const variable of variables) {
+    expression = expression.replace(new RegExp(`(?<![$\\w])${variable}\\b`, "g"), `$${variable}`);
+  }
+  return expression;
 }
 
 function diagnostic(code: string, message: string, path?: string, severity: Diagnostic["severity"] = "warning"): Diagnostic {
@@ -65,13 +84,13 @@ function renderNode(node: IRNode, diagnostics: Diagnostic[], path = "root"): str
       const condition = bindingExpression(node.condition, `${path}.condition`, diagnostics);
       const thenOutput = node.then.map((child, index) => renderNode(child, diagnostics, `${path}.then[${index}]`)).join("");
       const otherwise = node.otherwise?.map((child, index) => renderNode(child, diagnostics, `${path}.otherwise[${index}]`)).join("");
-      return `@if (${condition})${thenOutput}${otherwise ? `@else${otherwise}@endif` : "@endif"}`;
+      return `@if (${condition})\n${thenOutput}\n${otherwise ? `@else\n${otherwise}\n@endif` : "@endif"}\n`;
     }
     case "loop": {
       const collection = bindingExpression(node.collection, `${path}.collection`, diagnostics);
       const body = node.children.map((child, index) => renderNode(child, diagnostics, `${path}.children[${index}]`)).join("");
       const index = node.indexName ? `, $${node.indexName}` : "";
-      return `@foreach (${collection} as $${node.itemName}${index})${body}@endforeach`;
+      return `@foreach (${collection} as ${node.indexName ? `$${node.indexName} => ` : ""}$${node.itemName})\n${body}\n@endforeach\n`;
     }
     case "component": {
       diagnostics.push(diagnostic("BLADE_COMPONENT_INCLUDE_LIMITED", `Nested component '${node.name}' is emitted as a generated view include and requires a matching compiler project registry.`));
@@ -121,37 +140,40 @@ type MitosisNode = {
   scope?: { forName?: string; indexName?: string };
 };
 
-function renderMitosisNode(node: MitosisNode, diagnostics: Diagnostic[], path: string): string {
+function renderMitosisNode(node: MitosisNode, diagnostics: Diagnostic[], path: string, variables: Set<string> = new Set()): string {
   const name = node.name ?? "div";
   const textBinding = node.bindings?._text;
   const hasOnlyTextBinding = textBinding && Object.keys(node.bindings ?? {}).length === 1
     && Object.keys(node.properties ?? {}).length === 0
     && (node.children ?? []).length === 0;
-  if (hasOnlyTextBinding) return `{{ ${phpExpression(textBinding.code ?? "null")} }}`;
+  if (hasOnlyTextBinding) return `{{ ${phpExpression(textBinding.code ?? "null", variables)} }}`;
   if (typeof node.properties?._text === "string" && Object.keys(node.properties ?? {}).length === 1 && Object.keys(node.bindings ?? {}).length === 0) {
     return node.properties._text;
   }
-  if (name === "Fragment") return (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`)).join("");
+  if (name === "Fragment") return (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`, variables)).join("");
   if (name === "Slot") {
     const slotName = typeof node.properties?.name === "string" ? node.properties.name : "default";
-    const fallback = (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`)).join("");
+    const fallback = (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`, variables)).join("");
     return `@if (!empty($slots['${slotName}'])) {!! $slots['${slotName}'] !!} @else ${fallback} @endif`;
   }
   if (name === "Show") {
-    const condition = phpExpression(node.bindings?.when?.code ?? "false");
-    const body = (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`)).join("");
-    return `@if (${condition})${body}@endif`;
+    const condition = phpExpression(node.bindings?.when?.code ?? "false", variables);
+    const body = (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`, variables)).join("");
+    return `@if (${condition})\n${body}\n@endif\n`;
   }
   if (name === "For") {
-    const collection = phpExpression(node.bindings?.each?.code ?? "[]");
+    const collection = phpExpression(node.bindings?.each?.code ?? "[]", variables);
     const item = node.scope?.forName ?? "item";
     const index = node.scope?.indexName ? `, $${node.scope.indexName}` : "";
-    const body = (node.children ?? []).map((child, childIndex) => renderMitosisNode(child, diagnostics, `${path}.children[${childIndex}]`)).join("");
-    return `@foreach (${collection} as $${item}${index})${body}@endforeach`;
+    const loopVariables = new Set(variables);
+    loopVariables.add(item);
+    if (node.scope?.indexName) loopVariables.add(node.scope.indexName);
+    const body = (node.children ?? []).map((child, childIndex) => renderMitosisNode(child, diagnostics, `${path}.children[${childIndex}]`, loopVariables)).join("");
+    return `@foreach (${collection} as ${node.scope?.indexName ? `$${node.scope.indexName} => ` : ""}$${item})\n${body}\n@endforeach\n`;
   }
   if (/^[A-Z]/.test(name)) {
     diagnostics.push(diagnostic("BLADE_COMPONENT_INCLUDE_LIMITED", `Nested component '${name}' is emitted as a generated view include and requires a matching compiler project registry.`, path));
-    const body = (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`)).join("");
+    const body = (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`, variables)).join("");
     return `@include('designos::components.${name}', ['props' => $props, 'children' => ${JSON.stringify(body)}, 'slots' => $slots ?? []])`;
   }
   const attributes = Object.entries(node.properties ?? [])
@@ -172,10 +194,10 @@ function renderMitosisNode(node: MitosisNode, diagnostics: Diagnostic[], path: s
       diagnostics.push(diagnostic("BLADE_STYLE_BINDING_LIMITED", "Blade output omitted a dynamic style object that could not be reduced to static declarations.", `${path}.bindings.style`));
       continue;
     }
-    attributes.push(`${key}="{{ ${phpExpression(binding.code ?? "null")} }}"`);
+    attributes.push(`${key}="{{ ${phpExpression(binding.code ?? "null", variables)} }}"`);
   }
   const text = typeof node.properties?._text === "string" ? node.properties._text : undefined;
-  const children = text ?? (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`)).join("");
+  const children = text ?? (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`, variables)).join("");
   const opening = attributes.length ? `<${name} ${attributes.join(" ")}>` : `<${name}>`;
   const voidElement = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"].includes(name);
   return voidElement ? opening : `${opening}${children}</${name}>`;

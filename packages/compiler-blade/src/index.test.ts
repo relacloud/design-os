@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compileComponent } from "@designos/compiler-core";
-import { bladeTarget, createBladeCompiler } from "./index";
+import { bladeTarget, createBladeCompiler, generateBladeMitosis } from "./index";
 import type { ComponentIR } from "@designos/compiler-core";
 
 const hero: ComponentIR = {
@@ -37,5 +37,32 @@ describe("Blade compiler target", () => {
   it("exposes a target definition for project compilation", () => {
     expect(bladeTarget.name).toBe("blade");
     expect(bladeTarget.generateProjectRegistry?.([{ type: "Hero", modulePath: "components/Hero.blade.php" }]).contents).toContain("designos::components/Hero");
+  });
+
+  it("renders scoped loops and template literals as valid Blade PHP", () => {
+    const result = generateBladeMitosis({
+      name: "Links",
+      children: [{
+        name: "ul",
+        children: [{
+          name: "For",
+          bindings: { each: { code: "props.links" } },
+          scope: { forName: "link", indexName: "index" },
+          children: [{
+            name: "a",
+            bindings: {
+              key: { code: "`${link}-${index}`" },
+              href: { code: "link === 'Home' ? '/' : `/${link.toLowerCase()}`" },
+              _text: { code: "link" },
+            },
+          }],
+        }],
+      }],
+    } as any);
+    const output = result.files[0]?.contents ?? "";
+    expect(output).toContain("@foreach ($props['links'] as $index => $link)");
+    expect(output).toContain("$link === 'Home'");
+    expect(output).not.toContain("as $link, $index");
+    expect(output).not.toContain("`${");
   });
 });
