@@ -1,7 +1,7 @@
 import type { ComponentManifest, PageNode } from "@designos/core";
 import type { MitosisComponent } from "@builder.io/mitosis/types";
 
-export type CompilerTarget = "react" | "vue" | "angular" | "html" | "svelte" | "solid" | "alpine" | "builder" | "customElement" | "liquid" | "lit" | "marko" | "mitosis" | "preact" | "qwik" | "reactNative" | "rsc" | "stencil" | "swift" | "taro" | "template" | "webcomponent";
+export type CompilerTarget = "react" | "vue" | "blade" | "angular" | "html" | "svelte" | "solid" | "alpine" | "builder" | "customElement" | "liquid" | "lit" | "marko" | "mitosis" | "preact" | "qwik" | "reactNative" | "rsc" | "stencil" | "swift" | "taro" | "template" | "webcomponent";
 
 export interface IRImport {
   source: string;

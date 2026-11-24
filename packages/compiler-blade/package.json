@@ -2,16 +2,30 @@
   "name": "@designos/compiler-blade",
   "version": "0.1.0",
   "private": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "test": "php tests/run.php"
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "test": "vitest"
   },
-  "files": [
-    "dist",
-    "README.md"
-  ],
-  "publishConfig": {
-    "access": "public"
+  "dependencies": {
+    "@designos/compiler-core": "workspace:*"
   },
+  "devDependencies": {
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  },
+  "files": ["dist", "README.md"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/relacloud/design-os.git",
