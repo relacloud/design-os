@@ -1,8 +1,12 @@
 # npm trusted publishing
 
-The package release workflow is `.github/workflows/publish.yml`. It uses GitHub Actions OIDC and does not require an npm access token.
+The package release workflow is `.github/workflows/publish.yml`. It uses GitHub Actions OIDC and does not require an npm access token after the initial package bootstrap.
 
-Before the first release, configure the workflow as a trusted publisher for every `@designos/*` package on npmjs.com:
+## One-time bootstrap
+
+All `@designos/*` packages are currently unpublished. npm requires a package to exist before a trusted-publisher relationship can be configured, so the first version must be published once with an authenticated npm session. Use a short-lived granular token or an interactive npm login outside GitHub Actions. Do not commit the credential or add it as a repository secret.
+
+After the initial versions exist on npm, configure the trusted publisher for every package:
 
 - Provider: GitHub Actions
 - Organization or user: `relacloud`
@@ -11,6 +15,8 @@ Before the first release, configure the workflow as a trusted publisher for ever
 - Environment name: `npm-publish`
 - Allow direct `npm publish`
 
-The GitHub environment `npm-publish` should require approval from a package maintainer. The workflow is manually dispatched, builds and tests the package workspace, and then runs `pnpm changeset publish`. npm's OIDC trusted publishing supplies short-lived credentials and provenance; no `NPM_TOKEN` or `NODE_AUTH_TOKEN` secret is used.
+## Ongoing releases
 
-For an initial release, create a Changeset describing the packages to release, run the versioning step locally or in a release PR, merge it to `main`, and then manually dispatch the publish workflow after reviewing the build and test results.
+The GitHub environment `npm-publish` should require approval from a package maintainer. The workflow is manually dispatched, builds and tests all packages, and then runs `pnpm changeset publish`. npm's OIDC trusted publishing supplies short-lived credentials and provenance; no `NPM_TOKEN` or `NODE_AUTH_TOKEN` secret is used.
+
+For each subsequent release, create a Changeset describing the packages to release, run the versioning step in a release PR, merge it to `main`, and manually dispatch the publish workflow after reviewing the build and test results.
