@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsup",
     "dev": "vite",
-    "test": "vitest",
+    "test": "vitest run --exclude e2e/**",
     "test:e2e:slots": "node e2e/slot-dnd.spec.mjs"
   },
   "peerDependencies": {
