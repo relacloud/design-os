@@ -23,8 +23,8 @@ const hero: ComponentIR = {
 describe("Blade compiler target", () => {
   it("generates Blade templates from neutral IR", async () => {
     const result = await compileComponent(hero, createBladeCompiler(), { target: "blade" });
-    expect(result.files[0]?.contents).toContain("<section data-title=\"{{ $props['title'] }}\">");
-    expect(result.files[0]?.contents).toContain("{{ $props['title'] }}");
+    expect(result.files[0]?.contents).toContain("<section data-title=\"{{ ($props['title'] ?? null) }}\">");
+    expect(result.files[0]?.contents).toContain("{{ ($props['title'] ?? null) }}");
     expect(result.files[0]?.contents).toContain("$slots['default']");
     expect(result.diagnostics.filter((item) => item.severity === "error")).toHaveLength(0);
   });
@@ -60,9 +60,27 @@ describe("Blade compiler target", () => {
       }],
     } as any);
     const output = result.files[0]?.contents ?? "";
-    expect(output).toContain("@foreach ($props['links'] as $index => $link)");
+    expect(output).toContain("@foreach (($props['links'] ?? null) as $index => $link)");
     expect(output).toContain("$link === 'Home'");
     expect(output).not.toContain("as $link, $index");
     expect(output).not.toContain("`${");
+  });
+
+  it("renders optional indexed properties and array length as PHP", () => {
+    const result = generateBladeMitosis({
+      name: "Testimonials",
+      children: [{
+        name: "Show",
+        bindings: { when: { code: "(props.items || []).length > 0" } },
+        children: [{
+          name: "p",
+          bindings: { _text: { code: "props.items?.[state.activeIndex]?.quote || ''" } },
+        }],
+      }],
+    } as any);
+    const output = result.files[0]?.contents ?? "";
+    expect(output).toContain("count((($props['items'] ?? null) ?? [])) > 0");
+    expect(output).toContain("(($props['items'] ?? null)[($state['activeIndex'] ?? null)]['quote'] ?? null)");
+    expect(output).not.toContain("?.");
   });
 });
