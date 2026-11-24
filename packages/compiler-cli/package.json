@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@builder.io/mitosis": "0.14.1",
+    "@designos/compiler-blade": "workspace:*",
     "@designos/compiler-core": "workspace:*"
   },
   "devDependencies": {

@@ -11,6 +11,7 @@ import {
   type CompilerProjectRegistryEntry,
 } from "@designos/compiler-core";
 import type { CompilerTargetDefinition } from "@designos/compiler-core";
+import type { MitosisComponent } from "@builder.io/mitosis/types";
 
 function phpExpression(code: string): string {
   return code
@@ -112,9 +113,93 @@ function generateBladeTarget(context: GenerationContext): GenerationResult {
   return { target: "blade", files: [file], diagnostics };
 }
 
+type MitosisNode = {
+  name?: string;
+  properties?: Record<string, unknown>;
+  bindings?: Record<string, { code?: string; bindingType?: string }>;
+  children?: MitosisNode[];
+  scope?: { forName?: string; indexName?: string };
+};
+
+function renderMitosisNode(node: MitosisNode, diagnostics: Diagnostic[], path: string): string {
+  const name = node.name ?? "div";
+  const textBinding = node.bindings?._text;
+  const hasOnlyTextBinding = textBinding && Object.keys(node.bindings ?? {}).length === 1
+    && Object.keys(node.properties ?? {}).length === 0
+    && (node.children ?? []).length === 0;
+  if (hasOnlyTextBinding) return `{{ ${phpExpression(textBinding.code ?? "null")} }}`;
+  if (typeof node.properties?._text === "string" && Object.keys(node.properties ?? {}).length === 1 && Object.keys(node.bindings ?? {}).length === 0) {
+    return node.properties._text;
+  }
+  if (name === "Fragment") return (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`)).join("");
+  if (name === "Slot") {
+    const slotName = typeof node.properties?.name === "string" ? node.properties.name : "default";
+    const fallback = (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`)).join("");
+    return `@if (!empty($slots['${slotName}'])) {!! $slots['${slotName}'] !!} @else ${fallback} @endif`;
+  }
+  if (name === "Show") {
+    const condition = phpExpression(node.bindings?.when?.code ?? "false");
+    const body = (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`)).join("");
+    return `@if (${condition})${body}@endif`;
+  }
+  if (name === "For") {
+    const collection = phpExpression(node.bindings?.each?.code ?? "[]");
+    const item = node.scope?.forName ?? "item";
+    const index = node.scope?.indexName ? `, $${node.scope.indexName}` : "";
+    const body = (node.children ?? []).map((child, childIndex) => renderMitosisNode(child, diagnostics, `${path}.children[${childIndex}]`)).join("");
+    return `@foreach (${collection} as $${item}${index})${body}@endforeach`;
+  }
+  if (/^[A-Z]/.test(name)) {
+    diagnostics.push(diagnostic("BLADE_COMPONENT_INCLUDE_LIMITED", `Nested component '${name}' is emitted as a generated view include and requires a matching compiler project registry.`, path));
+    const body = (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`)).join("");
+    return `@include('designos::components.${name}', ['props' => $props, 'children' => ${JSON.stringify(body)}, 'slots' => $slots ?? []])`;
+  }
+  const attributes = Object.entries(node.properties ?? [])
+    .filter(([key]) => key !== "_text" && key !== "name")
+    .map(([key, value]) => `${key}="${String(value).replace(/"/g, "&quot;")}"`);
+  for (const [key, binding] of Object.entries(node.bindings ?? {})) {
+    if (key === "_text") continue;
+    if (binding.bindingType === "function" || key.startsWith("on")) {
+      diagnostics.push(diagnostic("BLADE_EVENT_UNSUPPORTED", `Blade output cannot preserve browser event binding '${key}'.`, `${path}.bindings.${key}`));
+      continue;
+    }
+    if (key === "style" && binding.code) {
+      const declarations = [...binding.code.matchAll(/([A-Za-z-]+)\s*:\s*["']([^"']+)["']/g)].map((match) => `${match[1]}: ${match[2]}`);
+      if (declarations.length > 0) {
+        attributes.push(`style="${declarations.join("; ")}"`);
+        continue;
+      }
+      diagnostics.push(diagnostic("BLADE_STYLE_BINDING_LIMITED", "Blade output omitted a dynamic style object that could not be reduced to static declarations.", `${path}.bindings.style`));
+      continue;
+    }
+    attributes.push(`${key}="{{ ${phpExpression(binding.code ?? "null")} }}"`);
+  }
+  const text = typeof node.properties?._text === "string" ? node.properties._text : undefined;
+  const children = text ?? (node.children ?? []).map((child, index) => renderMitosisNode(child, diagnostics, `${path}.children[${index}]`)).join("");
+  const opening = attributes.length ? `<${name} ${attributes.join(" ")}>` : `<${name}>`;
+  const voidElement = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"].includes(name);
+  return voidElement ? opening : `${opening}${children}</${name}>`;
+}
+
+export function generateBladeMitosis(component: MitosisComponent): GenerationResult {
+  const diagnostics: Diagnostic[] = [];
+  const source = component as unknown as { name: string; children?: MitosisNode[]; state?: Record<string, unknown>; hooks?: { onMount?: unknown[]; onEvent?: unknown[] } };
+  if (source.state && Object.keys(source.state).length > 0) diagnostics.push(diagnostic("BLADE_STATE_UNSUPPORTED", `Component '${source.name}' declares client state; Blade output preserves only server-renderable markup.`));
+  if ((source.hooks?.onMount?.length ?? 0) > 0 || (source.hooks?.onEvent?.length ?? 0) > 0) diagnostics.push(diagnostic("BLADE_HOOK_UNSUPPORTED", `Component '${source.name}' declares client lifecycle or event hooks that Blade cannot preserve.`));
+  const contents = [
+    "{{-- Generated by @designos/compiler-blade. Do not edit directly. --}}",
+    "@php($props = $props ?? [])",
+    "@php($slots = $slots ?? [])",
+    (source.children ?? []).map((node, index) => renderMitosisNode(node, diagnostics, `source.children[${index}]`)).join(""),
+    "",
+  ].join("\n");
+  return { target: "blade", files: [{ path: `${source.name}.blade.php`, contents, kind: "component" }], diagnostics };
+}
+
 export const bladeTarget: CompilerTargetDefinition = {
   name: "blade",
   generate: generateBladeTarget,
+  generateMitosis: generateBladeMitosis,
   generateProjectRegistry(entries: CompilerProjectRegistryEntry[]): GeneratedFile {
     const components = Object.fromEntries(entries.map((entry) => [entry.type, `designos::${entry.modulePath.replace(/\\/g, "/").replace(/\.blade\.php$/, "")}`]));
     return { path: "components.json", contents: `${JSON.stringify(components, null, 2)}\n`, kind: "metadata" };
