@@ -3,9 +3,37 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "typecheck": "tsc --noEmit", "build": "tsup", "test": "vitest" },
-  "peerDependencies": { "solid-js": "^1.9.0" },
-  "dependencies": { "@designos/core": "workspace:*", "@designos/renderer-core": "workspace:*" },
-  "devDependencies": { "solid-js": "^1.9.0", "tsup": "^8.5.0", "typescript": "^5.9.2", "vitest": "^3.2.4" }
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "test": "vitest"
+  },
+  "peerDependencies": {
+    "solid-js": "^1.9.0"
+  },
+  "dependencies": {
+    "@designos/core": "workspace:*",
+    "@designos/renderer-core": "workspace:*"
+  },
+  "devDependencies": {
+    "solid-js": "^1.9.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  }
 }
