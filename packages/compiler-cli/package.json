@@ -6,7 +6,10 @@
   "bin": {
     "designos": "./dist/cli.js"
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "engines": {
     "node": ">=20"
   },
@@ -24,5 +27,9 @@
     "tsup": "^8.5.0",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4"
+  },
+  "main": "./dist/cli.js",
+  "publishConfig": {
+    "access": "public"
   }
 }
