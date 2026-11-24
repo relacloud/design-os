@@ -4,9 +4,9 @@ The package release workflow is `.github/workflows/publish.yml`. It uses GitHub 
 
 ## One-time bootstrap
 
-All `@designos/*` packages are currently unpublished. npm requires a package to exist before a trusted-publisher relationship can be configured, so the first version must be published once with an authenticated npm session. Use a short-lived granular token or an interactive npm login outside GitHub Actions. Do not commit the credential or add it as a repository secret.
+All `@designos/*` packages are currently unpublished. npm requires a package to exist before a trusted-publisher relationship can be configured, so the first version must be published once with an authenticated npm session. Use the temporary `.github/workflows/bootstrap-publish.yml` workflow with a granular token that has publish access and 2FA bypass. Store it only as the repository Actions secret `NPM_TOKEN`; never commit the credential or expose it in logs.
 
-After the initial versions exist on npm, configure the trusted publisher for every package:
+After the initial versions exist on npm, delete the bootstrap workflow and `NPM_TOKEN` secret, then configure the trusted publisher for every package:
 
 - Provider: GitHub Actions
 - Organization or user: `relacloud`
