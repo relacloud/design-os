@@ -15,6 +15,7 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@builder.io/mitosis": "0.14.1",
     "@designos/compiler-core": "workspace:*"
   },
   "devDependencies": {

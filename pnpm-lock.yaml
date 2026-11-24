@@ -45,6 +45,9 @@ importers:
 
   packages/compiler-blade:
     dependencies:
+      '@builder.io/mitosis':
+        specifier: 0.14.1
+        version: 0.14.1(postcss@8.5.32)
       '@designos/compiler-core':
         specifier: workspace:*
         version: link:../compiler-core
@@ -64,6 +67,9 @@ importers:
       '@builder.io/mitosis':
         specifier: 0.14.1
         version: 0.14.1(postcss@8.5.32)
+      '@designos/compiler-blade':
+        specifier: workspace:*
+        version: link:../compiler-blade
       '@designos/compiler-core':
         specifier: workspace:*
         version: link:../compiler-core

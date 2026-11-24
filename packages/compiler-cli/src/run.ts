@@ -7,6 +7,7 @@ import {
   parseMitosisSource,
   validateCompilerProject,
 } from "@designos/compiler-core";
+import { bladeTarget } from "@designos/compiler-blade";
 import type { CompilerProject, CompilerSourceProject, CompilerTarget } from "@designos/compiler-core";
 
 export interface CliOutput {
@@ -236,6 +237,7 @@ export async function runCli(args: string[], output: CliOutput = console, cwd = 
     const projectConfig: unknown = JSON.parse(configText);
     const project = await loadCompilerProject(projectConfig, projectRoot, projectRootReal);
     const registry = createMitosisCompiler();
+    registry.register(bladeTarget);
 
     if (!registry.names().includes(parsed.target as CompilerTarget)) {
       throw new Error(`Unknown compiler target ${JSON.stringify(parsed.target)}. Registered targets: ${registry.names().join(", ")}`);
@@ -252,7 +254,7 @@ export async function runCli(args: string[], output: CliOutput = console, cwd = 
     const manifests = Object.fromEntries(project.components.map(({ manifest }) => [manifest.type, manifest]));
     const manifestRegistryFile = {
       kind: "registry" as const,
-      path: "manifests.json",
+      path: target === "blade" ? "registry.json" : "manifests.json",
       contents: `${JSON.stringify(manifests, null, 2)}\n`,
     };
     const outputFiles = [...result.files, manifestRegistryFile];
