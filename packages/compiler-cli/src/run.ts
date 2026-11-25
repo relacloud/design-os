@@ -243,15 +243,21 @@ export async function runCli(args: string[], output: CliOutput = console, cwd = 
       throw new Error(`Unknown compiler target ${JSON.stringify(parsed.target)}. Registered targets: ${registry.names().join(", ")}`);
     }
     const target = parsed.target as CompilerTarget;
-    const validation = validateCompilerProject(project);
+    const targetProject = target === "blade"
+      ? {
+        ...project,
+        components: project.components.map((component) => ({ ...component, outputDirectory: "components" })),
+      }
+      : project;
+    const validation = validateCompilerProject(targetProject);
     printDiagnostics(output, validation);
     if (validation.some((diagnostic) => diagnostic.severity === "error")) return 1;
 
-    const result = await compileProject(project, registry, { target, targetOptions: parsed.targetOptions });
+    const result = await compileProject(targetProject, registry, { target, targetOptions: parsed.targetOptions });
     printDiagnostics(output, result.diagnostics);
     if (result.diagnostics.some((diagnostic) => diagnostic.severity === "error")) return 1;
 
-    const manifests = Object.fromEntries(project.components.map(({ manifest }) => [manifest.type, manifest]));
+    const manifests = Object.fromEntries(targetProject.components.map(({ manifest }) => [manifest.type, manifest]));
     const manifestRegistryFile = {
       kind: "registry" as const,
       path: target === "blade" ? "registry.json" : "manifests.json",
