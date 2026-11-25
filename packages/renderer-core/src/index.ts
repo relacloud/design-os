@@ -1,4 +1,4 @@
-import type { ComponentRegistryContract, PageDocument, PageNode } from "@designos/core";
+import type { ComponentRegistryContract, DesignDocument, PageDocument, PageNode } from "@designos/core";
 
 /** Resolved composition for one authored node, without mutating its PageDocument. */
 export interface NodeComposition {
@@ -9,6 +9,7 @@ export interface NodeComposition {
 /** A target-neutral view passed to framework renderers or artifact adapters. */
 export interface RenderNodeView<T> {
   node: PageNode;
+  design: DesignDocument;
   props: Record<string, unknown>;
   children: T[];
   slots: Record<string, T[]>;
@@ -24,6 +25,8 @@ export interface RendererAdapter<T> {
 export interface RendererOptions {
   registry?: ComponentRegistryContract;
 }
+
+const EMPTY_DESIGN: DesignDocument = { schemaVersion: "1", siteId: "", tokens: {} };
 
 /**
  * Resolves child and named-slot collections using manifest constraints, including
@@ -58,11 +61,19 @@ export function resolveNodeComposition(node: PageNode, registry?: ComponentRegis
  * Traverses a canonical PageDocument and delegates each node to a platform or
  * artifact adapter. Parent/slot identity is preserved for runtime integrations.
  */
+export function renderPageDocument<T>(page: PageDocument, design: DesignDocument, adapter: RendererAdapter<T>, options?: RendererOptions): T;
+/** @deprecated Pass the design document as the second argument. */
+export function renderPageDocument<T>(page: PageDocument, adapter: RendererAdapter<T>, options?: RendererOptions): T;
 export function renderPageDocument<T>(
-  data: PageDocument,
-  adapter: RendererAdapter<T>,
-  options: RendererOptions = {},
+  page: PageDocument,
+  designOrAdapter: DesignDocument | RendererAdapter<T>,
+  adapterOrOptions: RendererAdapter<T> | RendererOptions = {},
+  maybeOptions: RendererOptions = {},
 ): T {
+  const hasExplicitDesign = "schemaVersion" in designOrAdapter;
+  const design = hasExplicitDesign ? designOrAdapter : EMPTY_DESIGN;
+  const adapter = (hasExplicitDesign ? adapterOrOptions : designOrAdapter) as RendererAdapter<T>;
+  const options = (hasExplicitDesign ? maybeOptions : adapterOrOptions) as RendererOptions;
   const renderNode = (node: PageNode, parentId?: string, slotName?: string): T => {
     const composition = resolveNodeComposition(node, options.registry);
     const children = composition.children.map((child) => renderNode(child, node.id));
@@ -72,6 +83,7 @@ export function renderPageDocument<T>(
     ]));
     return adapter.renderNode({
       node,
+      design,
       props: node.props,
       children,
       slots,
@@ -79,10 +91,10 @@ export function renderPageDocument<T>(
       slotName,
     });
   };
-  return renderNode(data.root);
+  return renderNode(page.root);
 }
 
 /** Build a reusable renderer function around a framework or artifact adapter. */
 export function createRenderer<T>(adapter: RendererAdapter<T>, options: RendererOptions = {}) {
-  return (data: PageDocument): T => renderPageDocument(data, adapter, options);
+  return (page: PageDocument, design: DesignDocument = EMPTY_DESIGN): T => renderPageDocument(page, design, adapter, options);
 }

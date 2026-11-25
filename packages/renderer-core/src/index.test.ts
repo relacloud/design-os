@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { PageDocument, PageNode } from "@designos/core";
+import type { DesignDocument, PageDocument, PageNode } from "@designos/core";
 import { createRenderer, renderPageDocument, resolveNodeComposition } from "./index";
 
 const child = (id: string, type: string): PageNode => ({ id, type, props: {}, children: [] });
 const page = (root: PageNode): PageDocument => ({ version: "1.1.0", meta: {}, root });
+const design: DesignDocument = { schemaVersion: "1", siteId: "site-1", tokens: { colors: { accent: "#abcdef" } } };
 
 describe("renderer-core", () => {
   it("preserves named slots and default children in the render projection", () => {
@@ -14,14 +15,15 @@ describe("renderer-core", () => {
       children: [child("main-child", "Text")],
       slots: { header: [child("header-child", "Logo")] },
     };
-    const tree = renderPageDocument(page(root), {
-      renderNode: ({ node, children, slots }) => ({ id: node.id, children, slots }),
+    const tree = renderPageDocument(page(root), design, {
+      renderNode: ({ node, design: receivedDesign, children, slots }) => ({ id: node.id, design: receivedDesign, children, slots }),
     });
 
     expect(tree).toEqual({
       id: "root",
-      children: [{ id: "main-child", children: [], slots: {} }],
-      slots: { header: [{ id: "header-child", children: [], slots: {} }] },
+      design,
+      children: [{ id: "main-child", design, children: [], slots: {} }],
+      slots: { header: [{ id: "header-child", design, children: [], slots: {} }] },
     });
   });
 
@@ -49,7 +51,7 @@ describe("renderer-core", () => {
       },
     });
 
-    expect(render(data)).toBe("Layout");
+    expect(render(data, design)).toBe("Layout");
     expect(seen).toEqual([
       { id: "foot", parentId: "root", slotName: "footer" },
       { id: "root", parentId: undefined, slotName: undefined },
