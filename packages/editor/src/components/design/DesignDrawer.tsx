@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import type { DesignDocument } from "@designos/core";
 import type { EditorDesignOptions } from "../../types/editor-design";
 
 interface Props {
   design: EditorDesignOptions;
-  value: unknown;
-  onChange(value: unknown): void;
+  value: DesignDocument;
+  onChange(value: DesignDocument): void;
   open: boolean;
   onClose(): void;
 }
