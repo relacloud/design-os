@@ -1,4 +1,5 @@
 export * from './types/page'; 
+export * from './types/design';
 export * from './types/node'; 
 export * from './types/component';
 export * from './types/field'; 
@@ -12,12 +13,14 @@ export * from "./migrations/migrate-legacy-children-to-slots";
 export * from "./migrations/migrate-page-document";
 
 export * from "./schemas/page.schema";
+export * from "./schemas/design.schema";
 export * from "./schemas/node.schema";
 export * from "./schemas/component.schema";
 export * from "./schemas/field.schema";
 
 export * from "./validation/types";
 export * from "./validation/validate-page";
+export * from "./validation/validate-design";
 export * from "./validation/validate-component";
 export * from "./validation/field-type-map";
 export * from "./validation/validate-node-props";
