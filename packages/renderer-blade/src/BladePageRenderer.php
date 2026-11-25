@@ -27,14 +27,18 @@ final class BladePageRenderer
     }
 
     /**
-     * @param array<string, mixed> $document Canonical PageDocument decoded from JSON.
+     * @param array<string, mixed> $page Canonical PageDocument decoded from JSON.
+     * @param array<string, mixed> $design Versioned DesignDocument decoded from JSON.
      * @param array<string, string> $components Trusted node type => Blade view map.
      * @param array{registry?: array<string, mixed>, context?: array<string, mixed>} $options
      */
-    public function render(array $document, array $components, array $options = []): string
+    public function render(array $page, array $design, array $components, array $options = []): string
     {
-        if (!is_string($document['version'] ?? null) || !is_array($document['root'] ?? null)) {
+        if (!is_string($page['version'] ?? null) || !is_array($page['root'] ?? null)) {
             throw new InvalidArgumentException('Expected a DesignOS PageDocument with a version and root node.');
+        }
+        if (($design['schemaVersion'] ?? null) !== '1' || !is_string($design['siteId'] ?? null) || !is_array($design['tokens'] ?? null)) {
+            throw new InvalidArgumentException('Expected a version 1 DesignOS DesignDocument with siteId and tokens.');
         }
 
         $registry = $options['registry'] ?? [];
@@ -45,11 +49,12 @@ final class BladePageRenderer
 
         $this->visitedNodes = 0;
 
-        return $this->renderNode($document['root'], $components, $registry, $context, null, null, 0);
+        return $this->renderNode($page['root'], $design, $components, $registry, $context, null, null, 0);
     }
 
     /**
      * @param array<string, mixed> $node
+     * @param array<string, mixed> $design
      * @param array<string, string> $components
      * @param array<string, mixed> $registry
      * @param array<string, mixed> $context
@@ -58,6 +63,7 @@ final class BladePageRenderer
      */
     private function renderNode(
         array $node,
+        array $design,
         array $components,
         array $registry,
         array $context,
@@ -130,6 +136,7 @@ final class BladePageRenderer
             foreach ($slotNodes as $child) {
                 $renderedSlots[$name][] = $this->renderNode(
                     $child,
+                    $design,
                     $components,
                     $registry,
                     $context,
@@ -145,6 +152,7 @@ final class BladePageRenderer
             foreach ($children as $child) {
                 $renderedChildren[] = $this->renderNode(
                     $child,
+                    $design,
                     $components,
                     $registry,
                     $context,
@@ -167,6 +175,7 @@ final class BladePageRenderer
 
         return $this->views->make($view, array_merge($context, [
             'node' => $node,
+            'design' => $design,
             'id' => $id,
             'type' => $type,
             'props' => $props,
