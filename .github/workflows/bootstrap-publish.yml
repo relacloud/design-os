@@ -46,6 +46,10 @@ jobs:
         run: |
           set -euo pipefail
           for package_dir in packages/*; do
+            if [ ! -f "$package_dir/package.json" ]; then
+              echo "Skipping $package_dir; no package.json found."
+              continue
+            fi
             package_name=$(node -p "require('./$package_dir/package.json').name")
             package_version=$(node -p "require('./$package_dir/package.json').version")
             if npm view "$package_name@$package_version" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
