@@ -1,6 +1,6 @@
 # DesignOS Blade renderer
 
-`designos/renderer-blade` is a Laravel-oriented PHP renderer for DesignOS `PageDocument` arrays. It deliberately does not depend on the TypeScript editor, compiler, or React/Vue renderers.
+`designos/renderer-blade` is a Laravel-oriented PHP renderer for DesignOS `PageDocument` and versioned `DesignDocument` arrays. It deliberately does not depend on the TypeScript editor, compiler, or React/Vue renderers.
 
 ## Use
 
@@ -9,6 +9,7 @@ Install the package in a Laravel 13 app, register `RendererBladeServiceProvider`
 ```php
 $html = $renderer->render(
     $pageDocument,
+    $designDocument,
     [
         'Page' => 'site.page',
         'hero' => 'site.blocks.hero',
@@ -20,7 +21,7 @@ $html = $renderer->render(
 );
 ```
 
-The component map is trusted host configuration. Never derive view names from a serialized node type. For a mapped type, the Blade view receives `node`, `id`, `type`, `props`, `children`, `slots`, `parentId`, `slotName`, plus the supplied context values. `children` and each `slots[name]` are arrays of rendered child HTML strings, preserving child order and slot identity.
+The component map is trusted host configuration. Never derive view names from a serialized node type. For a mapped type, the Blade view receives `node`, `design`, `id`, `type`, `props`, `children`, `slots`, `parentId`, `slotName`, plus the supplied context values. `children` and each `slots[name]` are arrays of rendered child HTML strings, preserving child order and slot identity. Page content and global design settings remain separate renderer arguments.
 
 `GeneratedComponentRegistry` loads and validates the `components.json` and `registry.json` artifacts emitted by a DesignOS Blade compiler. Laravel package discovery registers it as a singleton rooted at `resources/views/vendor/<namespace>`, so applications do not need to duplicate generated-registry loading or validation in their own `App\Support` classes.
 
