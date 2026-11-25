@@ -6,7 +6,7 @@ import { RenderNode } from "./RenderNode";
 import { RendererErrorBoundary } from "./RendererErrorBoundary";
 
 export function Render({
-  data, components, registry, debug, resolvers, dataContext, resolverRefreshKey,
+  page, design, components, registry, debug, resolvers, dataContext, resolverRefreshKey,
   actionDispatcher, onResolutionError,
 }: RenderProps) {
   const session = useRef(new Map()).current;
@@ -17,7 +17,8 @@ export function Render({
     <RuntimeResolutionSessionContext.Provider value={session}>
       <RendererErrorBoundary>
         <RenderNode
-          node={data.root}
+          node={page.root}
+          design={design}
           components={components}
           registry={registry}
           debug={debug}
