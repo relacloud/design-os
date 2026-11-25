@@ -1,5 +1,5 @@
 import { defineComponent, h, type Component, type PropType, type VNode } from "vue";
-import type { ComponentRegistryContract, PageDocument } from "@designos/core";
+import type { ComponentRegistryContract, DesignDocument, PageDocument } from "@designos/core";
 import { renderPageDocument as traversePageDocument } from "@designos/renderer-core";
 import type { RendererOptions } from "@designos/renderer-core";
 
@@ -7,14 +7,15 @@ export const rendererTarget = { id: "vue", kind: "runtime" } as const;
 export type VueComponentMap = Record<string, Component>;
 
 export interface VueRenderProps {
-  data: PageDocument;
+  page: PageDocument;
+  design: DesignDocument;
   components: VueComponentMap;
   registry?: ComponentRegistryContract;
 }
 
 /** Convert a PageDocument to Vue VNodes using the host's component registry. */
-export function renderVuePage(data: PageDocument, components: VueComponentMap, options: RendererOptions = {}): VNode {
-  return traversePageDocument(data, {
+export function renderVuePage(page: PageDocument, design: DesignDocument, components: VueComponentMap, options: RendererOptions = {}): VNode {
+  return traversePageDocument(page, design, {
     renderNode(view) {
       const component = components[view.node.type];
       if (!component) {
@@ -25,7 +26,7 @@ export function renderVuePage(data: PageDocument, components: VueComponentMap, o
         ...namedSlots,
         default: namedSlots.default ?? (() => view.children),
       };
-      return h(component, { ...view.props, slots: view.slots }, vueSlots);
+      return h(component, { ...view.props, design: view.design, slots: view.slots }, vueSlots);
     },
   }, options);
 }
@@ -34,12 +35,13 @@ export function renderVuePage(data: PageDocument, components: VueComponentMap, o
 export const Render = defineComponent({
   name: "DesignOSRender",
   props: {
-    data: { type: Object as PropType<PageDocument>, required: true },
+    page: { type: Object as PropType<PageDocument>, required: true },
+    design: { type: Object as PropType<DesignDocument>, required: true },
     components: { type: Object as PropType<VueComponentMap>, required: true },
     registry: { type: Object as PropType<ComponentRegistryContract>, required: false },
   },
   setup(props) {
-    return () => renderVuePage(props.data, props.components, { registry: props.registry });
+      return () => renderVuePage(props.page, props.design, props.components, { registry: props.registry });
   },
 });
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import type { PageDocument, PageNode } from "@designos/core";
+import type { DesignDocument, PageDocument, PageNode } from "@designos/core";
 import { Render, renderVuePage, rendererTarget } from "./index";
 
 const node = (id: string, type: string, props: Record<string, unknown> = {}): PageNode => ({
@@ -21,6 +21,7 @@ const Label = defineComponent({
 });
 
 const components = { Layout, Label };
+const design: DesignDocument = { schemaVersion: "1", siteId: "site-1", tokens: {} };
 const page = document({
   ...node("root", "Layout", { title: "Vue page" }),
   slots: {
@@ -35,14 +36,14 @@ describe("renderer-vue", () => {
   });
 
   it("renders registered components and named slots to HTML", async () => {
-    const html = await renderToString(createSSRApp(Render, { data: page, components }));
+    const html = await renderToString(createSSRApp(Render, { page, design, components }));
     expect(html).toContain("<h1>Vue page</h1>");
     expect(html).toContain("<b>Header</b>");
     expect(html).toContain("<b>Body</b>");
   });
 
   it("renders a visible fallback for an unregistered component", async () => {
-    const vnode = renderVuePage(document(node("missing", "Unknown")), {});
+    const vnode = renderVuePage(document(node("missing", "Unknown")), design, {});
     const html = await renderToString(createSSRApp({ render: () => vnode }));
     expect(html).toContain('data-designos-missing="Unknown"');
   });

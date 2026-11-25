@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { createServer, type Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPage, createRuntimeDataCache } from "@designos/core";
-import type { PageDocument, RuntimeResolveTrigger } from "@designos/core";
+import type { DesignDocument, PageDocument, RuntimeResolveTrigger } from "@designos/core";
 import { Render } from "../components/Render";
 import { useDesignOSAction } from "./runtime-action-context";
 
@@ -39,6 +39,7 @@ function Host({ children, slots }: { children?: ReactNode; slots?: Record<string
   return createElement("section", null, children, slots?.body);
 }
 const components = { Card, Host };
+const design: DesignDocument = { schemaVersion: "1", siteId: "site-1", tokens: {} };
 function basePage(query = "first"): PageDocument {
   const page = createPage("Runtime data test");
   page.root = { id: "root", type: "Host", props: {}, children: [{ id: "card", type: "Card", props: { query, title: "Authored" }, children: [] }] };
@@ -64,7 +65,7 @@ describe("optional runtime resolver lifecycle", () => {
       return { title: `Resolved ${String(authoredProps.query)} ${trigger}` };
     });
     const render = (data: PageDocument, refreshKey = 0) => createElement(Render, {
-      data, components, resolvers: { Card: resolver }, resolverRefreshKey: refreshKey,
+      page: data, design, components, resolvers: { Card: resolver }, resolverRefreshKey: refreshKey,
     });
 
     await act(async () => root.render(render(basePage())));
@@ -89,8 +90,8 @@ describe("optional runtime resolver lifecycle", () => {
       }
       return Promise.resolve({ title: "Fresh" });
     };
-    await act(async () => root.render(createElement(Render, { data: basePage("old"), components, resolvers: { Card: resolver } })));
-    await act(async () => root.render(createElement(Render, { data: basePage("new"), components, resolvers: { Card: resolver } })));
+    await act(async () => root.render(createElement(Render, { page: basePage("old"), design, components, resolvers: { Card: resolver } })));
+    await act(async () => root.render(createElement(Render, { page: basePage("new"), design, components, resolvers: { Card: resolver } })));
     await waitForText("Fresh");
     expect(oldSignal?.aborted).toBe(true);
     await act(async () => { releaseOld({ title: "Stale" }); await Promise.resolve(); });
@@ -101,7 +102,7 @@ describe("optional runtime resolver lifecycle", () => {
   it("keeps authored values on resolver errors and reports the failure", async () => {
     const onResolutionError = vi.fn();
     await act(async () => root.render(createElement(Render, {
-      data: basePage(), components,
+      page: basePage(), design, components,
       resolvers: { Card: async () => { throw new Error("service unavailable"); } },
       onResolutionError,
     })));
@@ -115,7 +116,7 @@ describe("optional runtime resolver lifecycle", () => {
     const cache = createRuntimeDataCache({ maxEntries: 5 });
     const resolver = vi.fn(async () => ({ title: `cached-${resolver.mock.calls.length}` }));
     const renderPage = (data: PageDocument, resolverRefreshKey = 0) => createElement(Render, {
-      data, components, resolvers: { Card: { resolve: resolver, cache, cacheTtlMs: 60_000 } }, resolverRefreshKey,
+      page: data, design, components, resolvers: { Card: { resolve: resolver, cache, cacheTtlMs: 60_000 } }, resolverRefreshKey,
     });
     const emptyPage = basePage();
     emptyPage.root.children = [];
@@ -151,7 +152,7 @@ describe("host action integration boundary", () => {
   it("fails closed when an action component has no dispatcher", async () => {
     const data = createPage("No action host");
     data.root = { id: "form", type: "SubmitForm", props: {}, children: [] };
-    await act(async () => root.render(createElement(Render, { data, components: { SubmitForm } })));
+    await act(async () => root.render(createElement(Render, { page: data, design, components: { SubmitForm } })));
     const button = container.querySelector("button");
     if (!button) throw new Error("Submit button did not render");
     await act(async () => { button.click(); await Promise.resolve(); });
@@ -193,7 +194,7 @@ describe("host action integration boundary", () => {
         return { ok: true as const, data: await response.json() };
       };
       await act(async () => root.render(createElement(Render, {
-        data, components: { SubmitForm }, actionDispatcher: dispatcher,
+        page: data, design, components: { SubmitForm }, actionDispatcher: dispatcher,
       })));
       const button = container.querySelector("button");
       if (!button) throw new Error("Submit button did not render");
