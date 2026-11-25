@@ -1,6 +1,8 @@
+import type { DesignDocument } from "@designos/core";
+
 export interface DesignPublishInput {
-  /** JSON-serializable site-wide design value supplied by the host. */
-  design: unknown;
+  /** Versioned, JSON-serializable site-wide design document supplied by the host. */
+  design: DesignDocument;
   /** Stable host-owned identity for the site or design being published. */
   siteId: string;
   /** Optional optimistic-concurrency token returned by the host previously. */
