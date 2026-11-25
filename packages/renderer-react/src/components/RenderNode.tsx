@@ -1,4 +1,4 @@
-import type { ComponentRegistry, PageNode, RuntimeActionDispatcher, RuntimeResolverMap } from "@designos/core";
+import type { ComponentRegistry, DesignDocument, PageNode, RuntimeActionDispatcher, RuntimeResolverMap } from "@designos/core";
 import { resolveNodeComposition } from "@designos/renderer-core";
 import type { ComponentMap } from "../types/component-map";
 import { MissingComponent } from "./MissingComponent";
@@ -7,6 +7,7 @@ import { RuntimeActionProvider } from "../runtime/runtime-action-context";
 
 interface RenderNodeProps {
   node: PageNode;
+  design: DesignDocument;
   components: ComponentMap;
   registry?: ComponentRegistry;
   debug?: boolean;
@@ -20,7 +21,7 @@ interface RenderNodeProps {
 }
 
 export function RenderNode({
-  node, components, registry, debug, resolvers, dataContext, resolverRefreshKey,
+  node, design, components, registry, debug, resolvers, dataContext, resolverRefreshKey,
   actionDispatcher, onResolutionError, parentId, slotName,
 }: RenderNodeProps) {
   const Component = components[node.type];
@@ -32,6 +33,7 @@ export function RenderNode({
     <RenderNode
       key={child.id}
       node={child}
+      design={design}
       components={components}
       registry={registry}
       debug={debug}
@@ -59,7 +61,7 @@ export function RenderNode({
   return (
     <RuntimeActionProvider dispatcher={actionDispatcher} node={{ nodeId: node.id, componentType: node.type, dataContext }}>
       {debug && <div style={{ fontSize: "11px", color: "#999" }}>{node.type}{" • "}{node.id}</div>}
-      <Component {...node.props} {...resolution.resolvedProps} designosRuntime={renderState} {...(slots ? { slots } : {})}>
+      <Component {...node.props} {...resolution.resolvedProps} design={design} designosRuntime={renderState} {...(slots ? { slots } : {})}>
         {children}
       </Component>
     </RuntimeActionProvider>

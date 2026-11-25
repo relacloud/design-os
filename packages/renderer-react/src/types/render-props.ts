@@ -1,8 +1,9 @@
-import type { ComponentRegistry, PageDocument, RuntimeActionDispatcher, RuntimeResolverMap } from "@designos/core";
+import type { ComponentRegistry, DesignDocument, PageDocument, RuntimeActionDispatcher, RuntimeResolverMap } from "@designos/core";
 import type { ComponentMap } from "./component-map";
 
 export interface RenderProps {
-  data: PageDocument;
+  page: PageDocument;
+  design: DesignDocument;
   components: ComponentMap;
   registry?: ComponentRegistry;
   debug?: boolean;
