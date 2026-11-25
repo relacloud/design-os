@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { DragEndEvent } from "@dnd-kit/core";
 import { useEditorAppearance } from "../hooks/useEditorAppearance";
 import { ComponentRegistry, createNodeFromManifest, findNode } from "@designos/core";
-import type { PageNode } from "@designos/core";
+import type { DesignDocument, PageNode } from "@designos/core";
 import { EditorStyleBoundary } from "./EditorStyleBoundary";
 import { useEditorStore } from "../store/editor-store";
 import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts";
@@ -91,7 +91,7 @@ function EditorContent({ registry, components, preview, draftStorageKey, publish
   const previewMode = useEditorStore((state) => state.previewMode);
   const designOpen = useEditorStore((state) => state.designOpen);
   const toggleDesign = useEditorStore((state) => state.toggleDesign);
-  const [designValue, setDesignValue] = useState<unknown>(() => design ? structuredClone(design.initialValue) : undefined);
+  const [designValue, setDesignValue] = useState<DesignDocument | undefined>(() => design ? structuredClone(design.initialValue) : undefined);
   const [mobilePanel, setMobilePanel] = useState<EditorMobilePanel>("canvas");
   useKeyboardShortcuts(!previewMode);
   const restore = useRestorePage(registry, draftStorageKey);
@@ -221,7 +221,7 @@ function EditorContent({ registry, components, preview, draftStorageKey, publish
       {!previewMode && jsonDrawerOpen && <JsonDrawer registry={registry} />}
       <HistoryDrawer />
       {agent && <PageAssistant agent={agent} registry={registry} pageId={pageId} permissions={agentPermissions} baseRevision={expectedRevision} />}
-      {design && <DesignDrawer design={design} value={designValue} onChange={setDesignValue} open={designOpen} onClose={toggleDesign} />}
+      {design && designValue && <DesignDrawer design={design} value={designValue} onChange={setDesignValue} open={designOpen} onClose={toggleDesign} />}
     </>
   );
 }
