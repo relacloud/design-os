@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/relacloud/design-os/main/schemas/designos.kit.schema.json",
+  "title": "DesignOS Component Kit Manifest",
+  "description": "Root manifest for a version 1 DesignOS component kit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "version",
+    "compilerProject",
+    "designos",
+    "components"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "schemaVersion": {
+      "const": "1",
+      "description": "Version of this kit-manifest contract; independent from compiler project schemaVersion."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 214,
+      "pattern": "^(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "version": {
+      "$ref": "#/$defs/semver"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "compilerProject": {
+      "$ref": "#/$defs/packageRelativePath",
+      "description": "Path to the existing DesignOS compiler project used to compile this kit."
+    },
+    "designos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kit"],
+      "properties": {
+        "kit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Supported DesignOS kit-contract range, expressed as a SemVer range."
+        },
+        "core": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compiler": {
+          "type": "string",
+          "minLength": 1
+        },
+        "editor": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "editor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "catalog": {
+          "$ref": "#/$defs/packageRelativePath"
+        },
+        "previews": {
+          "type": "object",
+          "description": "Optional editor host adapters keyed by stable component type.",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/packageRelativePath"
+          }
+        }
+      },
+      "minProperties": 1
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Reserved for non-normative publisher-specific metadata.",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "source", "exportName", "manifest"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "source": {
+          "$ref": "#/$defs/packageRelativePath"
+        },
+        "exportName": {
+          "type": "string",
+          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+        },
+        "manifest": {
+          "$ref": "#/$defs/packageRelativePath"
+        }
+      }
+    },
+    "packageRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.?/)(?!.*(?:^|/)\\.\\.?$)[^\\\\\\u0000]+$",
+      "description": "Package-relative path using forward slashes; semantic validation must also prevent symlink and traversal escapes."
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    }
+  }
+}

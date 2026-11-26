@@ -1,0 +1,29 @@
+{
+  "type": "hero",
+  "displayName": "Hero",
+  "category": "Marketing",
+  "fields": [
+    {
+      "name": "title",
+      "label": "Title",
+      "type": "text",
+      "required": true,
+      "defaultValue": "Build something great"
+    },
+    {
+      "name": "description",
+      "label": "Description",
+      "type": "textarea",
+      "defaultValue": "A concise value proposition."
+    }
+  ],
+  "slots": [
+    {
+      "name": "content",
+      "label": "Content"
+    }
+  ],
+  "capabilities": {
+    "canHaveChildren": true
+  }
+}
