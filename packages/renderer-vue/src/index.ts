@@ -47,3 +47,4 @@ export const Render = defineComponent({
 
 export { renderPageDocument, resolveNodeComposition } from "@designos/renderer-core";
 export type { RendererAdapter, RendererOptions, RenderNodeView, NodeComposition } from "@designos/renderer-core";
+export { designStyle } from "./utils/design-style";

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import type { DesignDocument, PageDocument, PageNode } from "@designos/core";
-import { Render, renderVuePage, rendererTarget } from "./index";
+import { Render, designStyle, renderVuePage, rendererTarget } from "./index";
 
 const node = (id: string, type: string, props: Record<string, unknown> = {}): PageNode => ({
   id, type, props, children: [],
@@ -33,6 +33,10 @@ const page = document({
 describe("renderer-vue", () => {
   it("declares the Vue runtime target", () => {
     expect(rendererTarget).toEqual({ id: "vue", kind: "runtime" });
+  });
+
+  it("projects the independent design document into standard CSS variables", () => {
+    expect((designStyle({ schemaVersion: "1", siteId: "site-1", tokens: { colors: { accent: "#abcdef" } } }) as Record<string, string>)["--color-green"]).toBe("#abcdef");
   });
 
   it("renders registered components and named slots to HTML", async () => {
