@@ -1,4 +1,4 @@
-import type { PageDocument } from "@designos/core";
+import type { DesignDocument, PageDocument } from "@designos/core";
 import { createRenderer as createSharedRenderer, renderPageDocument } from "@designos/renderer-core";
 import type { RendererAdapter, RendererOptions, RenderNodeView } from "@designos/renderer-core";
 
@@ -59,7 +59,7 @@ function artifactNode(view: RenderNodeView<MitosisArtifactNode>): MitosisArtifac
 }
 
 /** Build the documented DesignOS Mitosis-oriented artifact, preserving core slot projection semantics. */
-export function renderMitosisArtifact(data: PageDocument, options: RendererOptions = {}): MitosisArtifact {
+export function renderMitosisArtifact(data: PageDocument, design: DesignDocument, options: RendererOptions = {}): MitosisArtifact {
   return {
     format: "designos-mitosis-artifact",
     formatVersion: 1,
@@ -67,13 +67,13 @@ export function renderMitosisArtifact(data: PageDocument, options: RendererOptio
       version: data.version,
       meta: (stableValue(data.meta) ?? {}) as Record<string, unknown>,
     },
-    root: renderPageDocument(data, { renderNode: artifactNode }, options),
+    root: renderPageDocument(data, design, { renderNode: artifactNode }, options),
   };
 }
 
 /** Serialize to deterministic JSON. JSON string escaping is applied by JSON.stringify. */
-export function serializeMitosisArtifact(data: PageDocument, options: RendererOptions = {}): string {
-  return JSON.stringify(renderMitosisArtifact(data, options), null, 2);
+export function serializeMitosisArtifact(data: PageDocument, design: DesignDocument, options: RendererOptions = {}): string {
+  return JSON.stringify(renderMitosisArtifact(data, design, options), null, 2);
 }
 
 /** Generic shared adapter factory retained for consumers with a host-owned artifact representation. */

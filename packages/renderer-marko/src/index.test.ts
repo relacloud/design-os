@@ -7,6 +7,7 @@ const node = (id: string, type: string, children: TestNode[] = [], slots?: Recor
 });
 const page = (root: TestNode) => ({ version: "1", meta: { title: "test" }, root });
 
+const design = { schemaVersion: "1" as const, siteId: "test-site", tokens: {} };
 describe("renderer-marko", () => {
   it("declares the matching compiler target and adapter kind", () => {
     expect(rendererTarget).toEqual({ id: "marko", kind: "runtime" });
@@ -23,7 +24,7 @@ describe("renderer-marko", () => {
     });
     const result: any = render(page(node("root", "Shell", [node("child", "Text", [], undefined, { value: "hello" })], {
       header: [node("head", "Heading")],
-    })));
+    })), design);
     expect(result.type).toBe("Shell");
     expect(result.children).toHaveLength(1);
     expect(result.children[0]).toMatchObject({ type: "Text", props: { value: "hello" }, parentId: "root" });
@@ -39,7 +40,7 @@ describe("renderer-marko", () => {
     }, {
       registry: { get: () => ({ slots: [{ name: "body" }], capabilities: { canHaveChildren: false } }) } as any,
     });
-    const result: any = render(page(node("root", "Card", [node("legacy", "Text")])));
+    const result: any = render(page(node("root", "Card", [node("legacy", "Text")])), design);
     expect(result.children).toEqual([]);
     expect(result.slots.body[0].component).toBe("Text");
     expect(result.slots.body[0].slotName).toBe("body");
@@ -51,8 +52,8 @@ describe("renderer-marko", () => {
       createElement: (_component, input) => input,
       onMissingComponent: (type, input) => ({ missing: type, input }),
     });
-    expect(fallback(page(node("x", "Unknown")))).toMatchObject({ missing: "Unknown", input: { nodeId: "x" } });
+    expect(fallback(page(node("x", "Unknown")), design)).toMatchObject({ missing: "Unknown", input: { nodeId: "x" } });
     const strict = createMarkoRenderer({ resolveComponent: () => undefined, createElement: () => null });
-    expect(() => strict(page(node("x", "Unknown")))).toThrow('no component registered for PageNode type "Unknown"');
+    expect(() => strict(page(node("x", "Unknown")), design)).toThrow('no component registered for PageNode type "Unknown"');
   });
 });

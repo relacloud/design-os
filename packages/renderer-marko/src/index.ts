@@ -1,5 +1,7 @@
 import { createRenderer as createSharedRenderer, renderPageDocument } from "@designos/renderer-core";
 import type { RendererAdapter, RendererOptions, RenderNodeView } from "@designos/renderer-core";
+type DesignDocument = RenderNodeView<never>["design"];
+type PageDocument = Parameters<typeof renderPageDocument>[0];
 
 /** Compiler target paired with this renderer adapter package. */
 export const rendererTarget = { id: "marko", kind: "runtime" } as const;
@@ -16,6 +18,7 @@ export interface MarkoComponentInput<T> {
   nodeId: string;
   parentId?: string;
   slotName?: string;
+  design: DesignDocument;
 }
 
 /** Host runtime bridge; component lookup and actual Marko input conventions remain host-owned. */
@@ -30,7 +33,7 @@ export interface MarkoHostRuntime<Component, Output> {
 export function createMarkoRenderer<Component, Output>(
   host: MarkoHostRuntime<Component, Output>,
   options: RendererOptions = {},
-): (data: Parameters<typeof renderPageDocument>[0]) => Output {
+): (page: PageDocument, design: DesignDocument) => Output {
   const adapter: RendererAdapter<Output> = {
     renderNode(view: RenderNodeView<Output>): Output {
       const input: MarkoComponentInput<Output> = {
@@ -40,6 +43,7 @@ export function createMarkoRenderer<Component, Output>(
         nodeId: view.node.id,
         parentId: view.parentId,
         slotName: view.slotName,
+        design: view.design,
       };
       const component = host.resolveComponent(view.node.type);
       if (component === undefined) {

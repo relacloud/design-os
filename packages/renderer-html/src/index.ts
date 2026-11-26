@@ -1,4 +1,4 @@
-import type { ComponentRegistryContract, PageDocument } from "@designos/core";
+import type { ComponentRegistryContract, DesignDocument, PageDocument } from "@designos/core";
 import { renderPageDocument as traversePageDocument } from "@designos/renderer-core";
 import type { RendererOptions } from "@designos/renderer-core";
 
@@ -62,8 +62,8 @@ function definitionFor(type: string, components: HtmlComponentMap): HtmlComponen
 }
 
 /** Serialize a canonical PageDocument to escaped HTML using an explicit component-to-tag map. */
-export function renderHtmlPage(data: PageDocument, options: HtmlRenderOptions): string {
-  return traversePageDocument<string>(data, {
+export function renderHtmlPage(page: PageDocument, design: DesignDocument, options: HtmlRenderOptions): string {
+  return traversePageDocument<string>(page, design, {
     renderNode(view) {
       const definition = definitionFor(view.node.type, options.components);
       const tag = definition.tag;

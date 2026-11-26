@@ -1,6 +1,6 @@
 import { createRenderer as createSharedRenderer, renderPageDocument } from "@designos/renderer-core";
 import type { RendererAdapter, RendererOptions, RenderNodeView } from "@designos/renderer-core";
-import type { PageDocument } from "@designos/core";
+import type { DesignDocument, PageDocument } from "@designos/core";
 
 /** Compiler target paired with this renderer adapter package. */
 export const rendererTarget = { id: "builder", kind: "artifact" } as const;
@@ -39,8 +39,8 @@ export function createRenderer<T>(adapter: RendererAdapter<T>, options: Renderer
  * Adapt the framework-neutral traversal to DesignOS's documented Builder artifact.
  * Core traversal owns child/slot composition, including legacy single-slot projection.
  */
-export function renderBuilderArtifact(document: PageDocument, options: RendererOptions = {}): BuilderArtifact {
-  const root = renderPageDocument(document, builderArtifactAdapter, options);
+export function renderBuilderArtifact(document: PageDocument, design: DesignDocument, options: RendererOptions = {}): BuilderArtifact {
+  const root = renderPageDocument(document, design, builderArtifactAdapter, options);
   return {
     format: "designos-builder-artifact",
     formatVersion: 1,
@@ -53,8 +53,8 @@ export function renderBuilderArtifact(document: PageDocument, options: RendererO
 }
 
 /** Serialize with stable object-key ordering and JSON-safe escaping. */
-export function serializeBuilderArtifact(document: PageDocument, options: RendererOptions = {}): string {
-  return JSON.stringify(canonicalize(renderBuilderArtifact(document, options), "artifact"), null, 2);
+export function serializeBuilderArtifact(document: PageDocument, design: DesignDocument, options: RendererOptions = {}): string {
+  return JSON.stringify(canonicalize(renderBuilderArtifact(document, design, options), "artifact"), null, 2);
 }
 
 const builderArtifactAdapter: RendererAdapter<BuilderArtifactNode> = {

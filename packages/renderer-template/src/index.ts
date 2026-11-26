@@ -1,5 +1,7 @@
 import { renderPageDocument } from "@designos/renderer-core";
 import type { RendererOptions } from "@designos/renderer-core";
+import type { RenderNodeView } from "@designos/renderer-core";
+type DesignDocument = RenderNodeView<never>["design"];
 type PageDocument = Parameters<typeof renderPageDocument>[0];
 
 /** Compiler target paired with this artifact renderer. */
@@ -23,8 +25,8 @@ export interface TemplateArtifactNode {
 }
 
 /** Serialize the canonical document through renderer-core's authoritative traversal. */
-export function renderTemplateArtifact(data: PageDocument, options: RendererOptions = {}): TemplateArtifact {
-  const root = renderPageDocument(data, {
+export function renderTemplateArtifact(data: PageDocument, design: DesignDocument, options: RendererOptions = {}): TemplateArtifact {
+  const root = renderPageDocument(data, design, {
     renderNode: ({ node, props, children, slots }) => ({
       id: safeText(node.id), type: safeText(node.type),
       props: sanitizeValue(props) as Record<string, unknown>, children, slots,
@@ -38,13 +40,13 @@ export function renderTemplateArtifact(data: PageDocument, options: RendererOpti
 }
 
 /** Deterministic compact JSON encoding (object keys in props/meta are sorted). */
-export function serializeTemplateArtifact(data: PageDocument, options: RendererOptions = {}): string {
-  return JSON.stringify(renderTemplateArtifact(data, options));
+export function serializeTemplateArtifact(data: PageDocument, design: DesignDocument, options: RendererOptions = {}): string {
+  return JSON.stringify(renderTemplateArtifact(data, design, options));
 }
 
 /** Create a reusable PageDocument-to-template-artifact renderer. */
 export function createRenderer(options: RendererOptions = {}) {
-  return (data: PageDocument): TemplateArtifact => renderTemplateArtifact(data, options);
+  return (page: PageDocument, design: DesignDocument): TemplateArtifact => renderTemplateArtifact(page, design, options);
 }
 
 function safeText(value: string): string {
