@@ -11,8 +11,10 @@ async function createProjectRoot(): Promise<string> {
   temporaryRoots.push(root);
   await mkdir(join(root, "src/assets"), { recursive: true });
   await writeFile(join(root, "src/assets/hero-glow.png"), Buffer.from([0, 1, 2, 255]));
+  await writeFile(join(root, "src/site.css"), ".site-shell { color: rebeccapurple; }\n");
   await writeFile(join(root, "designos.project.json"), JSON.stringify({
     schemaVersion: "1",
+    styles: [{ source: "src/site.css", outputPath: "styles/site.css" }],
     components: [
       {
         manifest: { type: "hero", displayName: "Hero", fields: [] },
@@ -59,6 +61,7 @@ describe("DesignOS compiler CLI", () => {
     const manifests = JSON.parse(await readFile(join(root, "dist/designos/react/manifests.json"), "utf8")) as Record<string, unknown>;
     expect(manifests.hero).toEqual({ type: "hero", displayName: "Hero", fields: [] });
     expect(await readFile(join(root, "dist/designos/react/src/assets/hero-glow.png"))).toEqual(Buffer.from([0, 1, 2, 255]));
+    expect(await readFile(join(root, "dist/designos/react/styles/site.css"), "utf8")).toContain("rebeccapurple");
   });
 
   it("writes generated Blade views and registry artifacts under dist", async () => {
@@ -79,6 +82,7 @@ describe("DesignOS compiler CLI", () => {
       .toEqual({ hero: "designos::components/Hero" });
     expect(JSON.parse(await readFile(join(root, "dist/designos/blade/registry.json"), "utf8")))
       .toEqual({ hero: { type: "hero", displayName: "Hero", fields: [] } });
+    expect(await readFile(join(root, "dist/designos/blade/styles/site.css"), "utf8")).toContain("rebeccapurple");
   });
 
   it("parses a version-2 DesignOS TSX project through Mitosis and preserves authored React behavior", async () => {
