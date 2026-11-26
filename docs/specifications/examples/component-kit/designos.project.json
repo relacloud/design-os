@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "2",
+  "components": [
+    {
+      "source": "src/components/Hero.lite.tsx",
+      "exportName": "Hero",
+      "manifest": "src/components/Hero.designos.json"
+    }
+  ]
+}
