@@ -13,17 +13,18 @@ const Layout: Component<any> = (props) => [props.title, ...props.slots.header, .
 const Label: Component<{ text: string }> = (props) => props.text;
 const components = { Layout, Label };
 
+const design = { schemaVersion: "1" as const, siteId: "test-site", tokens: {} };
 describe("renderer-solid", () => {
   it("declares the Solid runtime target", () => {
     expect(rendererTarget).toEqual({ id: "solid", kind: "runtime" });
   });
   it("renders registered Solid components, named slots, and children", () => {
-    const html = renderToString(() => renderSolidPage(page, components));
+    const html = renderToString(() => renderSolidPage(page, design, components));
     expect(html).toContain("Solid");
     expect(html).toContain("Header");
     expect(html).toContain("Body");
   });
   it("exports a Solid component entry point", () => {
-    expect(renderToString(() => Render({ data: page, components }))).toContain("Solid");
+    expect(renderToString(() => Render({ page, design, components }))).toContain("Solid");
   });
 });

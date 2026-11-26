@@ -20,6 +20,7 @@ export interface QwikNodeProps extends Record<string, unknown> {
   slots: Record<string, unknown[]>;
   /** Stable DesignOS identity, useful to host wrappers and diagnostics. */
   designosId: string;
+  design: RenderNodeView<unknown>["design"];
 }
 
 export interface QwikRendererOptions extends RendererOptions {
@@ -42,6 +43,7 @@ export function createQwikRenderer(options: QwikRendererOptions) {
         children: view.children,
         slots: view.slots,
         designosId: view.node.id,
+        design: view.design,
       };
       return component(props);
     },

@@ -17,6 +17,7 @@ const page: SwiftPageDocument = {
   },
 };
 
+const design = { schemaVersion: "1" as const, siteId: "test-site", tokens: {} };
 describe("renderer-swift", () => {
   it("declares the matching compiler runtime target", () => {
     expect(rendererTarget).toEqual({ id: "swift", kind: "runtime" });
@@ -25,7 +26,7 @@ describe("renderer-swift", () => {
   it("maps nested nodes to an injected runtime tree preserving props and named slots", () => {
     const shell = { name: "HostShell" };
     const label = { name: "HostLabel" };
-    const result = createSwiftRenderer({ Shell: shell, Label: label })(page);
+    const result = createSwiftRenderer({ Shell: shell, Label: label })(page, design);
 
     expect(result.kind).toBe("swift-component");
     expect(result.component).toBe(shell);
@@ -50,20 +51,20 @@ describe("renderer-swift", () => {
         ? { type: "Card", slots: [{ name: "content" }], capabilities: { canHaveChildren: false } }
         : undefined,
     } as never;
-    const result = createSwiftRenderer({ Card: "CardView", Label: "TextView" }, { registry })(legacy);
+    const result = createSwiftRenderer({ Card: "CardView", Label: "TextView" }, { registry })(legacy, design);
     expect(result.children).toEqual([]);
     expect(result.slots.content[0]).toMatchObject({ nodeId: "body", slotName: "content", parentId: "root" });
     expect(legacy.root.children).toHaveLength(1);
   });
 
   it("preserves descendants under placeholder missing-component nodes by default", () => {
-    const result = createSwiftRenderer({})(page);
+    const result = createSwiftRenderer({})(page, design);
     expect(result.kind).toBe("missing-component");
     expect(result.slots.header[0]).toMatchObject({ kind: "missing-component", componentType: "Label" });
   });
 
   it("can fail explicitly when a component mapping is missing", () => {
-    expect(() => createSwiftRenderer({}, { missingComponent: "error" })(page))
+    expect(() => createSwiftRenderer({}, { missingComponent: "error" })(page, design))
       .toThrow(SwiftMissingComponentError);
   });
 });

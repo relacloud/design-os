@@ -13,17 +13,18 @@ const Layout = ({ title, slots, children }: any) => h("main", null, [h("h1", nul
 const Label = ({ text }: any) => h("b", null, text);
 const components = { Layout, Label };
 
+const design = { schemaVersion: "1" as const, siteId: "test-site", tokens: {} };
 describe("renderer-preact", () => {
   it("declares the Preact runtime target", () => {
     expect(rendererTarget).toEqual({ id: "preact", kind: "runtime" });
   });
   it("renders registered components, named slots, and children to HTML", () => {
-    const html = render(renderPreactPage(page, components));
+    const html = render(renderPreactPage(page, design, components));
     expect(html).toContain("<h1>Preact</h1>");
     expect(html).toContain("<b>Header</b>");
     expect(html).toContain("<b>Body</b>");
   });
   it("exposes a framework component entry point", () => {
-    expect(render(h(Render, { data: page, components }))).toContain("<main>");
+    expect(render(h(Render, { page, design, components }))).toContain("<main>");
   });
 });

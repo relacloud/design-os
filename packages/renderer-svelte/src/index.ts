@@ -12,6 +12,7 @@ export interface SvelteComponentInput {
   component: unknown;
   /** Authored PageNode props. */
   props: Record<string, unknown>;
+  design: RenderNodeView<unknown>["design"];
   /** Rendered default children, kept separate from named slots. */
   children: unknown[];
   /** Rendered named slot contents keyed by slot name. */
@@ -56,6 +57,7 @@ export function createSvelteRenderer<T>(runtime: SvelteHostRuntime<T>, options: 
       const input: SvelteComponentInput = {
         component,
         props: view.props,
+        design: view.design,
         children: view.children,
         slots: view.slots,
         node: view.node,

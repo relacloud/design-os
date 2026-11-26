@@ -1,5 +1,6 @@
 import { createRenderer as createSharedRenderer } from "@designos/renderer-core";
 import type { RendererAdapter, RendererOptions, RenderNodeView } from "@designos/renderer-core";
+type DesignDocument = RenderNodeView<never>["design"];
 
 /** Compiler target paired with this renderer adapter package. */
 export const rendererTarget = { id: "liquid", kind: "artifact" } as const;
@@ -54,7 +55,7 @@ function stableValue(value: unknown, ancestors = new Set<object>()): unknown {
  * Create an artifact from a PageDocument. Shared renderer-core owns traversal,
  * including registry-driven legacy child-to-single-slot projection.
  */
-export function createLiquidArtifact(data: LiquidPageDocument, options: RendererOptions = {}): LiquidArtifact {
+export function createLiquidArtifact(data: LiquidPageDocument, design: DesignDocument, options: RendererOptions = {}): LiquidArtifact {
   const root = createSharedRenderer<LiquidArtifactNode>({
     renderNode(view: RenderNodeView<LiquidArtifactNode>): LiquidArtifactNode {
       const slots: Record<string, LiquidArtifactNode[]> = {};
@@ -67,7 +68,7 @@ export function createLiquidArtifact(data: LiquidPageDocument, options: Renderer
         slots,
       };
     },
-  }, options)(data);
+  }, options)(data, design);
   return {
     format: "designos-liquid-artifact",
     version: 1,
@@ -81,8 +82,8 @@ export function createLiquidArtifact(data: LiquidPageDocument, options: Renderer
  * control characters; additionally escape HTML-significant characters so the
  * output remains inert if embedded in an HTML script/data context.
  */
-export function serializeLiquidArtifact(data: LiquidPageDocument, options: RendererOptions = {}): string {
-  const json = JSON.stringify(stableValue(createLiquidArtifact(data, options)));
+export function serializeLiquidArtifact(data: LiquidPageDocument, design: DesignDocument, options: RendererOptions = {}): string {
+  const json = JSON.stringify(stableValue(createLiquidArtifact(data, design, options)));
   return json.replace(/[<>&\u2028\u2029]/g, (character) => ({
     "<": "\\u003c", ">": "\\u003e", "&": "\\u0026", "\u2028": "\\u2028", "\u2029": "\\u2029",
   })[character]!);

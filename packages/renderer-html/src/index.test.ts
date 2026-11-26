@@ -11,12 +11,13 @@ const page: PageDocument = {
   },
 };
 
+const design = { schemaVersion: "1" as const, siteId: "test-site", tokens: {} };
 describe("renderer-html", () => {
   it("declares the HTML artifact target", () => {
     expect(rendererTarget).toEqual({ id: "html", kind: "artifact" });
   });
   it("serializes escaped content, named slots, and safe attributes", () => {
-    const html = renderHtmlPage(page, { components: { Panel: "main", Text: { tag: "h1", textProp: "text" } } });
+    const html = renderHtmlPage(page, design, { components: { Panel: "main", Text: { tag: "h1", textProp: "text" } } });
     expect(html).toContain('<main title="A &lt; &quot;B&quot;" aria-hidden="true">');
     expect(html).toContain('<h1 slot="header">Header &amp; &lt;title&gt;</h1>');
     expect(html).not.toContain("onClick");
@@ -24,7 +25,7 @@ describe("renderer-html", () => {
     expect(html).not.toContain("disabled=");
   });
   it("emits an explicit fallback tag for unmapped component types", () => {
-    const html = renderHtmlPage({ version: "1.1.0", meta: {}, root: node("unknown", "NotRegistered") }, { components: {} });
+    const html = renderHtmlPage({ version: "1.1.0", meta: {}, root: node("unknown", "NotRegistered") }, design, { components: {} });
     expect(html).toBe('<div data-designos-missing="NotRegistered"></div>');
   });
 });
