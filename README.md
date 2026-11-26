@@ -34,6 +34,10 @@ This allows component definitions, page content, and rendering infrastructure to
 - AI-friendly structured content models
 - Integration with existing applications and architectures
 
+## Component Kits
+
+Component-kit authors should follow the [DesignOS Component Kit Specification](docs/specifications/component-kits.md), including its [`designos.kit.json` schema](schemas/designos.kit.schema.json). The kit contract keeps canonical component sources framework-neutral and separates compiler inputs from editor adapters and generated target artifacts.
+
 ## Who Is It For?
 
 DesignOS is intended for teams building applications that need structured, reusable page content and a way to author or render that content within their existing technology stack.
