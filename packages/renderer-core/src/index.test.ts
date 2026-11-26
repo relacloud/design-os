@@ -19,6 +19,11 @@ describe("renderer-core", () => {
     expect(runtime.number("radii", "radius", 4)).toBe(8);
     expect(runtime.string("fonts", "missing", "System")).toBe("System");
     expect(runtime.number("radii", "missing", 4)).toBe(4);
+    expect(runtime.cssVariables()).toMatchObject({
+      "--color-green": "#abcdef",
+      "--color-accent-rgb": "171, 205, 239",
+      "--radius-md": "8px",
+    });
   });
 
   it("preserves named slots and default children in the render projection", () => {
