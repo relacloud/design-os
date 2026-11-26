@@ -1,12 +1,26 @@
 import { describe, expect, it } from "vitest";
 import type { DesignDocument, PageDocument, PageNode } from "@designos/core";
-import { createRenderer, renderPageDocument, resolveNodeComposition } from "./index";
+import { createDesignRuntime, createRenderer, renderPageDocument, resolveNodeComposition } from "./index";
 
 const child = (id: string, type: string): PageNode => ({ id, type, props: {}, children: [] });
 const page = (root: PageNode): PageDocument => ({ version: "1.1.0", meta: {}, root });
 const design: DesignDocument = { schemaVersion: "1", siteId: "site-1", tokens: { colors: { accent: "#abcdef" } } };
 
 describe("renderer-core", () => {
+  it("resolves grouped design tokens with target-neutral fallbacks", () => {
+    const runtime = createDesignRuntime({
+      schemaVersion: "1",
+      siteId: "site-1",
+      tokens: { colors: { accent: "#abcdef" }, radii: { radius: 8 } },
+    });
+    expect(runtime.document.siteId).toBe("site-1");
+    expect(runtime.get("colors", "accent")).toBe("#abcdef");
+    expect(runtime.string("colors", "accent", "#000000")).toBe("#abcdef");
+    expect(runtime.number("radii", "radius", 4)).toBe(8);
+    expect(runtime.string("fonts", "missing", "System")).toBe("System");
+    expect(runtime.number("radii", "missing", 4)).toBe(4);
+  });
+
   it("preserves named slots and default children in the render projection", () => {
     const root: PageNode = {
       id: "root",

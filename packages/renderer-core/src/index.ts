@@ -1,4 +1,6 @@
 import type { ComponentRegistryContract, DesignDocument, PageDocument, PageNode } from "@designos/core";
+export { createDesignRuntime } from "./design-runtime";
+export type { DesignRuntime } from "./design-runtime";
 
 /** Resolved composition for one authored node, without mutating its PageDocument. */
 export interface NodeComposition {
