@@ -12,12 +12,13 @@ const page: PageDocument = {
 const Page = () => null;
 const View = () => null;
 
+const design = { schemaVersion: "1" as const, siteId: "test-site", tokens: {} };
 describe("renderer-taro", () => {
   it("declares the Taro runtime target", () => {
     expect(rendererTarget).toEqual({ id: "taro", kind: "runtime" });
   });
   it("maps page nodes to Taro host components using React elements", () => {
-    const output = renderTaroPage(page, { Page, View });
+    const output = renderTaroPage(page, design, { Page, View });
     expect(isValidElement(output)).toBe(true);
     if (!isValidElement(output)) return;
     const element = output as ReactElement<{ children: ReactElement }>;

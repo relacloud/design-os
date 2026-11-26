@@ -1,5 +1,6 @@
 import { createRenderer as createSharedRenderer } from "@designos/renderer-core";
 import type { RendererAdapter, RendererOptions, RenderNodeView } from "@designos/renderer-core";
+type DesignDocument = RenderNodeView<never>["design"];
 
 /** Compiler target paired with this renderer adapter package. */
 export const rendererTarget = { id: "swift", kind: "runtime" } as const;
@@ -39,6 +40,7 @@ export interface SwiftRuntimeNode {
   readonly slots: Readonly<Record<string, readonly SwiftRuntimeNode[]>>;
   readonly parentId?: string;
   readonly slotName?: string;
+  readonly design: DesignDocument;
 }
 
 export interface SwiftRendererOptions extends RendererOptions {
@@ -62,7 +64,7 @@ export class SwiftMissingComponentError extends Error {
 export function createSwiftRenderer(
   components: SwiftComponentMap,
   options: SwiftRendererOptions = {},
-): (data: SwiftPageDocument) => SwiftRuntimeNode {
+): (page: SwiftPageDocument, design: DesignDocument) => SwiftRuntimeNode {
   const adapter: RendererAdapter<SwiftRuntimeNode> = {
     renderNode(view: RenderNodeView<SwiftRuntimeNode>): SwiftRuntimeNode {
       const component = components[view.node.type];
@@ -80,6 +82,7 @@ export function createSwiftRenderer(
           slots: view.slots,
           parentId: view.parentId,
           slotName: view.slotName,
+          design: view.design,
         };
       }
       return {
@@ -92,6 +95,7 @@ export function createSwiftRenderer(
         slots: view.slots,
         parentId: view.parentId,
         slotName: view.slotName,
+        design: view.design,
       };
     },
   };

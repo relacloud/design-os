@@ -11,6 +11,7 @@ const registry = {
     : undefined,
 };
 
+const design = { schemaVersion: "1" as const, siteId: "test-site", tokens: {} };
 describe("renderer-angular", () => {
   it("identifies the Angular runtime target", () => {
     expect(rendererTarget).toEqual({ id: "angular", kind: "runtime" });
@@ -24,7 +25,7 @@ describe("renderer-angular", () => {
       id: "root", type: "Card", props: { title: "hello" },
       children: [child("main", "Text", { value: "main content" })],
       slots: { header: [child("head", "Logo")] },
-    }));
+    }), design);
 
     expect(tree).toMatchObject({
       kind: "angular-component", component: Card, componentType: "Card", nodeId: "root",
@@ -42,17 +43,17 @@ describe("renderer-angular", () => {
         : undefined,
     } })(page({
       id: "card", type: "Card", props: {}, children: [child("body", "Text")],
-    }));
+    }), design);
     expect(tree.children).toEqual([]);
     expect(tree.slots.body[0]?.nodeId).toBe("body");
   });
 
   it("returns an explicit missing-component node by default and can throw", () => {
     const document = page({ id: "unknown-node", type: "Unknown", props: { x: 1 }, children: [] });
-    expect(createAngularRenderer({})(document)).toMatchObject({
+    expect(createAngularRenderer({})(document, design)).toMatchObject({
       kind: "missing-component", component: null, componentType: "Unknown", nodeId: "unknown-node", inputs: { x: 1 },
     });
-    expect(() => createAngularRenderer({}, { missingComponent: "error" })(document))
+    expect(() => createAngularRenderer({}, { missingComponent: "error" })(document, design))
       .toThrowError(AngularMissingComponentError);
   });
 });

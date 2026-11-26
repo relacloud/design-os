@@ -12,12 +12,13 @@ const page: PageDocument = {
 const Screen = () => null;
 const Text = () => null;
 
+const design = { schemaVersion: "1" as const, siteId: "test-site", tokens: {} };
 describe("renderer-react-native", () => {
   it("declares the React Native target", () => {
     expect(rendererTarget).toEqual({ id: "reactNative", kind: "runtime" });
   });
   it("maps page nodes to host-supplied React Native components", () => {
-    const output = renderReactNativePage(page, { Screen, Text });
+    const output = renderReactNativePage(page, design, { Screen, Text });
     expect(isValidElement(output)).toBe(true);
     if (!isValidElement(output)) return;
     const element = output as ReactElement<{ accessibilityLabel: string; children: ReactElement }>;

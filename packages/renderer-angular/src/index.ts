@@ -1,6 +1,6 @@
 import { createRenderer as createSharedRenderer } from "@designos/renderer-core";
 import type { RendererAdapter, RendererOptions, RenderNodeView } from "@designos/renderer-core";
-import type { PageDocument } from "@designos/core";
+import type { DesignDocument, PageDocument } from "@designos/core";
 
 /** Compiler target paired with this renderer adapter package. */
 export const rendererTarget = { id: "angular", kind: "runtime" } as const;
@@ -22,6 +22,7 @@ export interface AngularRuntimeNode {
   readonly slots: Readonly<Record<string, readonly AngularRuntimeNode[]>>;
   readonly parentId?: string;
   readonly slotName?: string;
+  readonly design: DesignDocument;
 }
 
 export interface AngularRendererOptions extends RendererOptions {
@@ -45,7 +46,7 @@ export class AngularMissingComponentError extends Error {
 export function createAngularRenderer(
   components: AngularComponentMap,
   options: AngularRendererOptions = {},
-): (data: PageDocument) => AngularRuntimeNode {
+): (page: PageDocument, design: DesignDocument) => AngularRuntimeNode {
   const adapter: RendererAdapter<AngularRuntimeNode> = {
     renderNode(view: RenderNodeView<AngularRuntimeNode>): AngularRuntimeNode {
       const component = components[view.node.type];
@@ -63,6 +64,7 @@ export function createAngularRenderer(
           slots: view.slots,
           parentId: view.parentId,
           slotName: view.slotName,
+          design: view.design,
         };
       }
       return {
@@ -75,6 +77,7 @@ export function createAngularRenderer(
         slots: view.slots,
         parentId: view.parentId,
         slotName: view.slotName,
+        design: view.design,
       };
     },
   };
