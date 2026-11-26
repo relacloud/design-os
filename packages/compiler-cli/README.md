@@ -1,6 +1,6 @@
 # DesignOS compiler CLI
 
-The package exposes the `designos` command for build-time compilation. It reads either a version-1 IR project or a version-2 file-based TSX project, invokes the registered compiler for one target, writes generated modules and the target registry when one is registered, emits a neutral `manifests.json` map, then copies declared assets beneath a dedicated target directory in `dist`.
+The package exposes the `designos` command for build-time compilation. It reads either a version-1 IR project or a version-2 file-based TSX project, invokes the registered compiler for one target, writes generated modules and the target registry when one is registered, emits a neutral `manifests.json` map, then copies declared component and project-level style/assets beneath a dedicated target directory in `dist`.
 
 ```bash
 pnpm --filter @designos/compiler-cli exec designos compile --target react
@@ -9,11 +9,14 @@ pnpm --filter @designos/compiler-cli exec designos compile --target vue --config
 
 The command defaults to `designos.project.json` and `dist/designos/<target>`. `--out-dir` must be a dedicated subdirectory under the project’s `dist` directory. Existing generated files at matching paths are replaced; unrelated output files are left untouched. For version-1 projects, component `outputDirectory` values are relative to the target output root and default to `components`. For version-2 source projects, the default generated module directory follows the source file's relative directory, preserving relative imports. Declared asset `outputPath` values are relative to the target output root and default to their project-relative `source` path.
 
-A minimal config has this shape:
+A minimal config has this shape. Project-level `styles` are copied into every target output and are intended for static global/component CSS that consumers manually copy with the generated artifacts:
 
 ```json
 {
   "schemaVersion": "1",
+  "styles": [
+    { "source": "src/styles/designos.css", "outputPath": "styles/designos.css" }
+  ],
   "components": [
     {
       "manifest": { "type": "hero", "displayName": "Hero", "fields": [] },
