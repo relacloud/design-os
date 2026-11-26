@@ -12,12 +12,13 @@ const page: PageDocument = {
 const Shell = () => null;
 const Label = () => null;
 
+const design = { schemaVersion: "1" as const, siteId: "test-site", tokens: {} };
 describe("renderer-rsc", () => {
   it("declares the server-rendered React target", () => {
     expect(rendererTarget).toEqual({ id: "rsc", kind: "runtime" });
   });
   it("builds server-compatible React elements with child and named-slot projections", () => {
-    const output = renderRscPage(page, { Shell, Label });
+    const output = renderRscPage(page, design, { Shell, Label });
     expect(isValidElement(output)).toBe(true);
     if (!isValidElement(output)) return;
     const element = output as ReactElement<{ title: string; children: ReactElement; slots: Record<string, ReactElement[]> }>;

@@ -5,6 +5,7 @@ interface FixtureNode { id: string; type: string; props: Record<string, unknown>
 const node = (id: string, type: string, props: Record<string, unknown> = {}, children: FixtureNode[] = [], slots?: Record<string, FixtureNode[]>): FixtureNode => ({ id, type, props, children, ...(slots ? { slots } : {}) });
 const page = (root: FixtureNode) => ({ version: "1.1.0", meta: {}, root });
 
+const design = { schemaVersion: "1" as const, siteId: "test-site", tokens: {} };
 describe("renderer-template", () => {
   it("declares the paired artifact target", () => {
     expect(rendererTarget).toEqual({ id: "template", kind: "artifact" });
@@ -14,7 +15,7 @@ describe("renderer-template", () => {
     const doc = page(node("root", "Unknown<Widget>", { title: "A&B" }, [node("child", "Text")], {
       header: [node("logo", "Logo")], footer: [node("foot", "Footer", {}, [node("deep", "Text")])],
     }));
-    expect(createRenderer()(doc).root).toEqual({
+    expect(createRenderer()(doc, design).root).toEqual({
       id: "root", type: "Unknown&lt;Widget&gt;", props: { title: "A&amp;B" },
       children: [{ id: "child", type: "Text", props: {}, children: [], slots: {} }],
       slots: {
@@ -30,7 +31,7 @@ describe("renderer-template", () => {
       register() {}, unregister() {}, has: () => true, getAll: () => [],
       get: () => ({ type: "Card", displayName: "Card", fields: [], slots: [{ name: "body", label: "Body" }] }),
     };
-    const result = renderTemplateArtifact(page(authored), { registry });
+    const result = renderTemplateArtifact(page(authored), design, { registry });
     expect(result.root.children).toEqual([]);
     expect(result.root.slots.body?.[0]?.id).toBe("legacy");
     expect(authored.children).toHaveLength(1);
@@ -40,8 +41,8 @@ describe("renderer-template", () => {
   it("serializes deterministically and escapes markup-sensitive content and keys", () => {
     const one = page(node("<root>", "A&B", { z: "'\"", "<key>": "<script>&" }));
     const two = page(node("<root>", "A&B", { "<key>": "<script>&", z: "'\"" }));
-    const json = serializeTemplateArtifact(one);
-    expect(json).toBe(serializeTemplateArtifact(two));
+    const json = serializeTemplateArtifact(one, design);
+    expect(json).toBe(serializeTemplateArtifact(two, design));
     expect(json).toContain("&lt;root&gt;");
     expect(json).toContain("&lt;script&gt;&amp;");
     expect(JSON.parse(json).root.props).toEqual({ "&lt;key&gt;": "&lt;script&gt;&amp;", z: "&#39;&quot;" });

@@ -1,4 +1,4 @@
-import type { ComponentRegistryContract, PageDocument } from "@designos/core";
+import type { ComponentRegistryContract, DesignDocument, PageDocument } from "@designos/core";
 import { renderPageDocument } from "@designos/renderer-core";
 
 export interface DomComponentDefinition {
@@ -51,10 +51,10 @@ function setDomProps(element: HTMLElement, props: Record<string, unknown>, textP
 }
 
 /** Build a browser DOM fragment from a PageDocument and a component-to-tag map. */
-export function renderDomPage(data: PageDocument, options: DomRenderOptions): DocumentFragment {
+export function renderDomPage(page: PageDocument, design: DesignDocument, options: DomRenderOptions): DocumentFragment {
   const doc = options.document ?? globalThis.document;
   if (!doc) throw new Error("renderDomPage requires a browser Document or options.document");
-  const root = renderPageDocument<HTMLElement>(data, {
+  const root = renderPageDocument<HTMLElement>(page, design, {
     renderNode(view) {
       const definition = componentDefinition(view.node.type, options.components);
       const element = doc.createElement(definition.tag);
@@ -74,8 +74,8 @@ export function renderDomPage(data: PageDocument, options: DomRenderOptions): Do
 }
 
 /** Replace a container's children with the rendered page; cleanup removes only this render's roots. */
-export function mountDomPage(container: Element, data: PageDocument, options: DomRenderOptions): () => void {
-  const fragment = renderDomPage(data, { ...options, document: container.ownerDocument });
+export function mountDomPage(container: Element, page: PageDocument, design: DesignDocument, options: DomRenderOptions): () => void {
+  const fragment = renderDomPage(page, design, { ...options, document: container.ownerDocument });
   const roots = [...fragment.childNodes];
   container.replaceChildren(fragment);
   return () => roots.forEach((root) => { if (root.parentNode === container) container.removeChild(root); });
