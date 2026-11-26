@@ -129,6 +129,8 @@ export type CompilerProjectComponent = Omit<ComponentSource, "implementation"> &
 export interface CompilerProject {
   schemaVersion: "1";
   components: CompilerProjectComponent[];
+  /** Global CSS/resources copied into every target artifact directory. */
+  styles?: ComponentAssetReference[];
 }
 
 /** File-based DesignOS source project consumed by the CLI. */
@@ -144,6 +146,8 @@ export interface CompilerSourceProjectComponent {
 export interface CompilerSourceProject {
   schemaVersion: "2";
   components: CompilerSourceProjectComponent[];
+  /** Global CSS/resources copied into every target artifact directory. */
+  styles?: ComponentAssetReference[];
 }
 
 export interface Diagnostic {
@@ -342,6 +346,29 @@ export function validateCompilerProject(project: CompilerProject): Diagnostic[] 
   const componentNames = new Set<string>();
   const assetOutputs = new Map<string, string>();
 
+  if (project.styles !== undefined && !Array.isArray(project.styles)) {
+    diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_STYLES_INVALID", message: "styles must be an array", path: "styles" });
+  }
+  for (const [styleIndex, style] of (Array.isArray(project.styles) ? project.styles : []).entries()) {
+    const stylePath = `styles[${styleIndex}]`;
+    if (!isSafeRelativePath(style.source)) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_STYLE_SOURCE_PATH_INVALID", message: "Style source must be a safe path relative to the project root", path: `${stylePath}.source` });
+      continue;
+    }
+    const outputPath = style.outputPath ?? style.source;
+    if (!isSafeRelativePath(outputPath)) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_STYLE_OUTPUT_PATH_INVALID", message: "Style outputPath must be a safe path relative to the generated output directory", path: `${stylePath}.outputPath` });
+      continue;
+    }
+    const normalizedOutputPath = outputPath.toLowerCase();
+    const existingSource = assetOutputs.get(normalizedOutputPath);
+    if (existingSource && existingSource !== style.source) {
+      diagnostics.push({ severity: "error", code: "COMPILER_PROJECT_STYLE_OUTPUT_COLLISION", message: `Different styles target the same output path: ${outputPath}`, path: `${stylePath}.outputPath` });
+    } else {
+      assetOutputs.set(normalizedOutputPath, style.source);
+    }
+  }
+
   project.components.forEach((definition, index) => {
     const prefix = `components[${index}]`;
     const manifest = definition?.manifest;
@@ -477,6 +504,10 @@ export async function compileProject(
   const generatedPaths = new Set<string>();
   const registryEntries: CompilerProjectRegistryEntry[] = [];
   const targetDefinition = registry.get(options.target);
+
+  for (const style of project.styles ?? []) {
+    assets.set(style.outputPath ?? style.source, style.source);
+  }
 
   for (const [index, definition] of project.components.entries()) {
     let result: GenerationResult;
