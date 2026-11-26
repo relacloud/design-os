@@ -152,6 +152,14 @@ async function loadCompilerProject(config: unknown, projectRoot: string, project
 
   const sourceProject = config as CompilerSourceProject;
   if (!Array.isArray(sourceProject.components)) throw new Error("Source project components must be an array");
+  if (!Array.isArray(sourceProject.styles ?? [])) throw new Error("Source project styles must be an array");
+  const styles = await Promise.all((sourceProject.styles ?? []).map(async (style, index) => {
+    if (!style || typeof style.source !== "string" || (style.outputPath !== undefined && typeof style.outputPath !== "string")) {
+      throw new Error(`styles[${index}] requires a project-relative source and optional outputPath`);
+    }
+    await resolveProjectAsset(projectRoot, projectRootReal, style.source);
+    return style;
+  }));
   const components = await Promise.all(sourceProject.components.map(async (entry, index) => {
     const prefix = `components[${index}]`;
     if (!entry || typeof entry.source !== "string" || typeof entry.manifest !== "string") {
@@ -185,7 +193,7 @@ async function loadCompilerProject(config: unknown, projectRoot: string, project
       assets: entry.assets ?? [],
     };
   }));
-  return { schemaVersion: "1", components };
+  return { schemaVersion: "1", components, styles };
 }
 
 async function writeArtifact(outputRoot: string, relativePath: string, contents: string | Uint8Array): Promise<void> {
