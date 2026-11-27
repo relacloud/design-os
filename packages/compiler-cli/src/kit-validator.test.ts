@@ -20,12 +20,25 @@ const fixturePath = fileURLToPath(
     import.meta.url,
   ),
 );
+const v2FixturePath = fileURLToPath(
+  new URL(
+    "../../../docs/specifications/examples/component-kit-v2/",
+    import.meta.url,
+  ),
+);
 const temporaryRoots: string[] = [];
 
 async function copyKitFixture(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "designos-kit-validator-"));
   temporaryRoots.push(root);
   await cp(fixturePath, root, { recursive: true });
+  return root;
+}
+
+async function copyKitV2Fixture(): Promise<string> {
+  const root = await mkdtemp(join(tmpdir(), "designos-kit-v2-validator-"));
+  temporaryRoots.push(root);
+  await cp(v2FixturePath, root, { recursive: true });
   return root;
 }
 
@@ -79,6 +92,116 @@ describe("component-kit validator", () => {
     expect(errors).toEqual([]);
     expect(messages.join("\n")).toContain(
       "No target compilation or output generation was run.",
+    );
+  });
+
+  it("validates the v2 kit and its referenced design manifest", async () => {
+    const root = await copyKitV2Fixture();
+    const result = await validateComponentKit(root);
+
+    expect(result.valid).toBe(true);
+    expect(
+      result.diagnostics.filter(
+        (diagnostic) => diagnostic.severity === "error",
+      ),
+    ).toEqual([]);
+  });
+
+  it("rejects unsupported kit schema versions before resolving references", async () => {
+    const root = await copyKitV2Fixture();
+    const manifestPath = join(root, "designos.kit.json");
+    const manifest = await readJson(manifestPath);
+    manifest.schemaVersion = "3";
+    await writeJson(manifestPath, manifest);
+
+    const result = await validateComponentKit(root);
+    expect(result.valid).toBe(false);
+    expect(result.diagnostics.map((diagnostic) => diagnostic.code)).toContain(
+      "KIT_SCHEMA_VERSION_UNSUPPORTED",
+    );
+  });
+
+  it("rejects design manifest paths that are not package-relative", async () => {
+    const root = await copyKitV2Fixture();
+    const manifestPath = join(root, "designos.kit.json");
+    const manifest = await readJson(manifestPath);
+    manifest.design.manifest = "../outside/designos.design.json";
+    await writeJson(manifestPath, manifest);
+
+    const result = await validateComponentKit(root);
+    expect(result.valid).toBe(false);
+    expect(result.diagnostics.map((diagnostic) => diagnostic.code)).toContain(
+      "KIT_MANIFEST_SCHEMA_INVALID",
+    );
+  });
+
+  it("reports a missing referenced design manifest", async () => {
+    const root = await copyKitV2Fixture();
+    const manifestPath = join(root, "designos.kit.json");
+    const manifest = await readJson(manifestPath);
+    manifest.design.manifest = "missing.design.json";
+    await writeJson(manifestPath, manifest);
+
+    const result = await validateComponentKit(root);
+    expect(result.valid).toBe(false);
+    expect(result.diagnostics.map((diagnostic) => diagnostic.code)).toContain(
+      "KIT_FILE_NOT_FOUND",
+    );
+  });
+
+  it("rejects incomplete, unknown, and token-incompatible preset values", async () => {
+    const root = await copyKitV2Fixture();
+    const designPath = join(root, "designos.design.json");
+    const design = await readJson(designPath);
+    delete design.presets[0].values.radius;
+    design.presets[0].values.bg0 = "url(javascript:alert(1))";
+    design.presets[0].values.unknownToken = "unexpected";
+    await writeJson(designPath, design);
+
+    const result = await validateComponentKit(root);
+    const codes = result.diagnostics.map((diagnostic) => diagnostic.code);
+    expect(result.valid).toBe(false);
+    expect(codes).toContain("KIT_DESIGN_PRESET_VALUE_MISSING");
+    expect(codes).toContain("KIT_DESIGN_PRESET_VALUE_UNKNOWN");
+    expect(codes).toContain("KIT_DESIGN_PRESET_VALUE_INVALID");
+  });
+
+  it("rejects duplicate design token and preset identifiers", async () => {
+    const root = await copyKitV2Fixture();
+    const designPath = join(root, "designos.design.json");
+    const design = await readJson(designPath);
+    design.tokens[1].id = design.tokens[0].id;
+    design.presets.push({ ...design.presets[0] });
+    await writeJson(designPath, design);
+
+    const result = await validateComponentKit(root);
+    const codes = result.diagnostics.map((diagnostic) => diagnostic.code);
+    expect(result.valid).toBe(false);
+    expect(codes).toContain("KIT_DESIGN_TOKEN_ID_DUPLICATE");
+    expect(codes).toContain("KIT_DESIGN_PRESET_ID_DUPLICATE");
+  });
+
+  it("enforces numeric token ranges and step increments", async () => {
+    const root = await copyKitV2Fixture();
+    const designPath = join(root, "designos.design.json");
+    const design = await readJson(designPath);
+    const radius = design.tokens.find((token: any) => token.id === "radius");
+    radius.step = 2;
+    design.presets[0].values.radius = 7;
+    await writeJson(designPath, design);
+
+    const result = await validateComponentKit(root);
+    expect(result.valid).toBe(false);
+    expect(result.diagnostics.map((diagnostic) => diagnostic.code)).toContain(
+      "KIT_DESIGN_PRESET_VALUE_INVALID",
+    );
+
+    radius.min = 10;
+    radius.max = 5;
+    await writeJson(designPath, design);
+    const invalidRange = await validateComponentKit(root);
+    expect(invalidRange.diagnostics.map((diagnostic) => diagnostic.code)).toContain(
+      "KIT_DESIGN_NUMBER_RANGE_INVALID",
     );
   });
 
