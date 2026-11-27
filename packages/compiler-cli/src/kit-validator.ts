@@ -24,7 +24,9 @@ import {
   validateComponentManifest,
   type ComponentManifest,
 } from "@designos/core";
-import kitSchema from "../../../schemas/designos.kit.schema.json";
+import kitSchemaV1 from "../../../schemas/designos.kit.schema.json";
+import kitSchemaV2 from "../../../schemas/designos.kit.schema.v2.json";
+import designSchema from "../../../schemas/designos.design.schema.json";
 import corePackage from "../../../packages/core/package.json";
 import cliPackage from "../package.json";
 
@@ -48,14 +50,45 @@ interface KitComponent {
 }
 
 interface KitManifest {
-  schemaVersion: "1";
+  schemaVersion: "1" | "2";
   id: string;
   name: string;
   version: string;
   compilerProject: string;
   designos: { kit: string; core?: string; compiler?: string; editor?: string };
   components: KitComponent[];
+  design?: { manifest: string };
   editor?: { catalog?: string; previews?: Record<string, string> };
+}
+
+interface DesignOption {
+  value: string;
+  label: string;
+}
+
+interface DesignToken {
+  id: string;
+  label: string;
+  type: "color" | "font-family" | "number" | "select";
+  default: string | number;
+  cssVariable: string;
+  options?: DesignOption[];
+  min?: number;
+  max?: number;
+  step?: number;
+}
+
+interface DesignPreset {
+  id: string;
+  name: string;
+  values: Record<string, string | number>;
+}
+
+interface DesignManifest {
+  schemaVersion: "1";
+  name: string;
+  tokens: DesignToken[];
+  presets: DesignPreset[];
 }
 
 interface ResolvedKitComponent {
@@ -71,16 +104,17 @@ interface ResolvedProjectComponent {
   manifestType?: string;
 }
 
-const schemaValidator = (() => {
+const schemaValidators = (() => {
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(ajv);
-  return ajv.compile(kitSchema);
+  return {
+    "1": ajv.compile(kitSchemaV1),
+    "2": ajv.compile(kitSchemaV2),
+    design: ajv.compile(designSchema),
+  };
 })();
 
-// The version-1 kit schema corresponds to the current 1.0.0 kit contract range.
-const CURRENT_KIT_CONTRACT_VERSION = "1.0.0";
 const CURRENT_TOOL_VERSIONS: Record<string, string | undefined> = {
-  kit: CURRENT_KIT_CONTRACT_VERSION,
   core: corePackage.version,
   compiler: cliPackage.version,
 };
@@ -359,7 +393,12 @@ function validateCompatibility(
       );
       continue;
     }
-    const currentVersion = CURRENT_TOOL_VERSIONS[name];
+    const currentVersion =
+      name === "kit"
+        ? manifest.schemaVersion === "2"
+          ? "2.0.0"
+          : "1.0.0"
+        : CURRENT_TOOL_VERSIONS[name];
     if (!currentVersion && name === "editor") {
       diagnostics.push({
         severity: "info",
@@ -593,6 +632,181 @@ async function validateEditorAdapters(
   }
 }
 
+function isValidDesignValue(token: DesignToken, value: unknown): boolean {
+  switch (token.type) {
+    case "color":
+      return (
+        typeof value === "string" &&
+        /^#(?:[A-Fa-f0-9]{3}|[A-Fa-f0-9]{4}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$/.test(
+          value,
+        )
+      );
+    case "font-family":
+    case "select":
+      return (
+        typeof value === "string" &&
+        (token.options ?? []).some((option) => option.value === value)
+      );
+    case "number":
+      return (
+        typeof value === "number" &&
+        Number.isFinite(value) &&
+        token.min !== undefined &&
+        token.max !== undefined &&
+        token.step !== undefined &&
+        token.step > 0 &&
+        value >= token.min &&
+        value <= token.max &&
+        Math.abs(
+          (value - token.min) / token.step -
+            Math.round((value - token.min) / token.step),
+        ) < 1e-9
+      );
+  }
+}
+
+function validateDesignSemantics(
+  design: DesignManifest,
+  diagnostics: KitValidationDiagnostic[],
+): void {
+  const tokensById = new Map<string, DesignToken>();
+  const tokenIds = new Set<string>();
+  const cssVariables = new Set<string>();
+
+  for (const [index, token] of design.tokens.entries()) {
+    const path = `design.tokens[${index}]`;
+    if (tokenIds.has(token.id)) {
+      addError(
+        diagnostics,
+        "KIT_DESIGN_TOKEN_ID_DUPLICATE",
+        `Duplicate design token ID ${JSON.stringify(token.id)}.`,
+        `${path}.id`,
+      );
+    } else {
+      tokenIds.add(token.id);
+      tokensById.set(token.id, token);
+    }
+    if (cssVariables.has(token.cssVariable)) {
+      addError(
+        diagnostics,
+        "KIT_DESIGN_CSS_VARIABLE_DUPLICATE",
+        `CSS variable ${JSON.stringify(token.cssVariable)} is assigned to more than one design token.`,
+        `${path}.cssVariable`,
+      );
+    }
+    cssVariables.add(token.cssVariable);
+
+    if (token.type === "number" && token.min! > token.max!) {
+      addError(
+        diagnostics,
+        "KIT_DESIGN_NUMBER_RANGE_INVALID",
+        "Numeric token minimum must not exceed its maximum.",
+        `${path}.min`,
+      );
+    }
+
+    const optionValues = new Set<string>();
+    for (const [optionIndex, option] of (token.options ?? []).entries()) {
+      if (optionValues.has(option.value)) {
+        addError(
+          diagnostics,
+          "KIT_DESIGN_OPTION_VALUE_DUPLICATE",
+          `Duplicate option value ${JSON.stringify(option.value)} for token ${JSON.stringify(token.id)}.`,
+          `${path}.options[${optionIndex}].value`,
+        );
+      }
+      optionValues.add(option.value);
+    }
+
+    if (!isValidDesignValue(token, token.default)) {
+      addError(
+        diagnostics,
+        "KIT_DESIGN_DEFAULT_INVALID",
+        `Default value is not valid for ${token.type} token ${JSON.stringify(token.id)}.`,
+        `${path}.default`,
+      );
+    }
+  }
+
+  const presetIds = new Set<string>();
+  for (const [index, preset] of design.presets.entries()) {
+    const path = `design.presets[${index}]`;
+    if (presetIds.has(preset.id)) {
+      addError(
+        diagnostics,
+        "KIT_DESIGN_PRESET_ID_DUPLICATE",
+        `Duplicate design preset ID ${JSON.stringify(preset.id)}.`,
+        `${path}.id`,
+      );
+    }
+    presetIds.add(preset.id);
+
+    for (const token of tokensById.values()) {
+      if (!Object.hasOwn(preset.values, token.id)) {
+        addError(
+          diagnostics,
+          "KIT_DESIGN_PRESET_VALUE_MISSING",
+          `Preset ${JSON.stringify(preset.id)} must define a value for token ${JSON.stringify(token.id)}.`,
+          `${path}.values.${token.id}`,
+        );
+      } else if (!isValidDesignValue(token, preset.values[token.id])) {
+        addError(
+          diagnostics,
+          "KIT_DESIGN_PRESET_VALUE_INVALID",
+          `Preset value is not valid for ${token.type} token ${JSON.stringify(token.id)}.`,
+          `${path}.values.${token.id}`,
+        );
+      }
+    }
+    for (const tokenId of Object.keys(preset.values)) {
+      if (!tokensById.has(tokenId)) {
+        addError(
+          diagnostics,
+          "KIT_DESIGN_PRESET_VALUE_UNKNOWN",
+          `Preset ${JSON.stringify(preset.id)} references unknown token ${JSON.stringify(tokenId)}.`,
+          `${path}.values.${tokenId}`,
+        );
+      }
+    }
+  }
+}
+
+async function validateDesignManifest(
+  rootRealPath: string,
+  manifest: KitManifest,
+  diagnostics: KitValidationDiagnostic[],
+): Promise<void> {
+  if (manifest.schemaVersion !== "2" || !manifest.design) return;
+  const designPath = await resolveRootFile(
+    rootRealPath,
+    manifest.design.manifest,
+    "design.manifest",
+    diagnostics,
+  );
+  if (!designPath) return;
+  const designValue = await readJsonFile(
+    designPath,
+    manifest.design.manifest,
+    diagnostics,
+  );
+  if (designValue === undefined) return;
+  if (!schemaValidators.design(designValue)) {
+    for (const error of schemaValidators.design.errors ?? []) {
+      diagnostics.push({
+        severity: "error",
+        code: "KIT_DESIGN_MANIFEST_SCHEMA_INVALID",
+        path: `design.manifest${error.instancePath || ""}`,
+        message: `${error.message ?? "Schema constraint failed"}${error.params ? ` (${JSON.stringify(error.params)})` : ""}`,
+      });
+    }
+    return;
+  }
+  validateDesignSemantics(
+    designValue as unknown as DesignManifest,
+    diagnostics,
+  );
+}
+
 /**
  * Validates a source-kit root without compiling a target or writing artifacts.
  * Schema validation intentionally runs before any manifest-referenced file is resolved.
@@ -630,6 +844,24 @@ export async function validateComponentKit(
     diagnostics,
   );
   if (rawManifest === undefined) return { valid: false, diagnostics };
+  const rawSchemaVersion = isRecord(rawManifest)
+    ? rawManifest.schemaVersion
+    : undefined;
+  if (
+    typeof rawSchemaVersion === "string" &&
+    rawSchemaVersion !== "1" &&
+    rawSchemaVersion !== "2"
+  ) {
+    addError(
+      diagnostics,
+      "KIT_SCHEMA_VERSION_UNSUPPORTED",
+      `Unsupported kit schemaVersion ${JSON.stringify(rawSchemaVersion)}; supported versions are "1" and "2".`,
+      "schemaVersion",
+    );
+    return { valid: false, diagnostics };
+  }
+  const schemaValidator =
+    rawSchemaVersion === "2" ? schemaValidators["2"] : schemaValidators["1"];
   if (!schemaValidator(rawManifest)) {
     for (const error of schemaValidator.errors ?? []) {
       diagnostics.push({
@@ -644,6 +876,7 @@ export async function validateComponentKit(
 
   const manifest = rawManifest as unknown as KitManifest;
   validateCompatibility(manifest, diagnostics);
+  await validateDesignManifest(rootRealPath, manifest, diagnostics);
 
   const packageCandidate = resolve(rootRealPath, "package.json");
   const packagePath = await resolveExistingFile(
