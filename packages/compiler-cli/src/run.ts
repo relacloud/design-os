@@ -9,6 +9,7 @@ import {
 } from "@designos/compiler-core";
 import { bladeTarget } from "@designos/compiler-blade";
 import type { CompilerProject, CompilerSourceProject, CompilerTarget } from "@designos/compiler-core";
+import { validateComponentKit } from "./kit-validator";
 
 export interface CliOutput {
   log(message: string): void;
@@ -28,6 +29,7 @@ const HELP = `DesignOS compiler CLI
 
 Usage:
   designos compile --target <target> [options]
+  designos kit validate [--root <directory>]
 
 Options:
   --target <target>          Registered target name (for example react or vue)
@@ -37,6 +39,53 @@ Options:
   --target-option key=value   Pass a target-specific option; repeatable, values parse as JSON
   --help                     Show this help
 `;
+
+const KIT_HELP = `DesignOS component-kit validator
+
+Usage:
+  designos kit validate [--root <directory>]
+
+Options:
+  --root <directory>  Kit package root (default: current directory)
+  --help              Show this help
+
+Validation is read-only and does not compile a target or write artifacts.
+`;
+
+interface KitValidateArguments {
+  help?: false;
+  root?: string;
+}
+
+function parseKitArguments(args: string[]): KitValidateArguments | { help: true } {
+  if (args.length === 0 || args[0] === "--help" || args[0] === "help") return { help: true };
+  if (args[0] !== "validate") throw new Error(`Unknown kit command: ${args[0]}\n\n${KIT_HELP}`);
+
+  const options: KitValidateArguments = {};
+  for (let index = 1; index < args.length; index += 1) {
+    const flag = args[index];
+    if (flag === "--help") return { help: true };
+    if (flag !== "--root") throw new Error(`Unknown option: ${flag}\n\n${KIT_HELP}`);
+    const value = args[index + 1];
+    if (!value || value.startsWith("--")) throw new Error(`Missing value for ${flag}`);
+    options.root = value;
+    index += 1;
+  }
+  return options;
+}
+
+async function runKitCommand(args: string[], output: CliOutput, cwd: string): Promise<number> {
+  const parsed = parseKitArguments(args);
+  if ("help" in parsed) {
+    output.log(KIT_HELP);
+    return 0;
+  }
+  const result = await validateComponentKit(resolve(cwd, parsed.root ?? "."));
+  printDiagnostics(output, result.diagnostics);
+  if (!result.valid) return 1;
+  output.log("Component kit validation passed. No target compilation or output generation was run.");
+  return 0;
+}
 
 function parseTargetOption(value: string): [string, unknown] {
   const separator = value.indexOf("=");
@@ -232,6 +281,7 @@ function printDiagnostics(output: CliOutput, diagnostics: { severity: string; co
 
 export async function runCli(args: string[], output: CliOutput = console, cwd = process.cwd()): Promise<number> {
   try {
+    if (args[0] === "kit") return await runKitCommand(args.slice(1), output, cwd);
     const parsed = parseArguments(args);
     if ("help" in parsed) {
       output.log(HELP);
