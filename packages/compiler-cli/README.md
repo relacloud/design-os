@@ -5,7 +5,10 @@ The package exposes the `designos` command for build-time compilation. It reads 
 ```bash
 pnpm --filter @designos/compiler-cli exec designos compile --target react
 pnpm --filter @designos/compiler-cli exec designos compile --target vue --config designos.project.json --out-dir dist/designos/vue
+pnpm --filter @designos/compiler-cli exec designos kit validate --root docs/specifications/examples/component-kit
 ```
+
+`designos kit validate` applies the root Draft 2020-12 kit schema before resolving manifest references, then checks package metadata agreement, SemVer and compatibility ranges, safe file and symlink resolution, normalized and unique output paths (including file/directory conflicts), kit inventory/compiler-project correspondence, component manifests, declared styles/assets and local imports, and editor catalog references. Compatibility-range mismatches for versions available to the validator are reported as warnings; the editor range is parsed but is not compared because this CLI does not resolve an editor version. Schema or semantic errors return a nonzero exit code. The command is read-only: it does not compile targets, write artifacts, publish packages, or claim target semantic parity. The `--root` option defaults to the current directory.
 
 The command defaults to `designos.project.json` and `dist/designos/<target>`. `--out-dir` must be a dedicated subdirectory under the project’s `dist` directory. Existing generated files at matching paths are replaced; unrelated output files are left untouched. For version-1 projects, component `outputDirectory` values are relative to the target output root and default to `components`. For version-2 source projects, the default generated module directory follows the source file's relative directory, preserving relative imports. Declared asset `outputPath` values are relative to the target output root and default to their project-relative `source` path.
 
