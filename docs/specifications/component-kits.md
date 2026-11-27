@@ -142,6 +142,8 @@ Publishing is a package-owner action. Validation or compilation MUST NOT publish
 
 The following version axes MUST be distinguishable: kit-manifest schema version, component-kit package version, component manifest/document schema versions, DesignOS core/editor versions, compiler version, and target framework/runtime version. The root `designos` compatibility object MUST declare the kit contract range and SHOULD declare core, compiler, and editor ranges when those dependencies are used. Target framework requirements SHOULD be documented in package metadata or a future target compatibility extension.
 
+For compatibility evaluation, kit-manifest `schemaVersion: "1"` corresponds to kit-contract SemVer `1.0.0`. Future kit-contract versions MUST follow SemVer and remain independent from the component-kit package version.
+
 Kit packages MUST use SemVer:
 
 - **Patch:** non-breaking fixes or metadata/documentation updates.
@@ -178,7 +180,7 @@ A version 1 kit validator MUST additionally check at least:
 
 For each requested target, tooling MUST preserve and report compiler diagnostics, including warnings. Target registration or successful code generation MUST NOT be reported as proof of semantic parity; known target limitations remain part of the kit's compatibility documentation.
 
-The repository's existing core schema validates component manifests at runtime, and the compiler CLI validates compiler-project input and source/asset paths. Those checks are not yet a complete component-kit validator. The next tooling phase SHOULD add a `designos kit validate` command and make the Tailwind example a conformance fixture. Until then, maintainers can validate the root manifest against the repository JSON Schema and compile the referenced project separately; successful schema validation does not establish full kit conformance.
+The `designos kit validate` command applies the kit schema before resolving references and performs the version 1 semantic checks described above. It is read-only and does not run target compilation, replace target-specific compiler diagnostics, or establish semantic parity. The Tailwind example SHOULD become a consumer conformance fixture in a separate milestone; package publication remains a separate decision.
 
 ## 12. Architecture laws
 
