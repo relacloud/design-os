@@ -30,6 +30,7 @@ import { HistoryDrawer } from "./history/HistoryDrawer";
 import { PageAssistant } from "./assistant/PageAssistant";
 import type { PageAgent, PageAgentPermissions } from "../types/page-agent";
 import { DesignDrawer } from "./design/DesignDrawer";
+import { projectKitDesignStyles } from "./design/kit-design-utils";
 import { EditorIcon } from "./EditorIcon";
 import type { EditorMobilePanel } from "./layout/EditorLayout";
 import type { EditorAppearance } from "../types/editor-appearance";
@@ -93,6 +94,13 @@ function EditorContent({ registry, components, preview, draftStorageKey, publish
   const toggleDesign = useEditorStore((state) => state.toggleDesign);
   const [designValue, setDesignValue] = useState<DesignDocument | undefined>(() => design ? structuredClone(design.initialValue) : undefined);
   const [mobilePanel, setMobilePanel] = useState<EditorMobilePanel>("canvas");
+  const designPreviewStyles =
+    design && designValue
+      ? design.getPreviewStyles?.(designValue) ??
+        (design.manifest !== undefined
+          ? projectKitDesignStyles(design.manifest, design.kitId, designValue)
+          : undefined)
+      : undefined;
   useKeyboardShortcuts(!previewMode);
   const restore = useRestorePage(registry, draftStorageKey);
   const restoreStatus = restore.status;
@@ -200,7 +208,7 @@ function EditorContent({ registry, components, preview, draftStorageKey, publish
           )}
           canvas={(
             <MainPanel>
-              <Canvas page={page} registry={registry} components={components} preview={preview} previewMode={previewMode} previewStyles={design && designValue !== undefined ? design.getPreviewStyles?.(designValue) : undefined} />
+              <Canvas page={page} registry={registry} components={components} preview={preview} previewMode={previewMode} previewStyles={designPreviewStyles} />
             </MainPanel>
           )}
           inspector={!previewMode && (

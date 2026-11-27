@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { DesignDocument } from "@designos/core";
+import type { DesignDocument, KitDesignManifest } from "@designos/core";
 import type { DesignPanelProps, EditorDesignOptions } from "../../types/editor-design";
 import { DesignDrawer } from "./DesignDrawer";
 
@@ -22,6 +22,35 @@ function makeDesign(publish: EditorDesignOptions["publisher"]["publish"]): Edito
 
 function makeValue(accent = "#111111"): DesignDocument {
   return { schemaVersion: "1", siteId: "site-1", tokens: { colors: { accent } } };
+}
+
+const kitDesignManifest: KitDesignManifest = {
+  schemaVersion: "1",
+  name: "Marketing Design",
+  tokens: [
+    {
+      id: "accent",
+      label: "Accent",
+      type: "color",
+      default: "#111111",
+      cssVariable: "--accent",
+    },
+  ],
+  presets: [{ id: "bright", name: "Bright", values: { accent: "#abcdef" } }],
+};
+
+function makeKitValue(accent: string): DesignDocument {
+  return { schemaVersion: "1", siteId: "site-1", tokens: { "kit-1": { accent } } };
+}
+
+function makeKitDesign(publish: EditorDesignOptions["publisher"]["publish"]): EditorDesignOptions {
+  return {
+    initialValue: makeKitValue("#111111"),
+    siteId: "site-1",
+    manifest: kitDesignManifest,
+    kitId: "kit-1",
+    publisher: { publish },
+  };
 }
 
 describe("DesignDrawer", () => {
@@ -56,5 +85,40 @@ describe("DesignDrawer", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Publish Design" }));
     expect((await screen.findByRole("status")).textContent).toContain("Design published.");
+  });
+
+  it("uses manifest-driven controls and publishes values keyed by kit token ID", async () => {
+    const publish = vi.fn(async () => ({ revision: "design-rev-2" }));
+    const onChange = vi.fn();
+    const design = makeKitDesign(publish);
+    const { rerender } = render(
+      <DesignDrawer
+        design={design}
+        value={makeKitValue("#111111")}
+        onChange={onChange}
+        open
+        onClose={() => {}}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Apply Bright preset" }));
+    expect(onChange).toHaveBeenCalledWith(makeKitValue("#abcdef"));
+    rerender(
+      <DesignDrawer
+        design={design}
+        value={makeKitValue("#abcdef")}
+        onChange={onChange}
+        open
+        onClose={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Publish Design" }));
+
+    expect((await screen.findByRole("status")).textContent).toContain("Design published.");
+    expect(publish).toHaveBeenCalledWith({
+      design: makeKitValue("#abcdef"),
+      siteId: "site-1",
+      expectedRevision: undefined,
+    });
   });
 });

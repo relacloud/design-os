@@ -179,6 +179,22 @@ const EDITOR_BASE_STYLES = `
 :host .dos-design-content { flex: 1; overflow: auto; padding: 16px; }
 :host .dos-design-footer { padding: 12px 16px; border-top: 1px solid var(--dos-border) !important; display: flex; flex-direction: column; gap: 8px; }
 :host .dos-design-footer [role="status"] { color: var(--dos-text-1) !important; font-size: 11px; }
+:host .dos-kit-design-panel { display: flex; flex-direction: column; gap: 16px; }
+:host .dos-kit-design-panel h3 { margin: 0 0 8px; color: var(--dos-text-1); font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; }
+:host .dos-kit-design-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+:host .dos-kit-design-presets button { min-height: 34px; padding: 7px 9px !important; text-align: left; }
+:host .dos-kit-design-group { min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--dos-border) !important; border-radius: 9px; }
+:host .dos-kit-design-group legend { padding: 0 5px; color: var(--dos-text-1); font-size: 10px; font-weight: 700; }
+:host .dos-kit-design-token { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 7px 0; color: var(--dos-text-1); }
+:host .dos-kit-design-token > span { min-width: 0; flex: 1 1 auto; }
+:host .dos-kit-design-token small { display: block; margin-top: 3px; color: var(--dos-text-2); font-size: 10px; line-height: 1.4; }
+:host .dos-kit-design-token select, :host .dos-kit-design-number-control { width: 52%; flex: 0 0 52%; }
+:host .dos-kit-design-color-control { width: 52%; display: flex; flex: 0 0 52%; align-items: center; gap: 6px; }
+:host .dos-kit-design-color-control input[type="color"] { flex: 0 0 38px; }
+:host .dos-kit-design-color-control input[type="text"] { min-width: 0; }
+:host .dos-kit-design-number-control { display: flex; align-items: center; gap: 6px; }
+:host .dos-kit-design-number-control input { min-width: 0; }
+:host .dos-kit-design-number-control > span { color: var(--dos-text-2); font-size: 10px; }
 :host .dos-history-drawer { position: absolute; top: 56px; right: 0; bottom: 0; z-index: 5; width: min(340px, 100%); display: flex; flex-direction: column; color: var(--dos-text-0) !important; background: var(--dos-bg-1) !important; border-left: 1px solid var(--dos-border) !important; box-shadow: -10px 0 30px rgba(0, 0, 0, 0.22); transform: translateX(100%); transition: transform 180ms ease; pointer-events: none; }
 :host .dos-history-drawer.is-open { transform: translateX(0); pointer-events: auto; }
 :host .dos-history-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--dos-border) !important; }
