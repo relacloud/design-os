@@ -73,7 +73,7 @@ describe("component-kit validator", () => {
       result.diagnostics.some(
         (diagnostic) => diagnostic.code === "KIT_COMPATIBILITY_MISMATCH",
       ),
-    ).toBe(true);
+    ).toBe(false);
     await expect(stat(join(root, "dist"))).rejects.toMatchObject({
       code: "ENOENT",
     });
@@ -105,6 +105,24 @@ describe("component-kit validator", () => {
         (diagnostic) => diagnostic.severity === "error",
       ),
     ).toEqual([]);
+  });
+
+  it("warns when a declared compatibility range excludes the current core version", async () => {
+    const root = await copyKitFixture();
+    const manifestPath = join(root, "designos.kit.json");
+    const manifest = await readJson(manifestPath);
+    manifest.designos.core = "^99.0.0";
+    await writeJson(manifestPath, manifest);
+
+    const result = await validateComponentKit(root);
+    expect(result.valid).toBe(true);
+    expect(
+      result.diagnostics.some(
+        (diagnostic) =>
+          diagnostic.code === "KIT_COMPATIBILITY_MISMATCH" &&
+          diagnostic.path === "designos.core",
+      ),
+    ).toBe(true);
   });
 
   it("rejects unsupported kit schema versions before resolving references", async () => {
