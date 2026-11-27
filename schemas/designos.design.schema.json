@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/relacloud/design-os/main/schemas/designos.design.schema.json",
+  "title": "DesignOS Kit Design Manifest",
+  "description": "Declarative design tokens, defaults, and presets owned by a component kit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "name", "tokens", "presets"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "schemaVersion": {
+      "const": "1",
+      "description": "Version of the design-manifest format; independent from the kit-manifest and kit package versions."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "tokens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/token"
+      }
+    },
+    "presets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/preset"
+      }
+    }
+  },
+  "$defs": {
+    "token": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "type", "default", "cssVariable"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]*$",
+          "description": "Stable identifier used as the key in saved design values and preset values."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "type": {
+          "enum": ["color", "font-family", "number", "select"]
+        },
+        "default": {
+          "anyOf": [{"type": "string"}, {"type": "number"}]
+        },
+        "cssVariable": {
+          "type": "string",
+          "pattern": "^--[A-Za-z_][A-Za-z0-9_-]*$",
+          "description": "CSS custom property used when projecting the saved design into preview or runtime styles."
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "enum": ["", "px", "rem", "em", "%"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"type": {"const": "color"}},
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "default": {"$ref": "#/$defs/colorValue"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"type": {"const": "font-family"}},
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "default": {"$ref": "#/$defs/fontFamilyValue"},
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "items": {"$ref": "#/$defs/option"}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"type": {"const": "number"}},
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["min", "max", "step"],
+            "properties": {
+              "default": {"type": "number"},
+              "min": {"type": "number"},
+              "max": {"type": "number"},
+              "step": {"type": "number", "exclusiveMinimum": 0}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"type": {"const": "select"}},
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "default": {"$ref": "#/$defs/optionValue"},
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "items": {"$ref": "#/$defs/option"}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "label"],
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/optionValue"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      }
+    },
+    "preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "values"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "values": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "anyOf": [{"type": "string"}, {"type": "number"}]
+          },
+          "description": "Values keyed by token ID. Semantic validation checks completeness and token compatibility."
+        }
+      }
+    },
+    "colorValue": {
+      "type": "string",
+      "pattern": "^#(?:[A-Fa-f0-9]{3}|[A-Fa-f0-9]{4}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$"
+    },
+    "fontFamilyValue": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.,'-]*$"
+    },
+    "optionValue": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.,'-]*$"
+    }
+  }
+}

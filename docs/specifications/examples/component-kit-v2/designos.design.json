@@ -1,0 +1,61 @@
+{
+  "$schema": "https://raw.githubusercontent.com/relacloud/design-os/main/schemas/designos.design.schema.json",
+  "schemaVersion": "1",
+  "name": "Acme Marketing Design",
+  "description": "Design tokens and presets for the Acme marketing kit.",
+  "tokens": [
+    {
+      "id": "bg0",
+      "label": "Page background",
+      "group": "Colors",
+      "type": "color",
+      "default": "#0b1020",
+      "cssVariable": "--color-bg-0"
+    },
+    {
+      "id": "accent",
+      "label": "Accent",
+      "group": "Colors",
+      "type": "color",
+      "default": "#5b8def",
+      "cssVariable": "--color-accent"
+    },
+    {
+      "id": "fontSans",
+      "label": "Body font",
+      "group": "Typography",
+      "type": "font-family",
+      "default": "DM Sans",
+      "options": [
+        { "value": "DM Sans", "label": "DM Sans" },
+        { "value": "Inter", "label": "Inter" }
+      ],
+      "cssVariable": "--font-sans"
+    },
+    {
+      "id": "radius",
+      "label": "Default radius",
+      "group": "Shape",
+      "type": "number",
+      "default": 8,
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "cssVariable": "--radius-default"
+    }
+  ],
+  "presets": [
+    {
+      "id": "midnight",
+      "name": "Midnight",
+      "description": "A deep navy canvas with a crisp blue accent.",
+      "values": {
+        "bg0": "#0b1020",
+        "accent": "#5b8def",
+        "fontSans": "DM Sans",
+        "radius": 8
+      }
+    }
+  ]
+}
