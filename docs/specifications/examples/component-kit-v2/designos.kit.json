@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/relacloud/design-os/main/schemas/designos.kit.schema.v2.json",
+  "schemaVersion": "2",
+  "id": "@acme/designos-marketing-kit",
+  "name": "Acme Marketing Kit",
+  "version": "1.4.0",
+  "description": "Framework-neutral marketing components for DesignOS.",
+  "license": "MIT",
+  "compilerProject": "designos.project.json",
+  "designos": {
+    "kit": "^2.0.0",
+    "core": "^0.2.0",
+    "compiler": "^0.2.0",
+    "editor": "^0.2.0"
+  },
+  "components": [
+    {
+      "type": "hero",
+      "source": "src/components/Hero.lite.tsx",
+      "exportName": "Hero",
+      "manifest": "src/components/Hero.designos.json"
+    }
+  ],
+  "editor": {
+    "catalog": "editor/catalog.json",
+    "previews": {
+      "hero": "editor/previews/Hero.tsx"
+    }
+  },
+  "design": {
+    "manifest": "designos.design.json"
+  }
+}

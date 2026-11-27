@@ -1,0 +1,19 @@
+{
+  "name": "@acme/designos-marketing-kit",
+  "version": "1.4.0",
+  "description": "Framework-neutral marketing components for DesignOS.",
+  "license": "MIT",
+  "files": [
+    "designos.kit.json",
+    "designos.design.json",
+    "designos.project.json",
+    "src/",
+    "editor/"
+  ],
+  "exports": {
+    "./manifest": "./designos.kit.json"
+  },
+  "peerDependencies": {
+    "@designos/core": "^0.2.0"
+  }
+}
