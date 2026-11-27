@@ -9,22 +9,13 @@ export interface ReactCompatibleRenderOptions {
   missingComponent?: ComponentType<any>;
 }
 
-const EMPTY_DESIGN: DesignDocument = { schemaVersion: "1", siteId: "", tokens: {} };
-
 /** Stateless React-element projection shared by React-compatible runtime targets. */
-export function renderReactPage(page: PageDocument, design: DesignDocument, components: ReactCompatibleComponentMap, options?: ReactCompatibleRenderOptions): ReactNode;
-/** @deprecated Pass the design document as the second argument. */
-export function renderReactPage(page: PageDocument, components: ReactCompatibleComponentMap, options?: ReactCompatibleRenderOptions): ReactNode;
 export function renderReactPage(
   page: PageDocument,
-  designOrComponents: DesignDocument | ReactCompatibleComponentMap,
-  componentsOrOptions: ReactCompatibleComponentMap | ReactCompatibleRenderOptions = {},
-  maybeOptions: ReactCompatibleRenderOptions = {},
+  design: DesignDocument,
+  components: ReactCompatibleComponentMap,
+  options: ReactCompatibleRenderOptions = {},
 ): ReactNode {
-  const hasExplicitDesign = "schemaVersion" in designOrComponents;
-  const design = (hasExplicitDesign ? designOrComponents : EMPTY_DESIGN) as DesignDocument;
-  const components = (hasExplicitDesign ? componentsOrOptions : designOrComponents) as ReactCompatibleComponentMap;
-  const options = (hasExplicitDesign ? maybeOptions : componentsOrOptions) as ReactCompatibleRenderOptions;
   return renderPageDocument<ReactNode>(page, design, {
     renderNode(view) {
       const Component = components[view.node.type];
