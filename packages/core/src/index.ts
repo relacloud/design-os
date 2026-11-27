@@ -1,5 +1,6 @@
 export * from './types/page'; 
 export * from './types/design';
+export * from './types/kit-design';
 export * from './types/node'; 
 export * from './types/component';
 export * from './types/field'; 
