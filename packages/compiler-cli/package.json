@@ -19,12 +19,18 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@babel/parser": "^7.28.4",
     "@builder.io/mitosis": "0.14.1",
     "@designos/compiler-blade": "workspace:*",
-    "@designos/compiler-core": "workspace:*"
+    "@designos/compiler-core": "workspace:*",
+    "@designos/core": "workspace:^",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "semver": "^7.7.2"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/semver": "^7.7.0",
     "tsup": "^8.5.0",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4"
