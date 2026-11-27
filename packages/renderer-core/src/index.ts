@@ -63,19 +63,12 @@ export function resolveNodeComposition(node: PageNode, registry?: ComponentRegis
  * Traverses a canonical PageDocument and delegates each node to a platform or
  * artifact adapter. Parent/slot identity is preserved for runtime integrations.
  */
-export function renderPageDocument<T>(page: PageDocument, design: DesignDocument, adapter: RendererAdapter<T>, options?: RendererOptions): T;
-/** @deprecated Pass the design document as the second argument. */
-export function renderPageDocument<T>(page: PageDocument, adapter: RendererAdapter<T>, options?: RendererOptions): T;
 export function renderPageDocument<T>(
   page: PageDocument,
-  designOrAdapter: DesignDocument | RendererAdapter<T>,
-  adapterOrOptions: RendererAdapter<T> | RendererOptions = {},
-  maybeOptions: RendererOptions = {},
+  design: DesignDocument,
+  adapter: RendererAdapter<T>,
+  options: RendererOptions = {},
 ): T {
-  const hasExplicitDesign = "schemaVersion" in designOrAdapter;
-  const design = hasExplicitDesign ? designOrAdapter : EMPTY_DESIGN;
-  const adapter = (hasExplicitDesign ? adapterOrOptions : designOrAdapter) as RendererAdapter<T>;
-  const options = (hasExplicitDesign ? maybeOptions : adapterOrOptions) as RendererOptions;
   const renderNode = (node: PageNode, parentId?: string, slotName?: string): T => {
     const composition = resolveNodeComposition(node, options.registry);
     const children = composition.children.map((child) => renderNode(child, node.id));
