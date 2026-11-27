@@ -1,10 +1,10 @@
 # DesignOS Component Kit Specification
 
-**Status:** Initial specification, version 1
+**Status:** Version 2 is current for new kits; version 1 remains supported for existing kits.
 **Manifest:** `designos.kit.json`
-**Schema:** [`designos.kit.schema.json`](../../schemas/designos.kit.schema.json)
+**Schemas:** Version 1 [`designos.kit.schema.json`](../../schemas/designos.kit.schema.json); version 2 [`designos.kit.schema.v2.json`](../../schemas/designos.kit.schema.v2.json) and [`designos.design.schema.json`](../../schemas/designos.design.schema.json)
 
-This document defines the package boundary for distributing reusable DesignOS components. It standardizes metadata, source identity, compiler inputs, editor integration, declared resources, compatibility, validation, and release behavior. It does not move components or change the compiler project format.
+This document defines the package boundary for distributing reusable DesignOS components. It standardizes metadata, source identity, kit-owned design tokens and presets, compiler inputs, editor integration, declared resources, compatibility, validation, and release behavior. It does not change the compiler project format.
 
 ## 1. Scope and terminology
 
@@ -16,7 +16,7 @@ A **component manifest** describes editor-facing identity, fields, slots, capabi
 
 ## 2. Normative language
 
-The words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are normative requirements. A kit claiming conformance to version 1 MUST satisfy the requirements in this document and validate against the version 1 JSON Schema. Tooling may impose additional target-specific requirements, but MUST identify them separately from the kit contract.
+The words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are normative requirements. A version 1 kit MUST satisfy the version 1 requirements and schema; a version 2 kit MUST satisfy the version 2 requirements and both the version 2 kit-manifest and design-manifest schemas. Version 1 remains valid for existing kits. New kits SHOULD use version 2. Tooling may impose additional target-specific requirements, but MUST identify them separately from the kit contract.
 
 ## 3. Package layout
 
@@ -26,6 +26,7 @@ A conforming source kit MUST contain root `package.json` and `designos.kit.json`
 @scope/designos-example-kit/
 ├── package.json
 ├── designos.kit.json
+├── designos.design.json     # required by kit-manifest version 2
 ├── designos.project.json
 ├── README.md
 ├── src/
@@ -40,13 +41,13 @@ A conforming source kit MUST contain root `package.json` and `designos.kit.json`
 
 `designos.kit.json` MUST be at the package root. Paths declared in the root kit manifest are package-relative. Paths inside the referenced compiler project retain that compiler project's path semantics and, for the current CLI, are relative to the compiler project root (the directory containing the project file when invoked from that directory). A kit validator MUST resolve both forms and ensure their real paths stay inside the kit package root. Packages MUST NOT rely on files outside their package root.
 
-The compiler project currently uses `schemaVersion: "2"` for TSX source projects. The kit schema version is independent: `designos.kit.json` uses `schemaVersion: "1"`. Tooling MUST NOT confuse these versions.
+The compiler project currently uses `schemaVersion: "2"` for TSX source projects. The kit schema version is independent: version 1 kits use `schemaVersion: "1"`; version 2 kits use `schemaVersion: "2"`. The referenced design manifest has its own `schemaVersion`. Tooling MUST NOT confuse these versions.
 
 ## 4. Root manifest
 
 The root manifest MUST declare:
 
-- `schemaVersion`: the kit-manifest contract version (`"1"`).
+- `schemaVersion`: the kit-manifest contract version (`"1"` for version 1 or `"2"` for version 2).
 - `id`: the exact package identifier; it MUST match `package.json.name`.
 - `name`: a human-readable kit name.
 - `version`: the kit's strict SemVer package version; it MUST match `package.json.version`.
@@ -54,13 +55,14 @@ The root manifest MUST declare:
 - `compilerProject`: the package-relative path to the compiler project file.
 - `designos`: compatibility ranges for the kit contract and, when applicable, DesignOS core, editor, and compiler.
 - `components`: a complete inventory that binds each stable component `type` to exactly one source and component-manifest path.
+- `design`: required in version 2; it points to the kit-owned design manifest containing design tokens, defaults, and presets.
 - Optional `editor` entrypoints for catalog or preview adapters.
 
 A component inventory entry MUST provide `type`, `source`, `exportName`, and `manifest`. `type` MUST match the `type` in the referenced component manifest. The inventory's `source` and `manifest` paths are package-relative; the corresponding compiler-project paths are relative to that project's root. After resolving each against its applicable root, both paths MUST identify the same files, and `exportName` MUST match. The compiler project is the actual compiler input; the root inventory gives package consumers a stable, toolable catalog. Validation MUST detect drift between them.
 
-The initial JSON Schema is intentionally strict about unknown root and component keys. This allows incompatible metadata to fail early instead of being silently ignored. Minor additions require a compatible schema revision or an explicitly extensible nested metadata field in a future version.
+The version 1 and version 2 JSON Schemas are intentionally strict about unknown root and component keys. This allows incompatible metadata to fail early instead of being silently ignored. Additions to either contract require a compatible schema revision or an explicitly extensible nested metadata field in a future version.
 
-### Example
+### Version 1 example
 
 ```json
 {
@@ -95,6 +97,18 @@ The initial JSON Schema is intentionally strict about unknown root and component
 }
 ```
 
+### Version 2 design manifest
+
+A version 2 root manifest MUST include `design.manifest`, a package-relative path to a JSON file validated by `designos.design.schema.json`. The design manifest is kit-owned declarative data; it MUST NOT contain executable editor code. It MUST declare a non-empty `tokens` array and a non-empty `presets` array.
+
+Each token MUST have a stable `id`, human-readable `label`, `type`, `default`, and `cssVariable`. Token array order defines display order; `group` MAY group related controls. Version 1 of the design-manifest schema supports `color`, `font-family`, `number`, and `select` tokens. Color values use hexadecimal notation. Font-family and select tokens MUST declare options; the default and every preset value MUST match a declared option. Number tokens MUST declare `min`, `max`, and positive `step`; their defaults and preset values MUST stay within the range. A number token MAY declare a CSS unit.
+
+Token IDs and CSS variable names MUST be unique within the design manifest. Token IDs are durable public identifiers; removing a token or changing its type incompatibly is a breaking change. Adding a token is compatible only when older saved values can resolve it through the token's default. Each preset MUST provide a complete value for every token, keyed by token ID, and each value MUST satisfy that token's type and constraints. Applying a preset replaces the complete saved design value. Font assets or CSS imports MUST be declared by the kit's styles/resources; a design document MUST NOT supply arbitrary URLs or executable CSS.
+
+The editor MUST be able to render these standard token types and presets without kit-specific host code. A saved design value is a JSON object keyed by token ID; the editor resolves missing values from token defaults. It is host-owned project data; the kit owns only its schema, defaults, options, and presets. The declared CSS variables provide the projection boundary for preview and runtime styles, while persistence and publishing remain host responsibilities.
+
+The complete version 2 example is in [`examples/component-kit-v2/designos.kit.json`](./examples/component-kit-v2/designos.kit.json) and [`examples/component-kit-v2/designos.design.json`](./examples/component-kit-v2/designos.design.json). The version 1 example above remains unchanged for existing validators.
+
 ## 5. Component source and manifests
 
 1. Canonical source MUST be framework-neutral DesignOS source. Authors MUST NOT maintain independent React/Vue/Blade implementations as canonical definitions of the same component.
@@ -106,7 +120,9 @@ The initial JSON Schema is intentionally strict about unknown root and component
 
 ## 6. Compiler boundary
 
-`compilerProject` MUST resolve to an existing compiler project. In version 1, the compiler project remains the authority for per-component styles/assets and project-level styles/assets, along with compiler-supported output options. The root component inventory MUST agree with its component entries.
+`compilerProject` MUST resolve to an existing compiler project. In versions 1 and 2, the compiler project remains the authority for per-component styles/assets and project-level styles/assets, along with compiler-supported output options. The root component inventory MUST agree with its component entries.
+
+The version 2 design manifest declares CSS-variable bindings for kit design tokens. Tooling MUST project the selected host-owned design values to those variables in the preview and generated/runtime styles. This projection MUST be deterministic and MUST NOT change the compiler project's ownership of declared styles and assets.
 
 The compiler MUST consume only declared project inputs and MUST reject paths that escape the kit root. A kit MUST declare required styles and assets in the compiler project; incidental files in the package MUST NOT become implicit dependencies. Generated output MUST be written to a dedicated generated directory and MUST NOT overwrite canonical sources.
 
@@ -124,7 +140,7 @@ A consuming application MUST be able to determine which generated styles and ass
 
 ## 8. Editor integration
 
-Editor integration is optional and MUST be a separate adapter boundary. It MAY provide a catalog, preview renderers, selection/interaction metadata, or host-specific glue. An adapter MUST NOT replace or silently fork canonical source or component-manifest identity.
+Editor adapters are optional and MUST be a separate boundary. They MAY provide a catalog, preview renderers, selection/interaction metadata, or host-specific glue. An adapter MUST NOT replace or silently fork canonical source, component-manifest identity, or version 2 design tokens and presets. The standard version 2 design controls MUST be rendered from the declarative design manifest, not from kit-specific host code.
 
 A handwritten preview MUST be identified as an editor adapter. It SHOULD be tested against the same component type and representative manifest defaults as its canonical source. Consumers that only need compiled runtime artifacts MUST NOT be required to install editor-only dependencies.
 
@@ -134,6 +150,8 @@ The editor owns page/design authoring and publisher interfaces. A component kit 
 
 `package.json` MUST provide ordinary package metadata and MUST agree with `designos.kit.json` on package name and version. A published package SHOULD expose documented public entrypoints rather than requiring consumers to import private source paths. If package exports are used, each exported path MUST exist in the published tarball; editor and compiler-only entrypoints SHOULD be separate from runtime assets.
 
+A version 2 kit MUST include the file referenced by `design.manifest` in the package contents, including when `package.json` uses a `files` allowlist.
+
 A kit MAY ship canonical source and manifests in the package, and MAY publish generated target packages separately. If framework-specific packages are published, they MUST be derived from a versioned neutral kit and MUST identify the source kit version, compiler version, target, and options. No framework package may become the source of truth for another target.
 
 Publishing is a package-owner action. Validation or compilation MUST NOT publish, tag, or upload a package as a side effect.
@@ -142,7 +160,7 @@ Publishing is a package-owner action. Validation or compilation MUST NOT publish
 
 The following version axes MUST be distinguishable: kit-manifest schema version, component-kit package version, component manifest/document schema versions, DesignOS core/editor versions, compiler version, and target framework/runtime version. The root `designos` compatibility object MUST declare the kit contract range and SHOULD declare core, compiler, and editor ranges when those dependencies are used. Target framework requirements SHOULD be documented in package metadata or a future target compatibility extension.
 
-For compatibility evaluation, kit-manifest `schemaVersion: "1"` corresponds to kit-contract SemVer `1.0.0`. Future kit-contract versions MUST follow SemVer and remain independent from the component-kit package version.
+For compatibility evaluation, kit-manifest `schemaVersion: "1"` corresponds to kit-contract SemVer `1.0.0`, and `schemaVersion: "2"` corresponds to kit-contract SemVer `2.0.0`. The design-manifest `schemaVersion` is an independent format version. Future kit-contract versions MUST follow SemVer and remain independent from the component-kit package version.
 
 Kit packages MUST use SemVer:
 
@@ -154,11 +172,11 @@ The kit package version and the kit-manifest schema version are independent. Too
 
 ## 11. Validation requirements
 
-Version 1 conformance requires **schema validation and semantic validation**; passing JSON Schema validation alone does not make a kit conformant. A validator MUST apply the schema to the parsed root manifest before resolving any referenced files.
+Version 1 and version 2 conformance require **schema validation and semantic validation**; passing JSON Schema validation alone does not make a kit conformant. A validator MUST select and apply the version-matched schema to the parsed root manifest before resolving any referenced files.
 
 ### 11.1 JSON Schema validation
 
-The version 1 schema validates the root manifest's JSON shape, required properties, value types, allowed properties, supported `schemaVersion`, and basic syntax constraints such as package identifiers, version strings, and relative-path strings. Schema validation does not establish that referenced files exist, that references agree, or that paths remain within a package after symlink resolution.
+The version-matched kit schema validates the root manifest's JSON shape, required properties, value types, allowed properties, supported `schemaVersion`, and basic syntax constraints such as package identifiers, version strings, and relative-path strings. A version 2 validator MUST also validate the referenced design manifest against `designos.design.schema.json`. Schema validation does not establish that referenced files exist, that references agree, or that paths remain within a package after symlink resolution.
 
 ### 11.2 Semantic kit validation
 
@@ -176,11 +194,19 @@ A version 1 kit validator MUST additionally check at least:
 - Editor adapter references and adapter-to-manifest identity when editor integration is present.
 - Rejection of unsupported kit schema versions; compatibility ranges MUST be parsed and assessed against applicable current tool versions, and mismatches MUST be reported with rejection behavior following Section 10.
 
+A version 2 kit validator MUST perform the version 1 semantic checks and additionally check at least:
+
+- Existence, safe package-relative resolution, and schema validity of the design-manifest file.
+- Unique design-token IDs, preset IDs, and CSS-variable names.
+- Complete preset coverage of all declared tokens, with values matching each token type, option set, and numeric range.
+- A default value for each token that matches its type, option set, and numeric constraints.
+- Rejection of unsafe CSS-variable names or values that could inject arbitrary CSS.
+
 ### 11.3 Compiler and target validation
 
 For each requested target, tooling MUST preserve and report compiler diagnostics, including warnings. Target registration or successful code generation MUST NOT be reported as proof of semantic parity; known target limitations remain part of the kit's compatibility documentation.
 
-The `designos kit validate` command applies the kit schema before resolving references and performs the version 1 semantic checks described above. It is read-only and does not run target compilation, replace target-specific compiler diagnostics, or establish semantic parity. The Tailwind example already serves as a consumer conformance fixture in a separate repository. Its repository-owned validator and CI are not yet an invocation of this CLI; CLI integration there may be a later consumer milestone. Package publication remains a separate decision.
+The currently published `designos kit validate` command applies the version 1 kit schema and performs the version 1 semantic checks described above. Version 2 schema and CLI support are being introduced separately; until version-aware validator support lands, a version 2 manifest MUST be reported as unsupported and MUST NOT be treated as validated. Validation is read-only and does not run target compilation, replace target-specific compiler diagnostics, or establish semantic parity. The Tailwind example already serves as a consumer conformance fixture in a separate repository. Its repository-owned validator and CI are not yet an invocation of this CLI; CLI integration there may be a later consumer milestone. Package publication remains a separate decision.
 
 ## 12. Architecture laws
 
@@ -199,6 +225,6 @@ The `designos kit validate` command applies the kit schema before resolving refe
 
 ## 13. Reference example and adoption
 
-[`examples/component-kit/designos.kit.json`](./examples/component-kit/designos.kit.json) illustrates the root manifest for a small kit. It intentionally points to the existing compiler source-project format; it does not claim the current CLI reads the root manifest.
+[`examples/component-kit/designos.kit.json`](./examples/component-kit/designos.kit.json) illustrates a version 1 root manifest. [`examples/component-kit-v2/designos.kit.json`](./examples/component-kit-v2/designos.kit.json) and [`examples/component-kit-v2/designos.design.json`](./examples/component-kit-v2/designos.design.json) illustrate the version 2 kit and design manifests. Both compiler project examples use the existing compiler source-project format; the current CLI does not yet validate version 2 manifests.
 
 The Tailwind example repository is maintained independently and now serves as a reference fixture: it has a kit-root `designos.kit.json`, validates it in CI with its repository-owned validator, and organizes canonical framework-neutral kit sources under a package. This fixture does not imply that consumers can currently use the `designos kit validate` CLI from a published package. Publication remains a separate, explicit decision.
