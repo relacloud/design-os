@@ -27,7 +27,8 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 214,
-      "pattern": "^(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$"
+      "pattern": "^(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$",
+      "description": "Exact package identifier; semantic validation checks equality with package.json.name."
     },
     "name": {
       "type": "string",
@@ -35,7 +36,8 @@
       "maxLength": 160
     },
     "version": {
-      "$ref": "#/$defs/semver"
+      "$ref": "#/$defs/semver",
+      "description": "Strict SemVer 2.0.0 package version; this value is not a compatibility range."
     },
     "description": {
       "type": "string",
@@ -48,7 +50,7 @@
     },
     "compilerProject": {
       "$ref": "#/$defs/packageRelativePath",
-      "description": "Path to the existing DesignOS compiler project used to compile this kit."
+      "description": "Package-relative path to the compiler project; existence and real-path containment are semantic checks."
     },
     "designos": {
       "type": "object",
@@ -58,19 +60,22 @@
         "kit": {
           "type": "string",
           "minLength": 1,
-          "description": "Supported DesignOS kit-contract range, expressed as a SemVer range."
+          "description": "Non-empty SemVer range for the kit contract. Schema validation checks only the string; semantic validation parses the range."
         },
         "core": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Optional non-empty SemVer range for DesignOS core; semantic validation parses the range."
         },
         "compiler": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Optional non-empty SemVer range for the compiler; semantic validation parses the range."
         },
         "editor": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Optional non-empty SemVer range for the editor; semantic validation parses the range."
         }
       }
     },
@@ -116,14 +121,16 @@
         "type": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 128
+          "maxLength": 128,
+          "description": "Stable public component type; uniqueness and manifest agreement are semantic checks."
         },
         "source": {
           "$ref": "#/$defs/packageRelativePath"
         },
         "exportName": {
           "type": "string",
-          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$",
+          "description": "Compiler export identifier; agreement with the compiler-project entry is a semantic check."
         },
         "manifest": {
           "$ref": "#/$defs/packageRelativePath"
@@ -135,11 +142,12 @@
       "minLength": 1,
       "maxLength": 1024,
       "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.?/)(?!.*(?:^|/)\\.\\.?$)[^\\\\\\u0000]+$",
-      "description": "Package-relative path using forward slashes; semantic validation must also prevent symlink and traversal escapes."
+      "description": "Package-relative path with basic lexical restrictions. Semantic validation must check normalized segments, existence, and real-path containment after symlink resolution."
     },
     "semver": {
       "type": "string",
-      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+      "description": "Strict SemVer 2.0.0 version syntax, excluding compatibility ranges."
     }
   }
 }
