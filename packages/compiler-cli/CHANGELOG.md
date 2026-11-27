@@ -1,5 +1,11 @@
 # @designos/compiler-cli
 
+## 0.2.0
+
+### Minor Changes
+
+- Add the read-only `designos kit validate` command for component-kit schema and semantic validation.
+
 ## 0.1.1
 
 ### Patch Changes
