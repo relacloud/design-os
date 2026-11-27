@@ -77,7 +77,7 @@ The version 1 and version 2 JSON Schemas are intentionally strict about unknown 
   "designos": {
     "kit": "^1.0.0",
     "core": "^0.2.0",
-    "compiler": "^0.2.0",
+    "compiler": "^0.3.0",
     "editor": "^0.2.0"
   },
   "components": [
