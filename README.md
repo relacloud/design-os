@@ -36,7 +36,7 @@ This allows component definitions, page content, and rendering infrastructure to
 
 ## Component Kits
 
-Component-kit authors should follow the [DesignOS Component Kit Specification](docs/specifications/component-kits.md), including its [`designos.kit.json` schema](schemas/designos.kit.schema.json). The kit contract keeps canonical component sources framework-neutral and separates compiler inputs from editor adapters and generated target artifacts.
+Component-kit authors should follow the [DesignOS Component Kit Specification](docs/specifications/component-kits.md). New kits target the [version 2 kit schema](schemas/designos.kit.schema.v2.json) and [design-manifest schema](schemas/designos.design.schema.json); existing version 1 kits remain supported by the [version 1 kit schema](schemas/designos.kit.schema.json). The published CLI currently validates version 1 only; version-aware version 2 validation is a separate tooling milestone. The kit contract keeps canonical component sources framework-neutral and separates compiler inputs from editor adapters and generated target artifacts.
 
 ## Who Is It For?
 
