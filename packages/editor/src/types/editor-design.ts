@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { DesignDocument } from "@designos/core";
+import type { DesignDocument, KitDesignManifest } from "@designos/core";
 import type { DesignPublisher } from "./design-publisher";
 
 export interface DesignPanelProps {
@@ -8,16 +8,31 @@ export interface DesignPanelProps {
   onChange(value: DesignDocument): void;
 }
 
-export interface EditorDesignOptions {
+interface EditorDesignBaseOptions {
   /** Initial versioned design document for this editor session. */
   initialValue: DesignDocument;
   /** Stable host-owned site or design identifier. */
   siteId: string;
-  /** Host-owned controls for editing this app's design schema. */
-  Panel: ComponentType<DesignPanelProps>;
-  /** Convert the current design to CSS applied only inside the iframe preview. */
+  /** Override the built-in kit-manifest CSS-variable projection. */
   getPreviewStyles?: (value: DesignDocument) => string;
   /** Host-owned persistence/publishing behavior. */
   publisher: DesignPublisher;
   expectedRevision?: string;
 }
+
+export type EditorDesignOptions = EditorDesignBaseOptions &
+  (
+    | {
+        /** Legacy or host-specific controls for a design schema. */
+        Panel: ComponentType<DesignPanelProps>;
+        manifest?: never;
+        kitId?: never;
+      }
+    | {
+        /** Declarative kit schema rendered by the editor's standard controls. */
+        manifest: KitDesignManifest;
+        /** Stable package ID used as the design-document token group. */
+        kitId: string;
+        Panel?: never;
+      }
+  );

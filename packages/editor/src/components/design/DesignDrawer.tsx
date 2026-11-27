@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { DesignDocument } from "@designos/core";
 import type { EditorDesignOptions } from "../../types/editor-design";
+import { KitDesignPanel } from "./KitDesignPanel";
 
 interface Props {
   design: EditorDesignOptions;
@@ -58,7 +59,6 @@ export function DesignDrawer({ design, value, onChange, open, onClose }: Props) 
     }
   }
 
-  const Panel = design.Panel;
   return (
     <aside
       ref={panelRef}
@@ -74,7 +74,19 @@ export function DesignDrawer({ design, value, onChange, open, onClose }: Props) 
         <button type="button" onClick={onClose} aria-label="Close site design">×</button>
       </div>
       <div className="dos-design-content">
-        <Panel value={value} onChange={(next) => { onChange(next); setStatus(""); }} />
+        {design.manifest !== undefined ? (
+          <KitDesignPanel
+            manifest={design.manifest}
+            kitId={design.kitId}
+            value={value}
+            onChange={(next) => { onChange(next); setStatus(""); }}
+          />
+        ) : (
+          <design.Panel
+            value={value}
+            onChange={(next) => { onChange(next); setStatus(""); }}
+          />
+        )}
       </div>
       <div className="dos-design-footer">
         <small>Changes update the preview immediately. They are not saved until you publish design.</small>
