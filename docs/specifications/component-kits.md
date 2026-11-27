@@ -180,7 +180,7 @@ A version 1 kit validator MUST additionally check at least:
 
 For each requested target, tooling MUST preserve and report compiler diagnostics, including warnings. Target registration or successful code generation MUST NOT be reported as proof of semantic parity; known target limitations remain part of the kit's compatibility documentation.
 
-The `designos kit validate` command applies the kit schema before resolving references and performs the version 1 semantic checks described above. It is read-only and does not run target compilation, replace target-specific compiler diagnostics, or establish semantic parity. The Tailwind example SHOULD become a consumer conformance fixture in a separate milestone; package publication remains a separate decision.
+The `designos kit validate` command applies the kit schema before resolving references and performs the version 1 semantic checks described above. It is read-only and does not run target compilation, replace target-specific compiler diagnostics, or establish semantic parity. The Tailwind example already serves as a consumer conformance fixture in a separate repository. Its repository-owned validator and CI are not yet an invocation of this CLI; CLI integration there may be a later consumer milestone. Package publication remains a separate decision.
 
 ## 12. Architecture laws
 
@@ -201,4 +201,4 @@ The `designos kit validate` command applies the kit schema before resolving refe
 
 [`examples/component-kit/designos.kit.json`](./examples/component-kit/designos.kit.json) illustrates the root manifest for a small kit. It intentionally points to the existing compiler source-project format; it does not claim the current CLI reads the root manifest.
 
-The Tailwind example repository remains unchanged by this specification. Once the contract and validator are accepted, it SHOULD adopt a root `designos.kit.json`, test it in CI, and serve as the reference implementation before component files are relocated. Publication remains a separate, explicit decision.
+The Tailwind example repository is maintained independently and now serves as a reference fixture: it has a kit-root `designos.kit.json`, validates it in CI with its repository-owned validator, and organizes canonical framework-neutral kit sources under a package. This fixture does not imply that consumers can currently use the `designos kit validate` CLI from a published package. Publication remains a separate, explicit decision.
