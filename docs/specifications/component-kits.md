@@ -20,7 +20,7 @@ The words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are no
 
 ## 3. Package layout
 
-A conforming source kit SHOULD use this predictable layout (file and directory names may vary when the root manifest declares them):
+A conforming source kit MUST contain root `package.json` and `designos.kit.json` files, and SHOULD use this predictable layout (other file and directory names may vary when the root manifest declares them):
 
 ```text
 @scope/designos-example-kit/
@@ -47,9 +47,9 @@ The compiler project currently uses `schemaVersion: "2"` for TSX source projects
 The root manifest MUST declare:
 
 - `schemaVersion`: the kit-manifest contract version (`"1"`).
-- `id`: the exact package identifier, normally matching `package.json.name`.
+- `id`: the exact package identifier; it MUST match `package.json.name`.
 - `name`: a human-readable kit name.
-- `version`: the kit's SemVer version, matching `package.json.version` for a published package.
+- `version`: the kit's strict SemVer package version; it MUST match `package.json.version`.
 - `description` and `license` where available.
 - `compilerProject`: the package-relative path to the compiler project file.
 - `designos`: compatibility ranges for the kit contract and, when applicable, DesignOS core, editor, and compiler.
@@ -148,25 +148,37 @@ Kit packages MUST use SemVer:
 - **Minor:** additive components, optional fields, or compatible features.
 - **Major:** breaking identity, field, slot, behavior, or compatibility changes.
 
-The kit package version and the kit-manifest schema version are independent. Tooling MUST reject unsupported schema versions with a diagnostic that names the supported version range. It SHOULD reject incompatible compiler/editor/core ranges before attempting compilation.
+The kit package version and the kit-manifest schema version are independent. Tooling MUST reject unsupported schema versions with a diagnostic that names the supported version range. When an applicable current DesignOS version falls outside a declared compatibility range, tooling MUST report the mismatch; it SHOULD reject incompatible compiler/editor/core ranges before attempting compilation.
 
 ## 11. Validation requirements
 
-A version 1 validator MUST check at least:
+Version 1 conformance requires **schema validation and semantic validation**; passing JSON Schema validation alone does not make a kit conformant. A validator MUST apply the schema to the parsed root manifest before resolving any referenced files.
 
-- Root JSON validity and schema conformance.
-- Package name/version agreement with `package.json`.
-- Existence and safe resolution of `compilerProject`.
+### 11.1 JSON Schema validation
+
+The version 1 schema validates the root manifest's JSON shape, required properties, value types, allowed properties, supported `schemaVersion`, and basic syntax constraints such as package identifiers, version strings, and relative-path strings. Schema validation does not establish that referenced files exist, that references agree, or that paths remain within a package after symlink resolution.
+
+### 11.2 Semantic kit validation
+
+A version 1 kit validator MUST additionally check at least:
+
+- Presence of root `package.json` and exact agreement between its `name`/`version` and the kit manifest's `id`/`version`.
+- Strict SemVer validity for the package version and SemVer range validity for each declared compatibility range. A non-empty string alone is not a valid range.
+- Existence of `compilerProject`, safe resolution of its real path, and containment within the kit package root.
+- Normalized package-relative paths, existence of each referenced regular file, and containment after resolving symlinks.
 - Unique component types and unique source/manifest mappings.
-- Root inventory and compiler-project component agreement.
-- Component manifest validity and type agreement.
-- Existence, safe resolution, and declaration of all styles/assets.
-- Duplicate or escaping output paths.
-- Editor adapter references and adapter-to-manifest identity, when present.
-- Compatibility ranges and supported schema versions.
-- Compiler diagnostics for each requested target, including warnings.
+- One-to-one agreement between each root inventory entry and compiler-project component entry, including `source`, `exportName`, and `manifest`, after resolving each path from its specified base directory.
+- Component-manifest validity and agreement between each manifest's stable `type` and the kit inventory.
+- Existence, safe resolution, and compiler-project declaration of all required styles and assets.
+- Duplicate, traversal, or escaping output paths when the target supports output-path declarations.
+- Editor adapter references and adapter-to-manifest identity when editor integration is present.
+- Rejection of unsupported kit schema versions; compatibility ranges MUST be parsed and assessed against applicable current tool versions, and mismatches MUST be reported with rejection behavior following Section 10.
 
-The repository's existing core schema validates component manifests at runtime, and the compiler CLI validates compiler-project input and source/asset paths. Those checks are not yet a complete component-kit validator. The next tooling phase SHOULD add a `designos kit validate` command and make the Tailwind example a conformance fixture. Until then, maintainers can validate the root manifest against the published JSON Schema and compile the referenced project separately.
+### 11.3 Compiler and target validation
+
+For each requested target, tooling MUST preserve and report compiler diagnostics, including warnings. Target registration or successful code generation MUST NOT be reported as proof of semantic parity; known target limitations remain part of the kit's compatibility documentation.
+
+The repository's existing core schema validates component manifests at runtime, and the compiler CLI validates compiler-project input and source/asset paths. Those checks are not yet a complete component-kit validator. The next tooling phase SHOULD add a `designos kit validate` command and make the Tailwind example a conformance fixture. Until then, maintainers can validate the root manifest against the repository JSON Schema and compile the referenced project separately; successful schema validation does not establish full kit conformance.
 
 ## 12. Architecture laws
 
