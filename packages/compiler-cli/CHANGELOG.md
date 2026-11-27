@@ -1,5 +1,11 @@
 # @designos/compiler-cli
 
+## 0.3.0
+
+### Minor Changes
+
+- Extend `designos kit validate` to support schema-v2 component kits, including referenced design manifests and presets.
+
 ## 0.2.0
 
 ### Minor Changes
