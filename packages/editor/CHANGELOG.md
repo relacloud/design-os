@@ -1,5 +1,14 @@
 # @designos/editor
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [b3efe2c]
+- Updated dependencies [7b54959]
+- Updated dependencies [531e67c]
+  - @designos/renderer-react@1.0.0
+
 ## 0.2.0
 
 - Add typed host-owned design editing and publishing APIs.
