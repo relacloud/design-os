@@ -34,6 +34,7 @@ Fallback behavior, mounting, and target-specific component behavior differ among
 - [DesignOS Architecture](../architecture.md)
 - [Page Documents](page-documents.md)
 - [Component Compilation](compilation.md)
+- [Render a PageDocument in Laravel with Blade](../guides/render-page-in-laravel.md)
 - [Renderer core](../../packages/renderer-core/README.md)
 - [React renderer entry point](../../packages/renderer-react/src/components/Render.tsx)
 - [Vue renderer](../../packages/renderer-vue/README.md)
