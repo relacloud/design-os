@@ -1,6 +1,7 @@
 {
   "name": "@designos/editor",
   "version": "0.2.1",
+  "license": "MIT",
   "private": false,
   "type": "module",
   "exports": {
