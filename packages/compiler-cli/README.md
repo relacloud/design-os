@@ -2,10 +2,15 @@
 
 The package exposes the `designos` command for build-time compilation. It reads either a version-1 IR project or a version-2 file-based TSX project, invokes the registered compiler for one target, writes generated modules and the target registry when one is registered, emits a neutral `manifests.json` map, then copies declared component and project-level style/assets beneath a dedicated target directory in `dist`.
 
+## Using a repository checkout
+
+From the repository root, build the CLI and its transitive workspace dependencies. In this checkout, the package does not expose its own `designos` bin through `pnpm --filter @designos/compiler-cli exec`, so run the built entry point with Node:
+
 ```bash
-pnpm --filter @designos/compiler-cli exec designos compile --target react
-pnpm --filter @designos/compiler-cli exec designos compile --target vue --config designos.project.json --out-dir dist/designos/vue
-pnpm --filter @designos/compiler-cli exec designos kit validate --root docs/specifications/examples/component-kit
+pnpm exec turbo run build --filter=@designos/compiler-cli...
+node packages/compiler-cli/dist/cli.js compile --target react --project-root docs/specifications/examples/component-kit --config designos.project.json
+node packages/compiler-cli/dist/cli.js compile --target vue --project-root docs/specifications/examples/component-kit --config designos.project.json --out-dir dist/designos/vue
+node packages/compiler-cli/dist/cli.js kit validate --root docs/specifications/examples/component-kit
 ```
 
 Component-kit validation supports schema versions 1 and 2. Schema v2 also validates the referenced kit-owned design manifest, including its tokens and presets.
@@ -38,7 +43,10 @@ A minimal config has this shape. Project-level `styles` are copied into every ta
       },
       "outputDirectory": "src/components",
       "assets": [
-        { "source": "src/assets/hero-glow.png", "outputPath": "src/assets/hero-glow.png" }
+        {
+          "source": "src/assets/hero-glow.png",
+          "outputPath": "src/assets/hero-glow.png"
+        }
       ]
     }
   ]
@@ -68,10 +76,10 @@ Example `designos.project.json`:
 }
 ```
 
-The manifest path contains the DesignOS editor manifest (`type`, `displayName`, `fields`, `slots` and optional capabilities). The CLI emits these separately in `manifests.json`, keyed by stable component `type`; the target component registry remains a separate build-time module. TSX and Mitosis runtime behavior remain in the component source; neither is written into `PageDocument`. Paths are project-relative and the CLI rejects paths that escape the project root. Declared `styles` are copied and imported by the generated component entry module; `assets` are copied without automatic bundling or reference rewriting. Declare CSS under `styles` even when it is imported in source, because Mitosis does not necessarily retain stylesheet imports in generated targets. The consuming build environment remains responsible for installing third-party packages. Run the same command, for example `pnpm --filter @designos/compiler-cli exec designos compile --target react`, from the source-project root. A complete source-project sample is in [`examples/designos-source`](./examples/designos-source/). React is the editor's initial preview target; this does not imply that all targets preserve all Mitosis semantics.
+The manifest path contains the DesignOS editor manifest (`type`, `displayName`, `fields`, `slots` and optional capabilities). The CLI emits these separately in `manifests.json`, keyed by stable component `type`; the target component registry remains a separate build-time module. TSX and Mitosis runtime behavior remain in the component source; neither is written into `PageDocument`. Paths are project-relative and the CLI rejects paths that escape the project root. Declared `styles` are copied and imported by the generated component entry module; `assets` are copied without automatic bundling or reference rewriting. Declare CSS under `styles` even when it is imported in source, because Mitosis does not necessarily retain stylesheet imports in generated targets. The consuming build environment remains responsible for installing third-party packages. From the repository root, compile the included source-project sample with `node packages/compiler-cli/dist/cli.js compile --target react --project-root packages/compiler-cli/examples/designos-source --config designos.project.json`. In a consuming project with the CLI installed as a dependency, run `pnpm exec designos compile --target react` from that project root. A complete source-project sample is in [`examples/designos-source`](./examples/designos-source/). React is the editor's initial preview target; this does not imply that all targets preserve all Mitosis semantics.
 
 The React and Vue renderer examples use `apps/shared-designos/designos.project.json` to compile their framework-specific maps, and import the same `apps/shared-designos/openpage-page.json` neutral page document. Their app scripts run `compile:designos` before typecheck/build/dev. Generated compiler modules stay in `dist/designos/<target>`; Vite writes the deployable app bundle separately to `dist/site`. Current Mitosis React TSX output is marked `@ts-nocheck` because the bridge does not yet preserve all prop and inferred callback types; the CLI diagnostics remain visible and this must not be read as semantic parity or a substitute for the remaining target audits.
 
 The editor app demos use the `PagePublisher` interface through a localStorage-backed adapter for demonstration only. Production SaaS integrations should inject their own adapter; the editor does not call the component compiler at publish time, and publishing a page JSON snapshot does not itself compile or deploy framework code.
 
-For local workspace use from a clean checkout, build the CLI and its transitive workspace dependencies with `pnpm exec turbo run build --filter=@designos/compiler-cli...`. Then run `pnpm --filter @designos/compiler-cli exec designos compile --target react` (or invoke the app-level `compile:designos` scripts). After the package is published, install it globally with `pnpm add --global @designos/compiler-cli`; its bin name is `designos`.
+For clean monorepo checkouts, use the built Node entry point shown above. In a consuming project with `@designos/compiler-cli` installed as a dependency, `pnpm exec designos` resolves the package's bin from that project. After the package is published, it can also be installed globally with `pnpm add --global @designos/compiler-cli`; its bin name is `designos`.
