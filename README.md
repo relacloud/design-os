@@ -46,6 +46,7 @@ This allows component definitions, page content, and rendering infrastructure to
 - [Build a React Editor Integration](docs/guides/build-react-editor.md)
 - [Author and Validate a PageDocument](docs/guides/author-page-document.md)
 - [Render a PageDocument in Laravel with Blade](docs/guides/render-page-in-laravel.md)
+- [Tailwind example repository](https://github.com/relacloud/designos-tailwind-example)
 - [Component Kit Specification](docs/specifications/component-kits.md)
 
 ## Who Is It For?
