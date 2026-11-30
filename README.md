@@ -51,6 +51,7 @@ The [version 1 example kit](docs/specifications/examples/component-kit/designos.
 - [Build, Compile, and Render a Component Kit](docs/guides/build-compile-render.md)
 - [Build a React Editor Integration](docs/guides/build-react-editor.md)
 - [Author and Validate a PageDocument](docs/guides/author-page-document.md)
+- [Render a PageDocument in Laravel with Blade](docs/guides/render-page-in-laravel.md)
 - [Component Kit Specification](docs/specifications/component-kits.md)
 
 ## Who Is It For?
