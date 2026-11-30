@@ -48,6 +48,7 @@ The [version 1 example kit](docs/specifications/examples/component-kit/designos.
 - [Component Compilation](docs/concepts/compilation.md)
 - [Rendering Pages](docs/concepts/rendering.md)
 - [The Editor and the Host Application](docs/concepts/editor-and-host.md)
+- [Build, Compile, and Render a Component Kit](docs/guides/build-compile-render.md)
 - [Component Kit Specification](docs/specifications/component-kits.md)
 
 ## Who Is It For?
