@@ -38,6 +38,8 @@ This allows component definitions, page content, and rendering infrastructure to
 
 Component-kit authors should follow the [DesignOS Component Kit Specification](docs/specifications/component-kits.md). New kits target the [version 2 kit schema](schemas/designos.kit.schema.v2.json) and [design-manifest schema](schemas/designos.design.schema.json); existing version 1 kits remain supported by the [version 1 kit schema](schemas/designos.kit.schema.json). The repository CLI validates both versions; the currently published CLI release validates version 1 only. The kit contract keeps canonical component sources framework-neutral and separates compiler inputs from editor adapters and generated target artifacts.
 
+The [version 1 example kit](docs/specifications/examples/component-kit/designos.kit.json) includes a [compiler project](docs/specifications/examples/component-kit/designos.project.json). The [version 2 example kit](docs/specifications/examples/component-kit-v2/designos.kit.json) includes a [design manifest](docs/specifications/examples/component-kit-v2/designos.design.json) and a [compiler project](docs/specifications/examples/component-kit-v2/designos.project.json).
+
 ## Who Is It For?
 
 DesignOS is intended for teams building applications that need structured, reusable page content and a way to author or render that content within their existing technology stack.
