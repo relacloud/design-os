@@ -1,6 +1,7 @@
 {
   "name": "@designos/compiler-cli",
   "version": "0.3.0",
+  "license": "MIT",
   "private": false,
   "type": "module",
   "bin": {
