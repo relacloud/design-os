@@ -1,6 +1,7 @@
 {
   "name": "@designos/renderer-qwik",
   "version": "0.1.1",
+  "license": "MIT",
   "private": false,
   "type": "module",
   "exports": {
