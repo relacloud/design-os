@@ -1,6 +1,7 @@
 {
   "name": "@designos/renderer-mitosis",
   "version": "1.0.0",
+  "license": "MIT",
   "private": false,
   "type": "module",
   "exports": {
