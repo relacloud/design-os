@@ -43,6 +43,7 @@ The [version 1 example kit](docs/specifications/examples/component-kit/designos.
 ## Documentation
 
 - [DesignOS Architecture](docs/architecture.md)
+- [Page Documents](docs/concepts/page-documents.md)
 - [Component Kit Specification](docs/specifications/component-kits.md)
 
 ## Who Is It For?
