@@ -55,6 +55,8 @@ The core package exposes a Zod `PageDocumentSchema` and a `validatePage` functio
 
 A successful `validatePage` result alone does not establish that every component type exists in a particular kit or that its props and slots satisfy that kit’s manifests. Applications that need those checks must run the registry-aware validation with the intended registry. Validation is not persistence, publication, or deployment; those remain host responsibilities.
 
+For a practical construction and validation example, see [Author and validate a PageDocument](../guides/author-page-document.md).
+
 The repository currently exports the Zod schema from `@designos/core`; it does not provide a standalone PageDocument JSON Schema in the top-level `schemas/` directory. Keep schema validation distinct from registry-aware checks when building application validation flows.
 
 ## Versioning and migration
