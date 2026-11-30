@@ -40,6 +40,11 @@ Component-kit authors should follow the [DesignOS Component Kit Specification](d
 
 The [version 1 example kit](docs/specifications/examples/component-kit/designos.kit.json) includes a [compiler project](docs/specifications/examples/component-kit/designos.project.json). The [version 2 example kit](docs/specifications/examples/component-kit-v2/designos.kit.json) includes a [design manifest](docs/specifications/examples/component-kit-v2/designos.design.json) and a [compiler project](docs/specifications/examples/component-kit-v2/designos.project.json).
 
+## Documentation
+
+- [DesignOS Architecture](docs/architecture.md)
+- [Component Kit Specification](docs/specifications/component-kits.md)
+
 ## Who Is It For?
 
 DesignOS is intended for teams building applications that need structured, reusable page content and a way to author or render that content within their existing technology stack.
