@@ -57,3 +57,4 @@ These boundaries let an application use the editor with only the integrations it
 - [Design editor options](../../packages/editor/src/types/editor-design.ts)
 - [History persistence contract](../../packages/editor/src/types/page-history.ts)
 - [Draft storage implementation](../../packages/editor/src/utils/storage.ts)
+- [Build a React editor integration](../guides/build-react-editor.md)
