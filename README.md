@@ -51,7 +51,8 @@ This allows component definitions, page content, and rendering infrastructure to
 
 ## Credits
 
-DesignOS builds on [Builder.io Mitosis](https://github.com/BuilderIO/mitosis) for cross-framework component compilation and integrates with open-source ecosystems including [React](https://react.dev/), [Vue](https://vuejs.org/), [Angular](https://angular.dev/), [Svelte](https://svelte.dev/), [Preact](https://preactjs.com/), [Solid](https://www.solidjs.com/), [Qwik](https://qwik.dev/), and Laravel/Blade. Thank you to their maintainers and contributors.
+- [Mitosis](https://github.com/BuilderIO/mitosis) — powers DesignOS’s multi-framework compilation.
+- [Puck](https://github.com/puckeditor/puck) and [Open Page](https://github.com/buildingopen/openpage) — inspired the visual editor UI and JSON-based page document model.
 
 ## Who Is It For?
 
