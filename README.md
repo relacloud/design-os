@@ -43,6 +43,7 @@ This allows component definitions, page content, and rendering infrastructure to
 - [Rendering Pages](docs/concepts/rendering.md)
 - [The Editor and the Host Application](docs/concepts/editor-and-host.md)
 - [Build, Compile, and Render a Component Kit](docs/guides/build-compile-render.md)
+- [Build a Component Kit](docs/guides/building-a-component-kit.md)
 - [Build a React Editor Integration](docs/guides/build-react-editor.md)
 - [Author and Validate a PageDocument](docs/guides/author-page-document.md)
 - [Render a PageDocument in Laravel with Blade](docs/guides/render-page-in-laravel.md)
